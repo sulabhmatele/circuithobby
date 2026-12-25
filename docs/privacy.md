@@ -8,15 +8,15 @@ LTspice, KiCad and netlist files never leave your browser. A photo is sent to an
 Read. With this site's own AI that is Claude (Anthropic): our server keeps nothing, and Anthropic normally deletes it
 within 30 days without training on it. With your own key it is the provider you chose, on its terms (see below).
 
-## Ready projects and the simulation
+## Ready projects
 
-Both work in your browser and use no AI. The parts you tick are kept in your browser until you clear them, and are
+They work in your browser and use no AI. The parts you tick are kept in your browser until you clear them, and are
 never sent anywhere.
 
 ## Describing a project
 
 Photos of your parts are sent to an AI as soon as you take or choose them. Your list of parts is sent when you ask what
-you can make with them, and with what you typed when you press Plan my circuit. They go to the provider of your own key,
+you can make with them, and with what you typed when you press Get my shopping list. They go to the provider of your own key,
 or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and the plan you got stay in
 your browser until you close the tab.
 

@@ -7,12 +7,12 @@
 
 # CircuitHobbyHub
 
-**Got parts? Make something.**
+**Say it. Shop for it. Build it.**
 
-Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked and built
-on a breadboard with you, step by step.
+Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire
+goes, with the circuit diagram beside it.
 
-<img src="docs/start.png" width="960" alt="The start page: ready projects and drawing without AI, describing a project with AI, and a row of boards to start from">
+<img src="docs/start.png" width="960" alt="The start page: a box to say what you want to make, and ready projects under it">
 
 Free, no account · open source · made by [Sulabh](https://github.com/sulabhmatele), based on
 [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
@@ -44,12 +44,14 @@ Then open http://localhost:5173.
 
 ## How it works
 
-1. **Start.** Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or
-   bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
-2. **Check.** See the mistakes that burn parts or leave a circuit dead, before you plug anything in.
-3. **Build.** Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.
+1. **Say it.** Describe what you want to make, or start from the parts you have. Or pick a ready project, draw a
+   circuit, or bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
+2. **Shop for it.** The list has every part, and you tick what you have. The circuit has passed the checks for
+   mistakes that burn parts or leave it dead, and you can change it.
+3. **Build it.** Placement starts at once, on the most common breadboard or the one you used last. **Edit board**
+   changes it. The parts go in one by one in 3D, and the circuit diagram lights up what each part or wire connects.
 
-<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with purple rings where the part goes"></p>
+<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with the circuit diagram over the board and purple rings where the part goes"></p>
 
 ## What it knows
 
@@ -92,7 +94,7 @@ measured it again.
 
 ## With AI, or without
 
-The start page offers both. AI is used for reading photos, for planning a project from your words, for ideas, and
+AI is used for reading photos, for planning a project from your words, for ideas, and
 for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
 - **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
@@ -105,9 +107,9 @@ for looking into a fault when you ask it. Everything below works without it: no 
 
 ## Describe a project
 
-No schematic? Press **Describe a project** and list the parts you have: tap them, type them, or take a photo of
-them, several in one photo if you like. You confirm what the AI saw before it is used. Then say what you want to
-make, or ask what these parts can become. An AI designs a circuit that comes as close as your parts allow. It says what you
+On the start page, say what you want to make. Or choose **Start from my parts** and list what you have: tap the parts,
+type them, or take a photo of them, several in one photo if you like. You confirm what the AI saw before it is used,
+and can ask what these parts can become. An AI designs a circuit that comes as close as your parts allow. It says what you
 still need, what would be nice to have, what
 stands in for what, what it leaves out, and how to plug in what isn't on the breadboard, such as a camera.
 
@@ -185,14 +187,15 @@ its own model; the catalog decides which pin each number is.
 ## Limits
 
 - The checks find common mistakes. They can't tell whether the circuit does what you want.
-- Full-size (830-hole) breadboards only for now.
+- Breadboards with 830 or 400 holes only. A circuit that doesn't fit the short one is shown on the long one.
 - A photo can be read wrong, most often a hand drawing. Compare each step with your schematic before you power
   on.
 
 ## Privacy
 
 LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service only when
-you press Read or ask for help with your parts or your build, and we never keep it. Nothing you share says who you are. All the
+you press Read, or ask for a plan or for help with your parts or your build, and we never keep it. Nothing you share
+says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback

@@ -1,6 +1,7 @@
 // The step from a checked circuit to a placement and build steps. The catalog comes from the
 // caller (data.ts gives the app's), so that a test can run it in node as the worker does.
 
+import { HALF_400 } from '../../../core/src/board.ts';
 import type { BoardProfile, Point } from '../../../core/src/board.ts';
 import { createCatalog } from '../../../core/src/catalog.ts';
 import type { Catalog, CatalogEntry } from '../../../core/src/catalog.ts';
@@ -33,9 +34,9 @@ export function prepareWith(catalog: Catalog, circuit: Circuit, shown?: { board:
 // - 'ours': a fault in CircuitHobbyHub. The board failed its second check, or something else broke.
 //   reason is the technical detail, never the student's to fix.
 export type Laid = { kind: 'fits'; prepared: Prepared } | { kind: 'no'; whose: 'circuit'; code: PlacementErrorCode; reason: string } | { kind: 'no'; whose: 'ours'; reason: string };
-export function layOutWith(catalog: Catalog, circuit: Circuit, wires: WireStyle, check: Check = verifyPlacement): Laid {
+export function layOutWith(catalog: Catalog, circuit: Circuit, wires: WireStyle, check: Check = verifyPlacement, half = false): Laid {
   try {
-    const prepared = prepareWith(catalog, circuit, undefined, wires, check);
+    const prepared = prepareWith(catalog, circuit, half ? { board: HALF_400, centred: false } : undefined, wires, check);
     return wires === 'flat' && prepared.placement.noFlat ? { kind: 'no', whose: 'circuit', code: 'NO_FLAT', reason: prepared.placement.noFlat } : { kind: 'fits', prepared };
   } catch (e) {
     if (e instanceof PlacementError) return { kind: 'no', whose: 'circuit', code: e.code, reason: e.message };
@@ -49,10 +50,12 @@ export interface Ask {
   circuit: Circuit;
   wires: WireStyle;
   parts: CatalogEntry[];
+  // On the short breadboard, with 400 holes, instead of the long one.
+  half?: true;
 }
-export const askWith = (catalog: Catalog, circuit: Circuit, wires: WireStyle): Ask => ({ circuit, wires, parts: [...new Set(circuit.parts.flatMap((p) => (p.part ? (catalog.entry(p.part) ?? []) : [])))] });
+export const askWith = (catalog: Catalog, circuit: Circuit, wires: WireStyle, half = false): Ask => ({ ...(half ? { half } : {}), circuit, wires, parts: [...new Set(circuit.parts.flatMap((p) => (p.part ? (catalog.entry(p.part) ?? []) : [])))] });
 // The page has a part's entry only once it was read often enough to be used, so that isn't asked again.
-export const answerTo = ({ circuit, wires, parts }: Ask): Laid => layOutWith(createCatalog(parts, { minReviews: 0 }), circuit, wires);
+export const answerTo = ({ circuit, wires, parts, half }: Ask): Laid => layOutWith(createCatalog(parts, { minReviews: 0 }), circuit, wires, verifyPlacement, half);
 
 // The same layout moved to the middle of its board, for a picture of it. It moves in steps
 // of six columns, because the rails have a gap after every fifth hole.
