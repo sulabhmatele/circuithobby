@@ -6,9 +6,10 @@
   "name": "circuithobbyhub",
   "main": "server/worker.ts",
   "compatibility_date": "2026-12-04",
-  // Old versions of the site get no address of their own.
-  "preview_urls": false,
-  // A pull request gets a trial copy of the site, with counts of its own. It has no database, so
+  // The site has an address on workers.dev, and so has the trial copy of each pull request.
+  "workers_dev": true,
+  "preview_urls": true,
+  // The trial copy has counts of its own. It has no database, so
   // nothing can be shared or posted from it, and it doesn't get the site's key.
   "previews": {
     "durable_objects": {
