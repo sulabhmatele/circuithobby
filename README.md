@@ -32,6 +32,16 @@ npm run dev
 
 Then open http://localhost:5173.
 
+> [!TIP]
+> **Developers: use your Claude plan instead of an API key.** On your own computer the site can work through the
+> [Claude Code](https://code.claude.com/docs/en/setup) you are signed in to, so AI costs nothing on top of your plan:
+>
+> 1. Install Claude Code and run `claude auth login` once.
+> 2. Run `npm run dev` and open http://localhost:5173 in a browser on that same computer.
+> 3. The top bar says **AI is on**. There is nothing else to set.
+>
+> This works only on a site you run yourself. See [Connect an AI](#connect-an-ai) for the details and for keys.
+
 ## How it works
 
 1. **Start.** Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or
@@ -100,17 +110,28 @@ stands in for what, what it leaves out, and how to plug in what isn't on the bre
 - It looks its parts up in the catalog, and a circuit is only shown once every part and pin in it is real and it
   fits a breadboard. What the electrical checks still find is shown with it.
 - It is an AI's design: nobody has tested that it does what you want, and the program it may give is not run.
-- **Your own API key.** You can use your own [Anthropic API key](https://platform.claude.com/settings/keys), for
-  this and for reading photos. It stays in your browser and goes only to Anthropic. A site without a key of its
-  own (`ANTHROPIC_API_KEY`) works this way too.
-- **Claude Code instead of a key.** On your own computer the site can use the
-  [Claude Code](https://code.claude.com/docs/en/setup) you are signed in to, with your Claude plan. Run
-  `claude auth login` once, then `npm run dev`, and open `http://localhost:5173/#/make` in a browser on that
-  computer. It plans circuits and reads photos of schematics within your plan's limits. An API key in `.env.local`
-  goes first, and `CLAUDE_CODE=off` there turns this off. The site never sees your sign-in: it starts the
-  `claude` program, with no access to your files or commands. A published site can't offer this:
-  [Anthropic doesn't allow it](https://code.claude.com/docs/en/legal-and-compliance), so visitors there use their
-  own API key or the site's.
+
+## Connect an AI
+
+Press **Connect AI** in the top bar. There are three ways, and the first one that is set up is used:
+
+| | Where it works | What it takes |
+| --- | --- | --- |
+| **Your own key** | Everywhere, also on a phone | Sign in with [OpenRouter](https://openrouter.ai), or paste a key from OpenRouter, Google Gemini, OpenAI, Anthropic, or any provider with an OpenAI-compatible API |
+| **Your Claude plan** | Only on a site you run on your own computer | `claude auth login`, once |
+| **The site's key** | On a site whose owner set one | `ANTHROPIC_API_KEY` in `.env.local`, or as a secret on Cloudflare |
+
+- **Where a key is kept.** Only in the visitor's browser: until they close the tab, or for 30 days if they choose
+  that. **Remove key** deletes it at once. It goes from the browser straight to the provider, never through this
+  site's server.
+- **Which model.** Each provider has a default for each task. Someone can pick another one, such as OpenRouter's free
+  models, which are slower and make more mistakes. It has to see pictures and use tools.
+- **Another provider, or a model on your own computer.** Give the address of its API and the model's name. It must
+  take OpenAI's Chat Completions format and allow requests from a web page.
+- **The Claude plan.** It plans circuits and reads photos within your plan's limits. The site never sees your
+  sign-in: it starts the `claude` program, with no access to your files or commands. An API key in `.env.local` goes
+  first, and `CLAUDE_CODE=off` there turns this off. A published site can't offer it:
+  [Anthropic doesn't allow that](https://code.claude.com/docs/en/legal-and-compliance).
 - **For whoever runs the site:** with the site's key, each plan counts as 30 cents towards its daily limits
   (`CENTS_PER_NETWORK`, 40 if not set, and `CENTS_PER_DAY`, 200). `PLAN_MODEL` picks another model.
 
@@ -153,7 +174,7 @@ its own model; the catalog decides which pin each number is.
 
 ## Privacy
 
-LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service (Anthropic) only when
+LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service only when
 you press Read or Plan my circuit, and we never keep it. Nothing you share says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 

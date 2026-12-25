@@ -42,6 +42,7 @@ const UNREADABLE = "Couldn't make out a schematic in this photo. Try a sharper, 
 const NOT_SCHEMATIC = "This doesn't look like a schematic. Take a photo of the circuit drawing on your lab sheet.";
 const FAILED: Record<ReadError, string> = {
   off: 'Reading is off right now. Read it with your own AI chat instead.',
+  key: "Your AI provider didn't take the request. Check your key, its credit and the model you chose, or read it with your own AI chat.",
   limit: "Today's free reads are used up. Read it with your own AI chat instead, or come back tomorrow.",
   busy: 'The reader is busy. Try again in a minute.',
   unreadable: UNREADABLE,
