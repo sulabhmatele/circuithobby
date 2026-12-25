@@ -40,7 +40,16 @@ If you sign in with OpenRouter, it sends you back here with a one-time code in t
 that code. It can't be used without a secret that only your browser has, and your browser trades it for the key directly
 with OpenRouter.
 
+## A model on your own computer
+
+If you connect Ollama, LM Studio or another model on your computer or network, your browser asks it directly. Nothing
+goes through our server. An `http` address on your own network isn't encrypted there.
+
 ## On your own computer
+
+If you run this site on your own computer and sign in with your ChatGPT plan there, your words and photos go from that
+computer to OpenAI, under your own account. The sign-in is kept in a file on that computer that only you can read, and
+includes an account number but not your password. Sign out deletes it and tells OpenAI.
 
 If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
 Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.

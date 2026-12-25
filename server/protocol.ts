@@ -10,9 +10,12 @@ export interface ReadStatus {
   // Only on a site that someone runs on their own computer, and only for them: whether the Claude Code
   // there can be used. With 'ready' it is used, and no key is.
   claudeCode?: ClaudeCodeState;
+  // There too: whether they are signed in with their ChatGPT plan. With 'ready' that goes first.
+  chatgpt?: ChatGptState;
 }
 
 export type ClaudeCodeState = 'ready' | 'signed-out' | 'missing';
+export type ChatGptState = 'ready' | 'signed-out';
 
 export interface ReadRequest {
   // A JPEG, in base64.
@@ -42,10 +45,10 @@ export interface PlanRequest {
 export type PlanStep = 'thinking' | 'parts' | 'checking' | 'mending';
 
 // key, credit: the provider won't take the key, or it has no credit left. refused: the model declined.
-// stuck: it found no circuit that passes the checks. signed-out, plan-limit: Claude Code on one's own
-// computer isn't signed in, or its plan is used up for now. model: the visitor's provider has no such model, or it
+// stuck: it found no circuit that passes the checks. signed-out, plan-limit, no-plan: on one's own
+// computer, the sign-in to someone's AI plan is over, the plan is used up for now, or it can't be used here. model: the visitor's provider has no such model, or it
 // can't look at pictures or use tools. unreachable: the provider couldn't be reached from the browser.
-export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'model' | 'unreachable' | 'failed';
+export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'no-plan' | 'model' | 'unreachable' | 'failed';
 
 export interface Finding {
   severity: string;

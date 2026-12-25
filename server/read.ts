@@ -7,7 +7,7 @@ import { PlanFailed, jsonIn, tokensOf } from './ai.ts';
 import type { Effort, Model, Size } from './ai.ts';
 import { claude } from './ai-claude.ts';
 import { READING_PROMPT, READING_SCHEMA, TURN_PROMPT, TURN_SCHEMA } from '../core/src/reading-prompt.ts';
-import type { ClaudeCodeState, Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
+import type { ChatGptState, ClaudeCodeState, Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
 
 export interface ReadEnv {
   ANTHROPIC_API_KEY?: string;
@@ -23,10 +23,12 @@ export interface ReadEnv {
 export interface ReadOptions {
   // Takes what a look costs from what there is to spend today. False when not enough is left.
   take: (look: Look) => Promise<boolean>;
-  // Looks another way than with a key: with Claude Code, on one's own computer (dev.ts).
+  // Looks another way than with a key: with someone's own AI plan, on their computer (dev.ts).
   instead?: (picture: { image: string; look: Look }, options: { env: ReadEnv; signal: AbortSignal; log?: (line: string) => void }) => Promise<ReadAnswer>;
   // How Claude Code stands on this computer. Only there.
   claudeCode?: ClaudeCodeState;
+  // And the sign-in with a ChatGPT plan. Only there too.
+  chatgpt?: ChatGptState;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -115,9 +117,9 @@ async function pictureIn(request: Request): Promise<{ image: string; look: Look 
 // Why the provider said no, in the few ways the student can do something about.
 function reason(e: unknown): ReadError {
   const why = e instanceof PlanFailed ? e.why : 'failed';
-  if (why === 'busy') return 'busy';
-  // No credit, a wrong key, or a model the key can't use.
-  return why === 'key' || why === 'credit' || why === 'model' ? 'off' : 'failed';
+  if (why === 'busy' || why === 'plan-limit') return 'busy';
+  // No credit, a wrong key, a model the key can't use, or a sign-in that is over.
+  return why === 'key' || why === 'credit' || why === 'model' || why === 'signed-out' || why === 'no-plan' ? 'off' : 'failed';
 }
 
 // One look at a picture. Used here with the site's key, and in the browser by someone with a key of
@@ -154,7 +156,7 @@ export async function lookAt(
 
 export async function handleRead(request: Request, env: ReadEnv, options: ReadOptions): Promise<Response> {
   const key = env.ANTHROPIC_API_KEY?.trim();
-  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}) });
+  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}), ...(options.chatgpt ? { chatgpt: options.chatgpt } : {}) });
   if (request.method !== 'POST') return answer({ error: 'bad-request' }, 405);
   if (!fromHere(request)) return answer({ error: 'bad-request' }, 403);
   if (!key && !options.instead) return fail('off');

@@ -2,7 +2,8 @@
 // and most others take OpenAI's Chat Completions; OpenAI itself is asked through its newer Responses
 // API, which its models need for tools.
 //
-// Only a visitor's own key is used this way, from their browser straight to the provider.
+// A visitor's own key is used this way from their browser, straight to the provider. On a site someone runs
+// on their own computer, so is their ChatGPT plan (chatgpt.ts).
 
 import { isObj, PlanFailed } from './ai.ts';
 import type { Chat, Effort, Model, Opening, Size, Turn } from './ai.ts';
@@ -18,6 +19,10 @@ export interface OpenOptions {
   think?: 'openrouter' | 'effort';
   // It can be held to a JSON schema. It is told the shape in words in any case.
   shapes?: boolean;
+  // Someone's ChatGPT plan pays (chatgpt.ts). It is asked for a stream, and takes no limit on the length.
+  plan?: boolean;
+  // A model on someone's own computer, which has room for less than asked and says so in its own settings.
+  local?: boolean;
   timeout?: number;
   fetch?: typeof fetch;
   // Before the one other try, in ms.
@@ -36,6 +41,11 @@ const parse = (text: unknown): unknown => {
 
 // Providers name the same trouble in different ways, so the words count as well as the number.
 export function whyNot(status: number, said: string): PlanError {
+  if (/usage_limit_exceeded/.test(said)) return 'plan-limit';
+  if (/user_not_eligible|chatpass_v2_/.test(said)) return 'no-plan';
+  if (/subscription_sharing_invalid_user/.test(said)) return 'signed-out';
+  if (/subscription_sharing_\w*unavailable/.test(said)) return 'busy';
+  if (/subscription_sharing_/.test(said)) return 'failed';
   // Google speaks of quota and billing also when it is only too much for one minute of its free tier.
   if (status === 429 && /RESOURCE_EXHAUSTED/.test(said)) return 'busy';
   if (status === 402 || /insufficient_quota|insufficient credits|more credits|credit balance|exceeded your current quota|key limit exceeded|billing/i.test(said)) return 'credit';
@@ -46,7 +56,27 @@ export function whyNot(status: number, said: string): PlanError {
   return 'failed';
 }
 
-async function post(path: string, body: object, { url, key, timeout = 300_000, fetch: fetchFn = fetch, wait = 3000 }: OpenOptions, signal?: AbortSignal): Promise<Json> {
+// The answer at the end of a stream. An error in it, or an end without the answer, is told like any other.
+async function streamed(body: ReadableStream<Uint8Array>): Promise<Json> {
+  const text = new TextDecoder();
+  const items: Json[] = [];
+  let rest = '';
+  for await (const piece of body as unknown as AsyncIterable<Uint8Array>) {
+    rest += text.decode(piece, { stream: true });
+    const events = rest.split(/\r?\n\r?\n/);
+    rest = events.pop()!;
+    for (const event of events) {
+      const said = parse(event.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5)).join('\n')) as Json | undefined;
+      if (said?.type === 'response.output_item.done') items.push(said.item);
+      if (said?.type === 'response.completed' || said?.type === 'response.incomplete') return { ...said.response, output: said.response?.output?.length ? said.response.output : items };
+      if (said?.type === 'response.failed') return { error: said.response?.error ?? {} };
+      if (said?.type === 'error') return { error: said.error ?? said };
+    }
+  }
+  return { error: { message: 'The answer broke off.' } };
+}
+
+async function post(path: string, body: object, { url, key, plan, timeout = 300_000, fetch: fetchFn = fetch, wait = 3000 }: OpenOptions, signal?: AbortSignal): Promise<Json> {
   for (let attempt = 0; ; attempt++) {
     let status = 0;
     let said: Json | undefined;
@@ -59,8 +89,8 @@ async function post(path: string, body: object, { url, key, timeout = 300_000, f
         signal: AbortSignal.any([AbortSignal.timeout(timeout), ...(signal ? [signal] : [])]),
       });
       status = response.status;
-      const text = await response.text();
-      const whole = parse(text);
+      const text = response.ok && plan ? '' : await response.text();
+      const whole = response.ok && plan ? await streamed(response.body!) : parse(text);
       // Google puts an error in a list.
       said = (Array.isArray(whole) ? whole[0] : whole) as Json | undefined;
       // An error can come with a 200 too, once the provider had begun to answer.
@@ -75,7 +105,7 @@ async function post(path: string, body: object, { url, key, timeout = 300_000, f
       // No connection, or a provider that takes no requests from a web page. A browser doesn't say which.
       trouble = new PlanFailed('unreachable', e instanceof Error ? e.message : undefined);
     }
-    if (attempt || (trouble.why !== 'busy' && trouble.why !== 'unreachable' && status < 500)) throw trouble;
+    if (attempt || (trouble.why !== 'busy' && trouble.why !== 'unreachable' && (trouble.why !== 'failed' || status < 500))) throw trouble;
     await new Promise((r) => setTimeout(r, wait));
     signal?.throwIfAborted();
   }
@@ -100,7 +130,7 @@ export function chatCompletions(options: OpenOptions): Model {
       const rest = {
         model,
         // OpenRouter's own pick can be a model with less room than this.
-        ...(known ? { max_tokens: o.maxTokens } : {}),
+        ...(known && !options.local ? { max_tokens: o.maxTokens } : {}),
         ...(o.tools ? { tools: o.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })) } : {}),
         ...(o.shape && options.shapes ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: o.shape } } } : {}),
         ...(options.think === 'openrouter' && known ? { reasoning: { effort: o.effort } } : {}),
@@ -142,7 +172,7 @@ export function responses(options: OpenOptions): Model {
       const rest = {
         model,
         instructions: inWords(o),
-        max_output_tokens: o.maxTokens,
+        ...(options.plan ? { stream: true } : { max_output_tokens: o.maxTokens }),
         reasoning: { effort: o.effort },
         store: false,
         include: ['reasoning.encrypted_content'],
