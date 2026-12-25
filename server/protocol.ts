@@ -3,6 +3,8 @@
 // GET asks if the reader is on. POST sends a picture and gets a reading, which the site then
 // checks against the catalog like any other answer.
 
+import type { Circuit } from '../core/src/circuit.ts';
+
 export interface ReadStatus {
   ready: boolean;
   // There is a place for photos that people choose to give.
@@ -24,6 +26,43 @@ export type Look = 0 | 1 | 2 | 3;
 export type ReadError = 'off' | 'limit' | 'busy' | 'unreadable' | 'bad-request' | 'failed';
 
 export type ReadAnswer = { reading: unknown } | { error: ReadError };
+
+// And at /api/plan: what someone wants to make and the parts they have, which gets a plan (plan.ts).
+export interface PlanRequest {
+  want: string;
+  have: string;
+  // Photos of the parts, as JPEGs in base64.
+  images: string[];
+}
+
+export type PlanStep = 'thinking' | 'parts' | 'checking' | 'mending';
+
+// key, credit: the provider won't take the key, or it has no credit left. refused: the model declined.
+// stuck: it found no circuit that passes the checks.
+export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'failed';
+
+export interface Finding {
+  severity: string;
+  message: string;
+}
+
+export interface Plan {
+  title: string;
+  summary: string;
+  // None when nothing of it can be wired on a breadboard: leftOut says why.
+  circuit?: Circuit;
+  // What the checks still say about the circuit.
+  findings: Finding[];
+  missing: { part: string; why: string }[];
+  swaps: { usual: string; used: string; effect: string }[];
+  leftOut: string[];
+  offBoard: string[];
+  notes: string[];
+  program?: { language: string; code: string };
+}
+
+// The answer is one of these on each line; the last one has the plan or the error.
+export type PlanLine = { step: PlanStep } | { plan: Plan } | { error: PlanError };
 
 // And at /api/keep: first a photo that its owner chose to give, as a JPEG, which gets a name. Then,
 // under that name, the circuit that was read from it and the one that was built.

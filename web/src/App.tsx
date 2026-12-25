@@ -14,7 +14,7 @@ import { ThemeButton } from './ThemeButton.tsx';
 import { ToTop, useScrolledPast } from './ToTop.tsx';
 import { StartScreen } from './start/StartScreen.tsx';
 import { Logo } from './Logo.tsx';
-import { CommunityIcon, DrawIcon, HowIcon, Menu, PartsIcon } from './Menu.tsx';
+import { CommunityIcon, DrawIcon, HowIcon, MakeIcon, Menu, PartsIcon } from './Menu.tsx';
 import { ALL } from './parts/KindIcon.tsx';
 import { has3D } from './scene/has3d.ts';
 import { Stages } from './Stages.tsx';
@@ -29,12 +29,13 @@ import type { Work } from './work.ts';
 const CheckScreen = lazily(() => import('./check/CheckScreen.tsx').then((m) => m.CheckScreen));
 const DrawScreen = lazily(() => import('./check/DrawScreen.tsx').then((m) => m.DrawScreen));
 const SnapScreen = lazily(() => import('./read/SnapScreen.tsx').then((m) => m.SnapScreen));
+const MakeScreen = lazily(() => import('./make/MakeScreen.tsx').then((m) => m.MakeScreen));
 const BuildScreen = lazily(() => import('./build/BuildScreen.tsx').then((m) => m.BuildScreen));
 const PartRoute = lazily(() => import('./parts/PartRoute.tsx').then((m) => m.PartRoute));
 const PartsCatalog = lazily(() => import('./parts/PartsCatalog.tsx').then((m) => m.PartsCatalog));
 const CommunityPage = lazily(() => import('./community/CommunityPage.tsx').then((m) => m.CommunityPage));
 const ReviewScreen = lazily(() => import('./ReviewScreen.tsx').then((m) => m.ReviewScreen));
-const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, PartsCatalog, PartRoute, CommunityPage];
+const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, MakeScreen, PartsCatalog, PartRoute, CommunityPage];
 
 // Once the page and its board have loaded (the catalog, and the 3D where there is 3D), while the
 // browser has nothing else to do: on a slow network, nothing fetched ahead holds the board up.
@@ -53,7 +54,7 @@ const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ defaul
 const START_TITLE = 'CircuitPlan: Schematic to Breadboard, Step by Step';
 
 // The pages around a build; the other screens are its stages.
-const PAGES = new Set<Screen>(['start', 'parts', 'part', 'review', 'community']);
+const PAGES = new Set<Screen>(['start', 'make', 'parts', 'part', 'review', 'community']);
 
 // The review page used to be opened with ?review, and links to it still are.
 if (new URLSearchParams(window.location.search).has('review')) window.history.replaceState(null, '', `${window.location.pathname}#/review`);
@@ -178,7 +179,7 @@ export function App({ saved }: { saved: Work | null }) {
   // A part's page names itself.
   useEffect(() => {
     if (screen === 'part') return;
-    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
+    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
     document.title = on ? `${on} · CircuitPlan` : screen === 'start' ? START_TITLE : 'CircuitPlan';
   }, [screen, circuit?.title]);
 
@@ -194,6 +195,7 @@ export function App({ saved }: { saved: Work | null }) {
     go({ screen: 'start' });
   };
   const openDrawing = () => go({ screen: 'draw' });
+  const openMake = () => go({ screen: 'make' });
   const openParts = () => go({ screen: 'parts' });
   const openCommunity = () => go({ screen: 'community' });
   const openPart = (id: string, picture: HTMLElement | null) => flyInto('part-stage', picture, () => go({ screen: 'part', part: id }));
@@ -233,8 +235,8 @@ export function App({ saved }: { saved: Work | null }) {
   const openBuild = () => {
     // A circuit that was changed starts its build from the first step.
     if (circuit && !passed) forgetStep(circuit);
-    if (circuit && reading && !reading.demo && !reading.shared && !reading.drawn && !reading.file) giveBuilt(circuit);
-    counted('build', !reading ? 'example' : reading.shared ? 'link' : reading.drawn ? 'draw' : reading.file ? 'file' : reading.demo ? 'example' : 'photo');
+    if (circuit && reading && !reading.demo && !reading.shared && !reading.drawn && !reading.planned && !reading.file) giveBuilt(circuit);
+    counted('build', !reading ? 'example' : reading.shared ? 'link' : reading.drawn ? 'draw' : reading.planned ? 'plan' : reading.file ? 'file' : reading.demo ? 'example' : 'photo');
     setPassed(true);
     go({ screen: 'build' });
   };
@@ -309,6 +311,14 @@ export function App({ saved }: { saved: Work | null }) {
     go({ screen: 'check' }, screen === 'paste');
   };
 
+  // A circuit the helper designed. It passed the checks already, and Check shows it before it is built.
+  const openPlanned = async (planned: Circuit) => {
+    const [{ catalog }, { layOut }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts')]);
+    forgetStep(planned);
+    openCircuit(layOut(planned, catalog), { notes: [], demo: false, planned: true });
+    go({ screen: 'check' });
+  };
+
   // ?debug swaps the start screen for the test circuits (DebugScreen.tsx).
   const debug = useMemo(() => new URLSearchParams(window.location.search).has('debug'), []);
   // The bar stays at the top of a page, with a line under it once the page is scrolled.
@@ -318,11 +328,12 @@ export function App({ saved }: { saved: Work | null }) {
     <div className="app" data-page={PAGES.has(screen) ? '' : undefined}>
       <header className="topbar" data-scrolled={scrolled || undefined}>
         <Menu
-          at={screen === 'start' || screen === 'draw' || screen === 'community' ? screen : screen === 'parts' || screen === 'part' ? 'parts' : undefined}
+          at={screen === 'start' || screen === 'make' || screen === 'draw' || screen === 'community' ? screen : screen === 'parts' || screen === 'part' ? 'parts' : undefined}
           circuit={circuit?.parts.length && screen !== 'check' && screen !== 'draw' && screen !== 'build' ? circuit.title : undefined}
           sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? { circuit, community: screen === 'build' } : undefined}
           onCircuit={() => go({ screen: ready ? 'build' : before })}
           onNew={openStart}
+          onMake={openMake}
           onDraw={openDrawing}
           onHow={openHow}
           onParts={openParts}
@@ -339,6 +350,12 @@ export function App({ saved }: { saved: Work | null }) {
                 <HowIcon />
               </span>
               How it works
+            </button>
+            <button className="nav-link" aria-current={screen === 'make' ? 'page' : undefined} onClick={openMake}>
+              <span className="nav-dot">
+                <MakeIcon />
+              </span>
+              Describe
             </button>
             <button className="nav-link" onClick={openDrawing}>
               <span className="nav-dot">
@@ -366,10 +383,10 @@ export function App({ saved }: { saved: Work | null }) {
             <Stages names={['Draw', 'Build']} at={screen === 'build' ? 1 : 0} open={[true, ready]} onOpen={(i) => go({ screen: i === 1 ? 'build' : 'draw' })} />
           ) : (
             <Stages
-              names={['Snap', 'Check', 'Build']}
+              names={[reading?.planned ? 'Plan' : 'Snap', 'Check', 'Build']}
               at={screen === 'check' || screen === 'shared' ? 1 : screen === 'build' ? 2 : 0}
               open={[true, !!circuit && !drawn, ready && !drawn]}
-              onOpen={(i) => go({ screen: i === 2 ? 'build' : i === 1 ? 'check' : photo ? 'snap' : 'start' })}
+              onOpen={(i) => go({ screen: i === 2 ? 'build' : i === 1 ? 'check' : reading?.planned ? 'make' : photo ? 'snap' : 'start' })}
             />
           )
         )}
@@ -394,6 +411,8 @@ export function App({ saved }: { saved: Work | null }) {
           loading
         ) : screen === 'part' ? (
           <PartRoute key={route.part} id={route.part ?? ''} onMissing={() => go({ screen: 'parts' }, true)} onBack={() => goBack({ screen: 'parts' })} onReview={() => go({ screen: 'review' })} />
+        ) : screen === 'make' ? (
+          <MakeScreen onCircuit={openPlanned} />
         ) : screen === 'community' ? (
           <CommunityPage onOpen={(code) => go({ screen: 'shared', code })} />
         ) : screen === 'parts' ? (
@@ -414,6 +433,7 @@ export function App({ saved }: { saved: Work | null }) {
             onExample={openExample}
             onFiles={openFiles}
             onDraw={openDrawing}
+            onMake={openMake}
             onHow={openHow}
             onParts={openParts}
             imageError={imageError}
@@ -422,19 +442,20 @@ export function App({ saved }: { saved: Work | null }) {
           <CheckScreen
             circuit={circuit}
             onChange={changeCircuit}
-            photo={reading && !reading.shared && !reading.file && !drawn ? (photo ?? undefined) : undefined}
+            photo={reading && !reading.shared && !reading.planned && !reading.file && !drawn ? (photo ?? undefined) : undefined}
             same={same}
             onSame={setSame}
             example={!reading}
             notes={reading?.notes}
             demo={reading?.demo}
             shared={reading?.shared}
+            planned={reading?.planned}
             file={reading?.file}
             left={reading?.left}
             unsure={reading?.unsure}
             onReading={(change) => setReading((r) => r && { ...r, ...change })}
             onBuild={openBuild}
-            aiRead={!!reading && !reading.shared && !reading.file && !reading.drawn}
+            aiRead={!!reading && !reading.shared && !reading.planned && !reading.file && !reading.drawn}
             onSharable={setSharable}
           />
         ) : screen === 'draw' ? (
