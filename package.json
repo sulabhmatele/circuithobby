@@ -12,6 +12,7 @@
     "web"
   ],
   "scripts": {
+    "pretest": "node server/node-version.cjs",
     "test": "node --test \"core/test/*.test.ts\" \"server/test/*.test.ts\" \"web/test/*.test.ts\"",
     "dev": "npm run dev -w web",
     "build": "npm run build -w web",
