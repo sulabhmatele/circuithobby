@@ -11,8 +11,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { readCatalogFiles } from './catalog-files.ts';
-import { claudeCodeState, lookWithClaudeCode, planWithClaudeCode } from './claude-code.ts';
-import { capsFrom, PLAN_PRICE, PRICE, spend } from './limits.ts';
+import { askWithClaudeCode, claudeCodeState, lookWithClaudeCode, planWithClaudeCode } from './claude-code.ts';
+import { handleHelp, siteAsk } from './help.ts';
+import { capsFrom, HELP_PRICE, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, openLink } from './links.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
 import { handlePlan } from './plan.ts';
@@ -114,8 +115,24 @@ export function readerInDev(): Plugin {
     });
     await answer(res, response);
   };
+  const help = async (req: IncomingMessage, res: ServerResponse) => {
+    const gone = new AbortController();
+    res.on('close', () => !res.writableEnded && gone.abort());
+    const env = settings();
+    const day = new Date().toISOString().slice(0, 10);
+    const own = (await claudeCodeFor(req, env)) === 'ready';
+    const response = await handleHelp(await asRequest(req, '/api/help', gone.signal), {
+      library: async () => (library ??= libraryFrom(readCatalogFiles())),
+      ask: own ? askWithClaudeCode() : siteAsk(env),
+      own,
+      take: async (about) => own || spend({ get: (k) => counts.get(day + k), put: (k, n) => void counts.set(day + k, n) }, 'here', { ...capsFrom(env), network: Infinity }, HELP_PRICE[about]),
+      log: (line) => console.log(line),
+    });
+    await answer(res, response);
+  };
   const use = (middlewares: Middlewares) => {
     mount(middlewares, '/api/read', serve);
+    mount(middlewares, '/api/help', help);
     mount(middlewares, '/api/plan', plan);
   };
   return {

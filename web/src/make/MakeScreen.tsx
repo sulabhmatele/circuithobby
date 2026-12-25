@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Circuit } from '../../../core/src/circuit.ts';
 import type { Plan, PlanError, PlanStep } from '../../../server/protocol.ts';
+import { HavePicker } from '../have/HavePicker.tsx';
+import { IdeasFrom } from '../have/IdeasFrom.tsx';
+import { typed } from '../have/parts.ts';
 import { KeySetup } from '../keys/KeySetup.tsx';
 import { askSite, useAi } from '../keys/ready.ts';
 import { copyText } from '../read/clipboard.ts';
-import { ImageError, prepareImage } from '../read/image.ts';
-import type { PreparedImage } from '../read/image.ts';
-import { asBase64 } from '../read/reader.ts';
 import { keepMaking, keptMaking } from '../work.ts';
 import { NoPlan, plan } from './planner.ts';
 
-const MOST_PHOTOS = 4;
 const LONGEST = { want: 2000, have: 3000 };
 
 const STEPS: Record<PlanStep, string> = {
@@ -40,7 +39,7 @@ const IDEAS = ['Light an LED when it gets dark', 'Water my plant when the soil i
 
 interface Props {
   // Opens the circuit on the Check screen.
-  onCircuit: (circuit: Circuit) => void;
+  onCircuit: (circuit: Circuit, program?: Plan['program']) => void;
 }
 
 // Someone says what they want to make and what they have, and gets a circuit for it that passed the
@@ -49,45 +48,24 @@ interface Props {
 export function MakeScreen({ onCircuit }: Props) {
   const [kept] = useState(keptMaking);
   const [want, setWant] = useState(kept?.want ?? '');
-  const [have, setHave] = useState(kept?.have ?? '');
+  const [have, setHave] = useState(() => typed(kept?.have ?? ''));
   const [made, setMade] = useState<Plan | null>(kept?.plan ?? null);
-  const [photos, setPhotos] = useState<PreparedImage[]>([]);
   const [step, setStep] = useState<PlanStep | null>(null);
   const [error, setError] = useState('');
   const ai = useAi();
-  const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
-  useEffect(() => keepMaking(want || have || made ? { want, have, plan: made } : null), [want, have, made]);
+  useEffect(() => keepMaking(want || have.length || made ? { want, have: have.join('\n'), plan: made } : null), [want, have, made]);
   useEffect(() => () => abort.current?.abort(), []);
-  const shown = useRef(photos);
-  shown.current = photos;
-  useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
-  const addPhotos = async (files: File[]) => {
-    setError('');
-    for (const file of files.slice(0, MOST_PHOTOS - photos.length)) {
-      try {
-        const photo = await prepareImage(file);
-        setPhotos((old) => [...old, photo]);
-      } catch (e) {
-        setError(e instanceof ImageError ? e.message : "That image couldn't be opened. Try a JPG or PNG.");
-      }
-    }
-  };
-  const dropPhoto = (photo: PreparedImage) => {
-    URL.revokeObjectURL(photo.url);
-    setPhotos((old) => old.filter((p) => p !== photo));
-  };
-
+  const wanted = useRef<HTMLTextAreaElement | null>(null);
   const start = async () => {
     const ctrl = new AbortController();
     abort.current = ctrl;
     setError('');
     setStep('thinking');
     try {
-      const images = await Promise.all(photos.map((p) => asBase64(p.blob)));
-      const next = await plan({ want: want.trim(), have: have.trim(), images }, ctrl.signal, (s) => !ctrl.signal.aborted && setStep(s));
+      const next = await plan({ want: want.trim(), have: have.join('\n').slice(0, LONGEST.have), images: [] }, ctrl.signal, (s) => !ctrl.signal.aborted && setStep(s));
       if (ctrl.signal.aborted) return;
       setMade(next);
       window.scrollTo(0, 0);
@@ -98,6 +76,11 @@ export function MakeScreen({ onCircuit }: Props) {
       if (why === 'signed-out') await askSite();
     }
     setStep(null);
+  };
+  // The idea lands in the field at the top, which may be out of sight on a phone.
+  const pick = (idea: string) => {
+    setWant(idea);
+    wanted.current?.scrollIntoView({ block: 'center' });
   };
   const cancel = () => {
     abort.current?.abort();
@@ -128,7 +111,7 @@ export function MakeScreen({ onCircuit }: Props) {
           <>
             <label className="make-field">
               <span>Your project</span>
-              <textarea className="make-input" rows={3} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
+              <textarea ref={wanted} className="make-input" rows={3} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
             </label>
             {!want && (
               <div className="make-ideas" role="group" aria-label="Ideas">
@@ -139,44 +122,11 @@ export function MakeScreen({ onCircuit }: Props) {
                 ))}
               </div>
             )}
-            <label className="make-field">
+            <div className="make-field">
               <span>The parts you have</span>
-              <textarea
-                className="make-input"
-                rows={4}
-                maxLength={LONGEST.have}
-                value={have}
-                placeholder="Raspberry Pi 3B, Camera Module 3, a few LEDs, 330 and 10k resistors, a push button"
-                onChange={(e) => setHave(e.target.value)}
-              />
-            </label>
-            <div className="make-photos">
-              {photos.map((p, i) => (
-                <div key={p.url} className="make-photo">
-                  <img src={p.url} alt={`Your parts, photo ${i + 1}`} />
-                  <button aria-label={`Remove photo ${i + 1}`} onClick={() => dropPhoto(p)}>
-                    ×
-                  </button>
-                </div>
-              ))}
-              {photos.length < MOST_PHOTOS && (
-                <button className="btn" onClick={() => picker.current?.click()}>
-                  {photos.length ? 'Add another photo' : 'Add photos of your parts'}
-                </button>
-              )}
-              <input
-                ref={picker}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(e) => {
-                  const files = [...(e.target.files ?? [])];
-                  e.target.value = '';
-                  void addPhotos(files);
-                }}
-              />
+              <HavePicker value={have} onChange={setHave} />
             </div>
+            <IdeasFrom have={have} onPick={pick} />
             {error && (
               <div className="field-error" role="alert">
                 {error}
@@ -216,7 +166,22 @@ const List = ({ title, items }: { title: string; items: string[] }) =>
     </section>
   );
 
-function PlanView({ plan: p, onCircuit, onBack }: { plan: Plan; onCircuit: (circuit: Circuit) => void; onBack: () => void }) {
+const ToBuy = ({ title, items }: { title: string; items: Plan['missing'] }) =>
+  items.length > 0 && (
+    <section>
+      <h2>{title}</h2>
+      <ul>
+        {items.map((m, i) => (
+          <li key={i}>
+            <strong>{m.part}</strong>
+            {m.why && `: ${m.why}`}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+function PlanView({ plan: p, onCircuit, onBack }: { plan: Plan; onCircuit: (circuit: Circuit, program?: Plan['program']) => void; onBack: () => void }) {
   const [copied, setCopied] = useState('');
   const copy = async () => setCopied((await copyText(p.program!.code)) ? 'Copied' : "Couldn't copy");
   return (
@@ -236,19 +201,8 @@ function PlanView({ plan: p, onCircuit, onBack }: { plan: Plan; onCircuit: (circ
             </ul>
           </div>
         )}
-        {p.missing.length > 0 && (
-          <section>
-            <h2>What you still need</h2>
-            <ul>
-              {p.missing.map((m, i) => (
-                <li key={i}>
-                  <strong>{m.part}</strong>
-                  {m.why && `: ${m.why}`}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ToBuy title="What you still need" items={p.missing.filter((m) => m.need !== 'nice')} />
+        <ToBuy title="Nice to have" items={p.missing.filter((m) => m.need === 'nice')} />
         {p.swaps.length > 0 && (
           <section>
             <h2>What stands in</h2>
@@ -286,7 +240,7 @@ function PlanView({ plan: p, onCircuit, onBack }: { plan: Plan; onCircuit: (circ
         </p>
         <div className="snap-actions">
           {p.circuit && (
-            <button className="btn next" onClick={() => onCircuit(p.circuit!)}>
+            <button className="btn next" onClick={() => onCircuit(p.circuit!, p.program)}>
               See the circuit
             </button>
           )}

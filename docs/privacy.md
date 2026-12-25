@@ -15,9 +15,16 @@ never sent anywhere.
 
 ## Describing a project
 
-What you type on the Describe screen and the photos you add are sent to an AI when you press Plan my circuit: the
-provider of your own key, or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and
-the plan you got stay in your browser until you close the tab.
+Photos of your parts are sent to an AI as soon as you take or choose them. Your list of parts is sent when you ask what
+you can make with them, and with what you typed when you press Plan my circuit. They go to the provider of your own key,
+or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and the plan you got stay in
+your browser until you close the tab.
+
+## When a build doesn't work
+
+The voltages, the part tests and the test programs are worked out in your browser, and what you type there stays there
+until you ask the AI. When you press Find the fault with AI, your words, your circuit, its program, what you measured and
+the photos you added are sent to the same AI as above. Our server keeps nothing.
 
 ## Your own AI key
 

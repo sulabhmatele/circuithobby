@@ -92,24 +92,41 @@ measured it again.
 
 ## With AI, or without
 
-The start page offers both. Only reading a photo and describing a project in words use AI. Everything below works
-without it: no key, no account, all in your browser.
+The start page offers both. AI is used for reading photos, for planning a project from your words, for ideas, and
+for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
 - **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
   circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
   program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.
 - **Draw a circuit**, or open an LTspice, KiCad or netlist file.
+- **Find out why a build doesn't work**: where to measure and what to read there, how to test each part, and small
+  test programs for your board.
 
 ## Describe a project
 
-No schematic? Press **Describe a project**, say what you want to make and which parts you have, and add photos of
-them if you like. An AI designs a circuit that comes as close as your parts allow. It says what is missing, what
+No schematic? Press **Describe a project** and list the parts you have: tap them, type them, or take a photo of
+them, several in one photo if you like. You confirm what the AI saw before it is used. Then say what you want to
+make, or ask what these parts can become. An AI designs a circuit that comes as close as your parts allow. It says what you
+still need, what would be nice to have, what
 stands in for what, what it leaves out, and how to plug in what isn't on the breadboard, such as a camera.
 
 - It looks its parts up in the catalog, and a circuit is only shown once every part and pin in it is real and it
   fits a breadboard. What the electrical checks still find is shown with it.
 - It is an AI's design: nobody has tested that it does what you want, and the program it may give is not run.
+
+## When a build doesn't work
+
+At the end of a build, press **It doesn't work**. You get, worked out from your circuit and without AI:
+
+- **Voltages to measure**, with what the meter should show. Type what you read, and it says what that means.
+- **A test for each part**, with a multimeter.
+- **Small test programs** for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino Uno and Nano, and
+  ESP32: the board alone, each output, each input, I2C, and the camera on a Pi or Jetson. They use the pins of your
+  circuit. None has been run on a real board yet.
+
+You can also ask the AI, in words and with photos of your build. It gets the circuit, your program and what you
+measured, and names the likeliest causes and how to check each one. It can be wrong: check before you swap parts.
 
 ## Connect an AI
 
@@ -175,7 +192,7 @@ its own model; the catalog decides which pin each number is.
 ## Privacy
 
 LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service only when
-you press Read or Plan my circuit, and we never keep it. Nothing you share says who you are. All the
+you press Read or ask for help with your parts or your build, and we never keep it. Nothing you share says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback
