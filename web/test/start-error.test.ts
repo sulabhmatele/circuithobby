@@ -18,7 +18,7 @@ async function load(): Promise<(error: string) => string> {
     root: fileURLToPath(new URL('..', import.meta.url)),
     publicDir: false,
     ssr: { noExternal: true },
-    build: { ssr: true, write: false, rollupOptions: { input: entry, external: [/PaperToBoardLive/] } },
+    build: { ssr: true, write: false, rollupOptions: { input: entry } },
     esbuild: { jsx: 'automatic' },
     plugins: [
       {
@@ -26,7 +26,7 @@ async function load(): Promise<(error: string) => string> {
         resolveId: (id) => (id === entry ? `\0${entry}` : undefined),
         load: (id) =>
           id === `\0${entry}`
-            ? `import { createElement } from 'react'; import { renderToStaticMarkup } from 'react-dom/server'; import { Stage } from '${src('start/PaperToBoard.tsx')}'; export const render = (error) => renderToStaticMarkup(createElement(Stage, { error, onFiles() {}, onDraw() {} }));`
+            ? `import { createElement } from 'react'; import { renderToStaticMarkup } from 'react-dom/server'; import { SchematicDrop } from '${src('start/SchematicDrop.tsx')}'; export const render = (error) => renderToStaticMarkup(createElement(SchematicDrop, { error, onFiles() {}, onDraw() {} }));`
             : undefined,
       },
     ],
@@ -48,9 +48,8 @@ test('with nothing to say the alert is there, empty, so that what comes into it 
 
 test('the start page hands every message to the sheet and shows none of its own', () => {
   const page = readFileSync(new URL('../src/start/StartScreen.tsx', import.meta.url), 'utf8');
-  assert.match(page, /<PaperToBoard [^>]*error=\{imageError\}/);
+  assert.match(page, /<SchematicDrop [^>]*error=\{imageError\}/);
   assert.ok(!page.includes('role="alert"'));
-  assert.match(readFileSync(new URL('../src/start/PaperToBoardLive.tsx', import.meta.url), 'utf8'), /error=\{error\}/);
 });
 
 test('a file that is no picture says so in one short line', async () => {

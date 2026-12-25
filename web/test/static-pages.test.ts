@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createCatalog } from '../../core/src/catalog.ts';
 import type { Circuit } from '../../core/src/circuit.ts';
@@ -9,12 +9,10 @@ import { rulesChecked } from '../../core/src/findings.ts';
 import { collect } from '../build-pages.ts';
 import { EXAMPLES, MISTAKES } from '../src/examples.ts';
 import { routeOf } from '../src/route.ts';
-import { MAIL } from '../src/repo.ts';
-import { CHECKER_DESCRIPTION, CHECKER_TITLE, esc, kitWords, LETTERED, otherNames, SITE, slugOf, sponsorRow } from '../src/static-pages.ts';
-import { inOrder, SPONSOR_PAGE, SPONSORS } from '../src/sponsors.ts';
+import { addressed, CHECKER_DESCRIPTION, CHECKER_TITLE, esc, kitWords, LETTERED, otherNames, sitemap, slugOf } from '../src/static-pages.ts';
 import type { LibraryItem } from '../src/parts/library.ts';
 
-const { pages, sitemap, examples } = await collect();
+const { pages, paths: listed, examples } = await collect();
 const page = (path: string) => pages.find((p) => p.path === path)?.html ?? assert.fail(`no page ${path}`);
 const repoFile = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const plain = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -128,15 +126,13 @@ test('text from the catalog cannot break out of the page', () => {
 test('every link from one page to another lands on a page, and the sitemap lists them all', () => {
   const paths = new Set([...SERVED, ...pages.map((p) => p.path)]);
   const own = (href: string) => href.startsWith('/') && !href.startsWith('//');
-  for (const html of [...pages.map((p) => p.html), repoFile('web/index.html'), repoFile('web/public/about.html'), repoFile('web/public/sponsor.html')]) {
+  for (const html of [...pages.map((p) => p.html), repoFile('web/index.html'), repoFile('web/public/about.html')]) {
     for (const href of linksIn(html).filter(own)) assert.ok(paths.has(href.slice(1).split('#')[0]), href);
   }
-  for (const href of [...repoFile('web/public/llms.txt').matchAll(/\(https:\/\/circuitplan\.com\/([^)]*)\)/g)].map((m) => m[1])) {
+  for (const href of [...repoFile('web/public/llms.txt').matchAll(/\(\/([^)]*)\)/g)].map((m) => m[1])) {
     assert.ok(paths.has(href), `llms.txt: ${href}`);
   }
-  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(listed, [`${SITE}/`, `${SITE}/about`, `${SITE}/sponsor`, ...pages.map((p) => `${SITE}/${p.path}`)]);
-  for (const p of pages) assert.ok(p.html.includes(`<link rel="canonical" href="${SITE}/${p.path}" />`), p.path);
+  assert.deepEqual(listed, ['', 'about', ...pages.map((p) => p.path)]);
 });
 
 test('the parts list names every part and how many there are', () => {
@@ -146,48 +142,31 @@ test('the parts list names every part and how many there are', () => {
   for (const p of pages.filter((x) => x.path.startsWith('parts/'))) assert.ok(html.includes(`href="/${p.path}"`), p.path);
 });
 
-test('every footer links to the sponsor page and our address, and sponsors show only once there are some, from our own files', () => {
-  for (const html of [...pages.map((p) => p.html), repoFile('web/public/about.html'), repoFile('web/src/Footer.tsx')]) {
-    assert.ok(html.includes(SPONSOR_PAGE) || html.includes('href={SPONSOR_PAGE}'));
-    assert.ok(html.includes(`mailto:${MAIL}`) || html.includes('mailto:${MAIL}'));
+test('a site that says where it is has its address on every page and in the sitemap', () => {
+  const site = 'https://circuithobby.example';
+  assert.ok(sitemap(['', 'about'], site).includes(`<loc>${site}/about</loc>`));
+  for (const [html, path] of [[page('parts'), 'parts'], [repoFile('web/index.html'), ''], [repoFile('web/public/about.html'), 'about']]) {
+    assert.ok(!html.includes('rel="canonical"'), path);
+    const said = addressed(html, path, site);
+    assert.ok(said.includes(`<link rel="canonical" href="${site}/${path}" />`), path);
+    assert.ok(said.includes(`content="${site}/og.png"`), path);
   }
-  assert.equal(sponsorRow([]), '');
-  if (SPONSORS.length === 0) assert.ok(pages.every((p) => !p.html.includes('Sponsored by')));
-  for (const s of SPONSORS) {
-    assert.match(s.url, /^https:\/\//, s.name);
-    assert.match(s.logo, /^[a-z0-9-]+\.(svg|png|webp)$/, s.name);
-    assert.ok(existsSync(new URL(`../public/sponsors/${s.logo}`, import.meta.url)), s.logo);
-  }
-  const row = sponsorRow(
-    inOrder([
-      { name: 'Small & Co', url: 'https://small.example', logo: 'small.svg' },
-      { name: 'Big', url: 'https://big.example', logo: 'big.png', lead: true },
-    ]),
-  );
-  assert.ok(row.indexOf('Big') < row.indexOf('Small'));
-  assert.ok(row.includes('alt="Small &amp; Co"'));
-  assert.equal(row.match(/rel="sponsored noopener noreferrer" referrerpolicy="no-referrer"/g)?.length, 2);
-  assert.deepEqual([...row.matchAll(/src="([^"]+)"/g)].map((m) => m[1]), ['/sponsors/big.png', '/sponsors/small.svg']);
 });
 
-test('the sponsor page says what docs/sponsors.md says', () => {
-  const page = plain(repoFile('web/public/sponsor.html'));
-  // The same file as markdown: its links and bold marks taken off, each paragraph or list item on one line.
-  const said = repoFile('docs/sponsors.md')
-    .replace(/\r/g, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\*\*/g, '')
-    .split(/\n\s*\n|\n(?=- )/)
-    .map((s) => s.replace(/^[#-]+ /, '').replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-  assert.ok(said.length >= 14, String(said.length));
-  for (const s of said) assert.ok(page.includes(s), `sponsor.html doesn't say: ${s}`);
+test('every page credits its maker and the original, and says its license', () => {
+  const notice = 'Includes work by Sulabh, https://github.com/sulabhmatele';
+  assert.ok(repoFile('NOTICE.md').includes(notice));
+  for (const html of [...pages.map((p) => p.html), repoFile('web/index.html'), repoFile('web/public/about.html')]) {
+    for (const s of [notice, 'https://github.com/boraiks/circuitplan.com', '© 2026 Sulabh and © 2026 boraiks', 'AGPL-3.0']) assert.ok(html.includes(s), s);
+  }
+  const footer = repoFile('web/src/Footer.tsx');
+  for (const s of [notice, 'ORIGINAL.url', 'ORIGINAL.by', 'AGPL-3.0', 'No warranty']) assert.ok(footer.includes(s), s);
 });
 
 test('the schematic checker page lists exactly the rules the app checks by, and what it does not do', () => {
   const html = page('schematic-checker');
   assert.ok(html.includes(`<title>${esc(CHECKER_TITLE)}</title>`));
-  assert.equal(CHECKER_TITLE, 'Schematic checker: find common mistakes before you build | CircuitPlan');
+  assert.equal(CHECKER_TITLE, 'Schematic checker: find common mistakes before you build | CircuitHobby');
   assert.ok(html.includes(`<meta name="description" content="${esc(CHECKER_DESCRIPTION)}" />`));
   assert.ok(html.includes('<h1>Check a schematic for mistakes</h1>'));
   // The app has no checker page of its own: a schematic is checked from the Check screen.
@@ -199,7 +178,7 @@ test('the schematic checker page lists exactly the rules the app checks by, and 
   assert.deepEqual(listed, rulesChecked().map((r) => esc(r.title)));
   assert.ok(listed.includes('An LED with no resistor'));
   const text = plain(html).replace(/&#39;/g, "'");
-  for (const s of ["We don't simulate the circuit.", "We don't know what the circuit is meant to do.", 'Parts that are not in our parts list are not checked.']) assert.ok(text.includes(s), s);
+  for (const s of ["We work out steady voltages and currents, not how they change over time.", "We don't know what the circuit is meant to do.", 'Parts that are not in our parts list are not checked.']) assert.ok(text.includes(s), s);
   // No prices, plans or numbers of use in what the page itself says; the footer is every page's.
   const own = plain(html.slice(html.indexOf('<h1>'), html.indexOf('<footer>')));
   assert.doesNotMatch(own, /\$|€|\bprices?\b|\bplans?\b|sponsor|\bcosts?\b|\busers\b|\bvisits\b/i);

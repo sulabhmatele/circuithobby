@@ -15,7 +15,7 @@ function bucketOf(files = new Map<string, unknown>()): Bucket & { files: Map<str
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const now = new Date('2026-12-05T10:00:00Z');
-const post = (body: BodyInit, type: string) => new Request('https://circuitplan.com/api/keep', { method: 'POST', headers: { 'content-type': type }, body });
+const post = (body: BodyInit, type: string) => new Request('https://circuithobby.example/api/keep', { method: 'POST', headers: { 'content-type': type }, body });
 const photo = (bucket: Bucket | undefined, body: BodyInit = JPEG, take = async () => true) => handleKeep(post(body, 'image/jpeg'), { bucket, take, now });
 const circuit = (bucket: Bucket, body: unknown) => handleKeep(post(JSON.stringify(body), 'application/json'), { bucket, take: async () => true, now });
 
@@ -43,7 +43,7 @@ test('anything else is turned away, and nothing of it is kept', async () => {
   assert.equal((await photo(bucket, JPEG, async () => false)).status, 429);
   assert.equal((await photo(undefined)).status, 503);
   assert.equal((await handleKeep(post('x', 'text/plain'), { bucket, take: async () => true })).status, 400);
-  assert.equal((await handleKeep(new Request('https://circuitplan.com/api/keep'), { bucket, take: async () => true })).status, 405);
+  assert.equal((await handleKeep(new Request('https://circuithobby.example/api/keep'), { bucket, take: async () => true })).status, 405);
   const { name } = await (await photo(bucket)).json();
   for (const body of [null, [], {}, { name: '../x', at: 'read', circuit: { parts: [] } }, { name, at: 'other', circuit: { parts: [] } }, { name, at: 'read', circuit: null }, { name, at: 'read', circuit: { parts: 'x' } }])
     assert.equal((await circuit(bucket, body)).status, 400, JSON.stringify(body));
@@ -53,7 +53,7 @@ test('anything else is turned away, and nothing of it is kept', async () => {
 
 test('a circuit that says it is too big is turned away before it is read', async () => {
   const bucket = bucketOf();
-  const request = new Request('https://circuitplan.com/api/keep', { method: 'POST', headers: { 'content-type': 'application/json', 'content-length': String(MAX_CIRCUIT + 1) }, body: '{}' });
+  const request = new Request('https://circuithobby.example/api/keep', { method: 'POST', headers: { 'content-type': 'application/json', 'content-length': String(MAX_CIRCUIT + 1) }, body: '{}' });
   assert.equal((await handleKeep(request, { bucket, take: async () => true, now })).status, 413);
   assert.equal(request.bodyUsed, false);
 });

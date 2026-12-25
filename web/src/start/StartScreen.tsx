@@ -1,14 +1,17 @@
 import type { Circuit } from '../../../core/src/circuit.ts';
-import { sampleCircuit } from '../samples.ts';
+import { examples } from '../samples.ts';
 import { Footer } from '../Footer.tsx';
 import { GitHubStar } from '../GitHubStar.tsx';
+import { Boards } from './Boards.tsx';
 import { HowItWorks } from './HowItWorks.tsx';
+import { LedProject } from './LedProject.tsx';
 import { Modes } from './Modes.tsx';
-import { PaperToBoard } from './PaperToBoard.tsx';
-import { SPONSOR_PAGE } from '../sponsors.ts';
+import { SchematicDrop } from './SchematicDrop.tsx';
 
 interface Props {
   onExample: (circuit: Circuit) => void;
+  // Goes straight to the 3D build.
+  onBuildExample: (circuit: Circuit) => void;
   onFiles: (files: File[]) => void;
   onDraw: () => void;
   onMake: () => void;
@@ -18,44 +21,38 @@ interface Props {
   imageError: string;
 }
 
-const Heart = () => (
-  <svg className="heart" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" />
-  </svg>
-);
-
-// The first screen is the whole idea: the paper and the board. How it works comes under it.
-export function StartScreen({ onExample, onFiles, onDraw, onMake, onProjects, onHow, onParts, imageError }: Props) {
+// The first screen: what it is for, beside the simplest project there is, played step by step. Under it,
+// everything someone can start from: their parts and board, their words, or a schematic they have.
+export function StartScreen({ onExample, onBuildExample, onFiles, onDraw, onMake, onProjects, onHow, onParts, imageError }: Props) {
+  const first = examples[0].circuit;
   return (
     <main className="start">
-      <section className="start-screen">
-        <div className="start-head">
-          <div className="start-pills">
-            <GitHubStar />
-            <a className="gh-star sponsor-pill" href={SPONSOR_PAGE}>
-              <Heart />
-              <span>Sponsor</span>
-            </a>
-          </div>
+      <section className="hero">
+        <div className="hero-say">
           <h1>
-            <span>Paper in.</span> <span>Breadboard out.</span>
+            <span>Got parts?</span> <span>Make something.</span>
           </h1>
-          <p>
-            Your lab schematic becomes a <span className="nowrap">step-by-step</span> breadboard guide that never guesses a pin.
-          </p>
+          <p>Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked, tried out and built with you, step by step.</p>
+          <div className="hero-go">
+            <button className="btn next" onClick={onProjects}>
+              Find a project
+            </button>
+            <GitHubStar />
+          </div>
+          <Boards onProjects={onProjects} />
+        </div>
+        <LedProject onBuild={() => onBuildExample(first)} />
+      </section>
+      <section className="start-ways" aria-labelledby="ways-title">
+        <div className="how-head">
+          <h2 id="ways-title">Start your way</h2>
+          <p>With AI or without. Both go through the same checks.</p>
         </div>
         <Modes onFiles={onFiles} onDraw={onDraw} onMake={onMake} onProjects={onProjects} />
-        <PaperToBoard onFiles={onFiles} onDraw={onDraw} error={imageError} />
-        <div className="start-sponsor">
-          <span>CircuitPlan is free and has no ads. Sponsors keep it that way.</span>
-          <a className="btn small" href={SPONSOR_PAGE}>
-            <Heart />
-            Sponsor
-          </a>
-        </div>
+        <SchematicDrop onFiles={onFiles} onDraw={onDraw} error={imageError} />
       </section>
       <HowItWorks />
-      <Footer onExample={() => onExample(sampleCircuit)} onDraw={onDraw} onHow={onHow} onParts={onParts} />
+      <Footer onExample={() => onExample(first)} onDraw={onDraw} onHow={onHow} onParts={onParts} />
     </main>
   );
 }

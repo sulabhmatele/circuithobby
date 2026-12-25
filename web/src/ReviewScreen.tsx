@@ -13,7 +13,7 @@ import { awaitingPerson } from './data.ts';
 import { copyText } from './read/clipboard.ts';
 
 type Answer = 'same' | 'differs';
-const KEY = 'circuitplan:reviews';
+const KEY = 'circuithobby:reviews';
 
 function useAnswers() {
   const [answers, setAnswers] = useState<Record<string, Answer>>(() => {

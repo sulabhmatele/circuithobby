@@ -33,10 +33,10 @@ export function buildAdapter(
     materials.push(m);
     return m;
   };
-  const green = own(0x1f7a4d, { roughness: 0.55 });
-  const track = own(0x2f9a66, { roughness: 0.5 });
-  const plastic = own(0x2b2d30, { roughness: 0.75 });
-  const gold = own(0xc9a24a, { metalness: 0.3, roughness: 0.6 });
+  const green = own(0x7a4fc4, { roughness: 0.55 });
+  const track = own(0x9a76dc, { roughness: 0.5 });
+  const plastic = own(0x2c2f42, { roughness: 0.75 });
+  const gold = own(0xe0b550, { metalness: 0.3, roughness: 0.6 });
   const dotMat = own(0x8a8d91);
   const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
     const mesh = new THREE.Mesh(kit.track(new THREE.BoxGeometry(w, h, d)), m);
@@ -94,7 +94,7 @@ export function buildAdapter(
   const y = TOP + 0.08;
   box(CHIP.length, CHIP.height, CHIP.width, plastic, cx, y + CHIP.height / 2, MIDDLE);
   flat(new THREE.CircleGeometry(0.11, 16), dotMat, cx - CHIP.length / 2 + 0.22, y + CHIP.height + 0.006, MIDDLE + CHIP.width / 2 - 0.22);
-  const marking = kit.printedLabel(chip.marking, CHIP.length - 0.2, 0.5, '#c9ccd0', materials);
+  const marking = kit.printedLabel(chip.marking, CHIP.length - 0.2, 0.5, '#d5d9ea', materials);
   marking.rotation.x = -Math.PI / 2;
   marking.position.set(cx, y + CHIP.height + 0.008, MIDDLE - 0.12);
   g.add(marking);

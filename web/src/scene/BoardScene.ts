@@ -29,6 +29,7 @@ import { ModelKit } from './kit.ts';
 import { supplyLead, usbPlug } from './lead.ts';
 import { plainLegs } from './legs.ts';
 import { arch, archPoints, closest, springPath, springPoints, wire } from './metal.ts';
+import { CERAMIC, SLEEVE, studio } from './look.ts';
 import { buildPart, capacitanceText, LED_HEX } from './part.ts';
 import { buildEsp32, ESP32_HEADER } from './esp32.ts';
 import { buildHeader40 } from './header40.ts';
@@ -40,21 +41,24 @@ import { Glide, slideTime } from './motion.ts';
 
 export type ViewMode = 'top' | 'tilted' | 'free';
 
-const ACCENT = 0x0e7a62;
+const ACCENT = 0x5b3fc4;
 // A hole's name beside its ring, in screen pixels.
 const TAG_HEIGHT = 22;
 // The red and the blue of the rails, for plus and minus.
 const PLUS = 0xd93b3b;
 const MINUS = 0x2f6fd6;
-// The board's plastic, the off-white of a real one, a little yellow: its top as lit here shows as
-// #faf8f3, apart from a white page. Its sides and the floor of its channel a little darker.
+// The board: a light top, as on a real one, on a violet base, with a tinted channel so that its two
+// halves are seen apart.
 // Where the board's left end is, in columns.
 const BOARD_LEFT = -0.6;
-const BOARD_FACE = 0xf5f2ec;
-const BOARD_SIDE = 0xe3e0d8;
-const BOARD_CHANNEL = 0xece9e3;
-// The grey of the numbers and letters printed on the board.
-const BOARD_PRINT = '#7b7f85';
+const BOARD_FACE = 0xeef0f8;
+const BOARD_SIDE = 0xdedaf0;
+const BOARD_BASE = 0x6d5cc4;
+const BOARD_CHANNEL = 0xcfc8ec;
+// Behind every other five columns, so that they can be counted at a glance.
+const BOARD_BAND = 'rgba(91, 63, 196, 0.09)';
+// The colour of the numbers and letters printed on the board.
+const BOARD_PRINT = '#6b6489';
 // The + and - printed past the ends of the red and blue lines: how wide, how thick their strokes,
 // and how far their middle is from the line's end, in pitches.
 const SIGN = { size: 0.44, stroke: 0.08, out: 0.5 };
@@ -86,7 +90,7 @@ const CLEAR_MS = 900;
 const LOOK_MS = 6500;
 
 // None of them white: the board is.
-const SIGNAL_WIRES = [0x1d9e75, 0xe8743b, 0x7f77dd, 0xe3b41f, 0x3fa7d6];
+const SIGNAL_WIRES = [0x12a594, 0xf76b15, 0xd6409f, 0xeab308, 0x0ea5e9];
 
 
 // Where each body starts and ends above the board, in pitches, as drawn below. A wire can
@@ -204,9 +208,9 @@ function partTip(part: PlacedPart): Tip {
       return { title: part.ref, sub: `${colour} LED`.trim(), swatch: `#${(LED_HEX[part.value ?? 'red'] ?? LED_HEX.red).toString(16).padStart(6, '0')}` };
     }
     case 'capacitor-polarized':
-      return { title: part.ref, sub: `${cap} electrolytic`, swatch: '#23417a' };
+      return { title: part.ref, sub: `${cap} electrolytic`, swatch: SLEEVE };
     case 'capacitor':
-      return { title: part.ref, sub: `${cap} ceramic`, swatch: '#e8a33c' };
+      return { title: part.ref, sub: `${cap} ceramic`, swatch: `#${CERAMIC.toString(16)}` };
     case 'inductor':
       return { title: part.ref, sub: `${inductanceText(part.value)} inductor`.trim(), swatch: '#4fa89c' };
     case 'photoresistor':
@@ -350,7 +354,7 @@ export class BoardScene {
       }
     | undefined;
   // The plastic and metal of each pin or socket of a board beside the breadboard, by `U1.GPIO2`:
-  // while a step wires one, it turns green, as on the parts page, instead of getting a ring.
+  // while a step wires one, it turns purple, as on the parts page, instead of getting a ring.
   private boardPins = new Map<string, THREE.Mesh[]>();
   private litPins: { mesh: THREE.Mesh; rest: THREE.Material | THREE.Material[] }[] = [];
   private lastIndex = -1;
@@ -521,7 +525,7 @@ export class BoardScene {
     g.font = `600 ${Math.round(mark * 0.55)}px ${font}`;
     g.fillStyle = '#5b6169';
     g.textBaseline = 'middle';
-    g.fillText('circuitplan.com', left + mark * 1.25, middle);
+    g.fillText('CircuitHobby', left + mark * 1.25, middle);
     return page.toDataURL('image/png');
   }
 
@@ -541,10 +545,7 @@ export class BoardScene {
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.requestRender());
     this.kit = new ModelKit(this.renderer);
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd9dcd6, 2.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(-20, 40, 30);
-    this.scene.add(sun);
+    studio(this.scene);
     this.scene.add(this.rings);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -660,7 +661,7 @@ export class BoardScene {
   private paint(): void {
     const { current, all, leaving } = this.showing;
     const dimmed = (key: string) => (this.alone ? key !== this.alone && !(this.pointed && this.boards.has(key)) : !all && key !== current && !leaving.has(key) && this.dimDone && !this.passing && !this.boards.has(key));
-    // The wire picked or wired in this step has its female ends green, with the pins under them.
+    // The wire picked or wired in this step has its female ends purple, with the pins under them.
     const picked = this.alone ?? (all ? undefined : current);
     for (const [key, item] of this.items) {
       const dim = dimmed(key);
@@ -1402,7 +1403,7 @@ export class BoardScene {
     // The body up to the channel floor: sides and bottom only. Above that, the side walls
     // are built separately so the channel runs out through both ends of the board.
     const THICK = 2.4;
-    const side = this.mat(BOARD_SIDE, { roughness: 0.95 });
+    const side = this.mat(BOARD_BASE, { roughness: 0.8 });
     const none = this.track(new THREE.MeshBasicMaterial({ visible: false }));
     const lower = THICK - CH.depth;
     const body = new THREE.Mesh(this.track(new THREE.BoxGeometry(cols + 2, lower, 20.5)), [side, side, none, side, side, side]);
@@ -1480,9 +1481,9 @@ export class BoardScene {
     const col: number[] = [];
     // Walls fade from the rim (lighter, catching light) to the bottom (dark), so the eye
     // reads the slope; linear colour values, the renderer converts them to sRGB.
-    const rimRgb = [0.3, 0.31, 0.33];
-    const deepRgb = [0.02, 0.022, 0.026];
-    const floorRgb = [0.006, 0.007, 0.009];
+    const rimRgb = [0.2, 0.18, 0.33];
+    const deepRgb = [0.022, 0.018, 0.05];
+    const floorRgb = [0.007, 0.006, 0.016];
     const shade = (p: number[]) => (p[1] === 0 ? rimRgb : deepRgb);
     const quad = (pts: number[][], flat?: number[]) => {
       const [p, q, r, t] = pts;
@@ -1507,7 +1508,7 @@ export class BoardScene {
     );
     const clips = new THREE.InstancedMesh(
       this.track(new THREE.BoxGeometry(0.2, 0.08, 0.13)),
-      this.mat(0xc4cad0, { metalness: 0.5, roughness: 0.3 }),
+      this.mat(0xb4add6, { metalness: 0.4, roughness: 0.3 }),
       positions.length,
     );
     const m = new THREE.Matrix4();
@@ -1547,6 +1548,13 @@ export class BoardScene {
     canvas.width = Math.round(wUnits * PX);
     canvas.height = Math.round(hUnits * PX);
     const ctx = canvas.getContext('2d')!;
+    // The bands go round the holes, which stay dark.
+    ctx.fillStyle = BOARD_BAND;
+    for (let from = 6; from <= cols; from += 10) {
+      const [left, right] = [from - 0.5, Math.min(from + 4, cols) + 0.5];
+      for (const [z0, z1] of [[-0.4, CH.z0], [CH.z1, 11.4]]) ctx.fillRect((left - xmin) * PX, (z0 - zmin) * PX, (right - left) * PX, (z1 - z0) * PX);
+    }
+    for (const [x, z] of positions) ctx.clearRect((x - o - xmin) * PX, (z - o - zmin) * PX, HOLE * PX, HOLE * PX);
     ctx.fillStyle = BOARD_PRINT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1604,7 +1612,7 @@ export class BoardScene {
     const tip = (mesh: THREE.Object3D, pin: { number: number; name: string }) => {
       const socket = b.pins.find((p) => p.number === pin.number)!.socket;
       mesh.userData.tip = { title: `Pin ${socket.kind === 'socket' ? socket.mark : ''}`, sub: `${b.ref}, ${b.part}`, swatch: '#b8bcc2' } satisfies Tip;
-      // The inside of a socket's hole stays dark when the socket turns green.
+      // The inside of a socket's hole stays dark when the socket turns purple.
       if (!(mesh instanceof THREE.Mesh) || (mesh.material as THREE.Material).side === THREE.BackSide) return;
       const key = `${b.ref}.${pin.name}`;
       this.boardPins.set(key, [...(this.boardPins.get(key) ?? []), mesh]);

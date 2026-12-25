@@ -68,7 +68,7 @@ test('a browser that cannot press text gives links that open as well', async () 
 });
 
 const ask = async (db: Database, body: unknown): Promise<LinkAnswer> => {
-  const request = new Request('https://circuitplan.com/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const request = new Request('https://circuithobby.example/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   return (await handleLink(request, { db, catalog: async () => catalog, take: async () => true })).json();
 };
 // Where a short link leads.
@@ -94,7 +94,7 @@ test('a circuit posted to the community opens from its card, and from its own li
   }
   let shown = 0;
   for (let from = 0; ; from = shown) {
-    const page = (await (await handleCommunity(new URL(`https://circuitplan.com/api/community?from=${from}`), db)).json()) as Extract<CommunityAnswer, { circuits: unknown }>;
+    const page = (await (await handleCommunity(new URL(`https://circuithobby.example/api/community?from=${from}`), db)).json()) as Extract<CommunityAnswer, { circuits: unknown }>;
     for (const post of page.circuits) assert.equal((await fromShareCode(post.code, catalog)).title, post.title);
     shown += page.circuits.length;
     if (!page.more) break;

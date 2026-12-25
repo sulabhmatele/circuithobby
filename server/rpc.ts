@@ -1,4 +1,4 @@
-// What CircuitPlan's MCP server answers to one JSON-RPC message, whatever carried it: HTTP at /mcp on
+// What CircuitHobby's MCP server answers to one JSON-RPC message, whatever carried it: HTTP at /mcp on
 // the site (mcp.ts), or standard input and output on one's own computer (stdio.ts, run from the
 // repository by mcp/cli.ts). Its tools (tools.ts) look parts up in the verified catalog, check a circuit,
 // lay it out on a breadboard and import a schematic file or a reading of a photo.
@@ -20,12 +20,12 @@ export const MAX_MESSAGE = 6_000_000;
 // The tools only change with a new version.
 const HOUR = 60 * 60 * 1000;
 
-const SERVER = { name: 'circuitplan', title: 'CircuitPlan', version: pkg.version };
+const SERVER = { name: 'circuithobby', title: 'CircuitHobby', version: pkg.version };
 
-const INSTRUCTIONS = `CircuitPlan turns a schematic into a breadboard layout, step by step, from a catalog of parts whose pinouts were read from the makers' datasheets.
+const INSTRUCTIONS = `CircuitHobby turns a schematic into a breadboard layout, step by step, from a catalog of parts whose pinouts were read from the makers' datasheets.
 Never make up a part's pins: find_part gives them. From a photo or screenshot of a schematic, read it into import_schematic's "reading"; a schematic file goes to
 import_schematic as it is. Then check_circuit: ask the user its questions, and tell them about every issue, doubt, danger and warning, and what was not checked. When nothing
-is left to fix, plan_breadboard gives the holes, the build steps and a circuitplan.com link to the 3D build: give the user the link. Ask the user first whether row a or
+is left to fix, plan_breadboard gives the holes, the build steps and a CircuitHobby link to the 3D build: give the user the link. Ask the user first whether row a or
 row j is at the top of their breadboard, held so that its numbers grow from left to right, for its "lettering".`;
 
 // Other tools than the site's, for a conversation of the site's own (plan-tools.ts).
@@ -39,7 +39,7 @@ export interface RpcOptions {
   library: () => Promise<Library>;
   // Takes one tool call from what there is today. False when that is used up.
   take: () => Promise<boolean>;
-  // Where the site is, for its links: https://circuitplan.com, or the dev server.
+  // Where the site is, for its links: https://…, or the dev server.
   site: string;
   // A line for whoever runs the server: which tool, how long, how it ended. Never what was sent.
   log?: (line: string) => void;
@@ -123,7 +123,7 @@ async function useTool(params: Obj, options: RpcOptions): Promise<Obj> {
     return { content: [{ type: 'text', text: JSON.stringify(outcome.result) }], structuredContent: outcome.result };
   } catch (e) {
     options.log?.(`mcp ${name}: failed in ${Date.now() - started} ms (${e instanceof Error ? e.name : 'unknown'})`);
-    return error('CircuitPlan could not do this, because of a fault on its side. Try again, or open the circuit on circuitplan.com.');
+    return error('CircuitHobby could not do this, because of a fault on its side. Try again, or open the circuit on CircuitHobby.');
   }
 }
 

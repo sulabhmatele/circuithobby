@@ -13,6 +13,7 @@ import { pinHole, pinNumbers } from '../../../core/src/packages.ts';
 import type { BesidePackage, DevicePackage, Package } from '../../../core/src/packages.ts';
 import { ADAPTER_HEIGHT, buildAdapter } from './adapter.ts';
 import { buildChip } from './chip.ts';
+import { studio } from './look.ts';
 import { buildDevice, DEVICE_HEIGHT } from './device.ts';
 import { ModelKit } from './kit.ts';
 import { LegPaint } from './legs.ts';
@@ -208,13 +209,6 @@ const VIEWPOINT = {
   basic: new THREE.Vector3(-9, 15, 26),
 };
 
-function light(scene: THREE.Scene): void {
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9dcd6, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.position.set(-20, 40, 30);
-  scene.add(sun);
-}
-
 // The renderer's compileAsync, but one that gives up once the part is no longer shown: the
 // renderer's own throws when a material it waits for is disposed first (another part opened, or
 // the page left, before its shaders are made).
@@ -261,7 +255,7 @@ export class PartScene {
     // A phone can take the 3D away while the page is in the background, and give it back.
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.requestRender());
     this.kit = new ModelKit(this.renderer);
-    light(this.scene);
+    studio(this.scene);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = false;
@@ -404,7 +398,7 @@ export function createPainter(width: number, height: number): Painter {
   return {
     paint(model) {
       const scene = new THREE.Scene();
-      light(scene);
+      studio(scene);
       const { group, height: tall, reach, snug } = build(kit, model);
       scene.add(group);
       // Standing parts hang a little lower than their middle, because of their legs.

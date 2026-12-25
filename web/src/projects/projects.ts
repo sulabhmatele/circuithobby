@@ -2,6 +2,7 @@
 // it is found here in the browser, without AI.
 
 import type { Circuit, Part } from '../../../core/src/circuit.ts';
+import { MAKER, SOURCE_URL } from '../repo.ts';
 
 export interface Project {
   id: string;
@@ -41,6 +42,12 @@ export const PARTS: Record<string, string> = {
   capacitor: 'Ceramic capacitors',
   'capacitor-polarized': 'Electrolytic capacitors',
 };
+
+// The program as it is copied, with where it comes from in its first line.
+export function creditedCode(name: string, program: NonNullable<Project['program']>): string {
+  const mark = program.language === 'Arduino' ? '//' : '#';
+  return [`${mark} ${name}, from CircuitHobby by ${MAKER.name}: ${SOURCE_URL}`, ...program.code].join('\n');
+}
 
 export const kindOf = (p: Part): string => (p.kind === 'ic' ? (p.part ?? '') : p.kind);
 
@@ -88,7 +95,7 @@ export function shoppingOf(circuit: Circuit): string[] {
   return [...[...count].map(([name, n]) => (n > 1 ? `${n} × ${name}` : name)), ...(volts ? [`${volts} V battery or supply`] : []), 'breadboard and jumper wires'];
 }
 
-const KEPT = 'circuitplan:have';
+const KEPT = 'circuithobby:have';
 export function keptParts(): Set<string> {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(KEPT) ?? '[]');

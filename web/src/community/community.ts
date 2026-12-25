@@ -35,7 +35,7 @@ export async function communityPage(topics: readonly Topic[], q: string, sort: S
 }
 
 // What this browser marked already, so it marks each circuit once: "built 3fa9c2e01b7d44aa".
-const MARKED = 'circuitplan:marked';
+const MARKED = 'circuithobby:marked';
 const markedHere = (): string[] => {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(MARKED) ?? '[]');

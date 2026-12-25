@@ -1,8 +1,3 @@
-> [!NOTE]
-> This is a changed version of [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks, changed by
-> [Sulabh](https://github.com/sulabhmatele) from 25 December 2026 on. It isn't connected with the original site,
-> and circuitplan.com doesn't have these changes. License and credits: [NOTICE.md](NOTICE.md).
-
 <div align="center">
 
 <picture>
@@ -10,43 +5,41 @@
   <img src="docs/logo.svg" width="120" height="120" alt="">
 </picture>
 
-# CircuitPlan
+# CircuitHobby
 
-Turns a schematic into a breadboard layout you can build one step at a time.
+**Got parts? Make something.**
 
-<a href="https://circuitplan.com"><img src="docs/hero.webp" width="960" alt="A schematic is read and its parts are placed on a 3D breadboard, one by one, with jumper wires or flat wires."></a>
+Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked, tried out
+and built on a breadboard with you, step by step.
 
-**[circuitplan.com](https://circuitplan.com)** · free, no account · open source · [looking for sponsors](#sponsors-wanted)
+<img src="docs/start.png" width="960" alt="The start page: ready projects and drawing without AI, describing a project with AI, and a row of boards to start from">
 
-<a href="https://news.ycombinator.com/item?id=50818495"><img src="docs/hacker-news.svg" width="280" height="56" alt="Featured on Hacker News: front page, 108 points, 11 December 2026"></a>&nbsp;
-<a href="https://fabscene.com/new/make/circuitplan-schematic-photo-to-breadboard-web-app/"><img src="docs/fabscene.svg" width="280" height="56" alt="Featured on FabScene, Japan, 6 December 2026"></a>
-
-English · [Deutsch](docs/translations/README.de.md) · [Español](docs/translations/README.es.md) · [Français](docs/translations/README.fr.md) · [Português](docs/translations/README.pt-BR.md) · [Türkçe](docs/translations/README.tr.md) · [日本語](docs/translations/README.ja.md) · [简体中文](docs/translations/README.zh-CN.md)
+Free, no account · open source · made by [Sulabh](https://github.com/sulabhmatele), based on
+[CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
 
 </div>
 
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.18 or newer.
+
+```
+git clone https://github.com/sulabhmatele/circuithobby.git
+cd circuithobby
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
 ## How it works
 
-<table>
-  <tr>
-    <th width="33%">1. Snap</th>
-    <th width="33%">2. Check</th>
-    <th width="33%">3. Build</th>
-  </tr>
-  <tr>
-    <td><img src="docs/snap.png" alt="The start page on a phone: a 555 schematic and a button to take a photo of yours"></td>
-    <td><img src="docs/check.png" alt="A photo of a schematic above the redrawn one. Capacitor C1 is marked in both, with the question: same on your schematic?"></td>
-    <td><img src="docs/build.png" alt="Step 8 of 20: a capacitor stands over holes c9 and c10, with its minus and plus legs marked"></td>
-  </tr>
-  <tr>
-    <td valign="top">Take a photo of your schematic, open an LTspice <code>.asc</code>, KiCad <code>.kicad_sch</code> or SPICE netlist (<code>.cir</code>, <code>.net</code>) file, or draw it in the app.</td>
-    <td valign="top">See what was read next to your photo, one part at a time. Same? Go on. Different? Fix it.</td>
-    <td valign="top">Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.</td>
-  </tr>
-</table>
+1. **Start.** Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or
+   bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
+2. **Check.** See the mistakes that burn parts or leave a circuit dead, and try the circuit before you own a part.
+3. **Build.** Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.
 
-Files are read in your browser, without AI. Photos are read with AI, and you check each part against your
-photo before you build.
+<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/try.png" width="270" alt="Trying a circuit on a phone: a button pressed, with voltages and currents"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with purple rings where the part goes"></p>
 
 ## What it knows
 
@@ -56,14 +49,16 @@ photo before you build.
 - **Single-board computers:** Raspberry Pi 3B, 4B and 5 and the Jetson Orin Nano developer kit, wired from their
   40-pin header, with a guide to connecting Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
+- **A simulation** of steady voltages, currents and heat, to try a circuit before you build it.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
 - **Sharing.** A short link opens the whole circuit, and on the
-  [community page](https://circuitplan.com/#/community) you can open, check and build what others posted.
+  community page you can open, check and build what others posted.
 
 ## How well photos are read
 
-**About 97% accurate, on hand-drawn and on computer-drawn schematics alike.** Measured in December 2026 on 33
-schematics the reader had never seen.
+The original project, CircuitPlan, measured its reader in December 2026 on 33 schematics it had never seen: about
+97% accurate, on hand-drawn and on computer-drawn ones alike. CircuitHobby reads photos the same way and has not
+measured it again.
 
 <details>
 <summary>Details</summary>
@@ -130,20 +125,20 @@ stands in for what, what it leaves out, and how to plug in what isn't on the bre
 
 ## Use it from an AI chat (MCP)
 
-`https://circuitplan.com/mcp` gives an AI chat or coding agent the same catalog, checks and breadboard layout, so
-it doesn't make up pins. Nothing to install and no account.
+A running site gives an AI chat or coding agent the same catalog, checks and breadboard layout at `/mcp`, so it
+doesn't make up pins. On your own computer that is `http://localhost:5173/mcp`, while `npm run dev` runs.
 
 <details>
 <summary>Set it up</summary>
 
-- **claude.ai and Claude Desktop:** Settings, Connectors, Add custom connector, with the URL above.
+- **claude.ai and Claude Desktop:** Settings, Connectors, Add custom connector, with `https://<your site>/mcp`. This needs a published site.
 - **ChatGPT** (on the web): in [Plugins](https://chatgpt.com/plugins), press + and Add custom MCP server. Give
-  the URL above with No authentication, then Create as a plugin.
-- **Claude Code:** `claude mcp add --transport http circuitplan https://circuitplan.com/mcp`
+  the same URL with No authentication, then Create as a plugin.
+- **Claude Code:** `claude mcp add --transport http circuithobby http://localhost:5173/mcp`
 - **Cursor:** add it to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
 
   ```json
-  { "mcpServers": { "circuitplan": { "url": "https://circuitplan.com/mcp" } } }
+  { "mcpServers": { "circuithobby": { "url": "http://localhost:5173/mcp" } } }
   ```
 
 Then ask, for example, "Build this on a breadboard" with a photo of a schematic. The chat reads the photo with
@@ -160,7 +155,8 @@ its own model; the catalog decides which pin each number is.
 
 ## Limits
 
-- Not a simulator: it can't tell whether the circuit does what you want.
+- The simulation leaves out programs and anything that changes over time, and nothing can tell whether the circuit
+  does what you want.
 - Full-size (830-hole) breadboards only for now.
 - A photo can be read wrong, most often a hand drawing. Compare each step with your schematic before you power
   on.
@@ -173,18 +169,25 @@ details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback
 
-Got a wrong build? [Open an issue](https://github.com/boraiks/circuitplan.com/issues) with the schematic.
+Got a wrong build? [Open an issue](https://github.com/sulabhmatele/circuithobby/issues) with the schematic.
 Missing a part? Open one with its part number.
 
-## Sponsors wanted
+## Put it online
 
-CircuitPlan is free and has no ads. It is made for students in their first electronics labs, their teachers and
-makers. If you sell parts, boards or tools to them, your logo can be on every page of the site and here.
+`npm run build` writes the site to `web/dist`, and [`wrangler.jsonc`](wrangler.jsonc) sets it up for Cloudflare
+Workers. Set `SITE_URL` to the site's address when you build, for search engines and link previews. Shared links
+need a database of your own, as the comment in that file says.
 
-**[What sponsors get](docs/sponsors.md)** · **[hello@circuitplan.com](mailto:hello@circuitplan.com)**
+## License and credit
 
-## License
+CircuitHobby is Copyright (C) 2026 Sulabh, and is a changed version of
+[CircuitPlan](https://github.com/boraiks/circuitplan.com), Copyright (C) 2026 boraiks, who does not make or endorse
+it. Free software under the [AGPL-3.0](LICENSE) (AGPL-3.0-only), with no warranty.
 
-Copyright (C) 2026 boraiks. Free software under the [AGPL-3.0](LICENSE) (AGPL-3.0-only): use it, change it,
-share it. If you run a changed version for other people, share your changes too. The name and logo are not part
-of the license: a changed version needs a name of its own.
+| If you… | You… |
+| --- | --- |
+| build a circuit or project with it | owe nothing. A credit is welcome: *Made with CircuitHobby by Sulabh, https://github.com/sulabhmatele/circuithobby* |
+| share it, changed or not | must keep the license, both copyright notices, and the line *Includes work by Sulabh, https://github.com/sulabhmatele* in the source and in the notices it shows, and give the source |
+| run a changed version for other people | must do the same, and offer them your source |
+
+The exact terms are in [NOTICE.md](NOTICE.md).

@@ -9,6 +9,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import type { DevicePackage } from '../../../core/src/packages.ts';
 import type { ModelKit } from './kit.ts';
 import type { HousingMaterial, LegMaterial } from './legs.ts';
+import { BLUE, BRASS, HOLE, PLASTIC, PRINT, PURPLE, RED, STEEL, WHITE } from './look.ts';
 import { strip, stripTurn, wire } from './metal.ts';
 import { usbSocket } from './usb.ts';
 
@@ -48,8 +49,8 @@ export const DEVICE_HEIGHT: Record<DevicePackage, { bottom: number; top: number 
 const NANO_PRINT: Record<string, string> = { D1: 'TX1', D0: 'RX0', RESET2: 'RESET', GND2: 'GND', '5V': '+5V', '3V3': '+3V3' };
 
 // The Pico's board and the gold of its pads.
-const PICO_GREEN = '#106b3a';
-const PICO_GOLD = '#d8b25a';
+const PICO_GREEN = '#178a4c';
+const PICO_GOLD = '#e6bd5a';
 
 const tube = (kit: ModelKit, points: THREE.Vector3[], material: THREE.Material) => wire(kit, points, material, { radius: 0.075, bend: 0.3 });
 
@@ -92,7 +93,7 @@ function drawDevice(
   const g = new THREE.Group();
   // How far the legs go below the board; longer when the part is shown on its own.
   const foot = -(device.drop ?? 0.4);
-  const dark = kit.mat(0x26282b, { roughness: 0.7 });
+  const dark = kit.mat(PLASTIC, { roughness: 0.6 });
   materials.push(dark);
   const of = (l: DeviceLeg) => legMaterial(l.number);
   const cols = device.legs.map((l) => l.col);
@@ -118,11 +119,11 @@ function drawDevice(
       outline.moveTo(-edge, -flat);
       outline.lineTo(edge, -flat);
       outline.absarc(0, 0, r, -Math.asin(flat / r), Math.PI + Math.asin(flat / r), false);
-      const body = add(new THREE.Mesh(kit.track(toCreasedNormals(new THREE.ExtrudeGeometry(outline, { depth: 1.95, bevelEnabled: false, curveSegments: 64 }), 0.5)), dark));
+      const body = add(new THREE.Mesh(kit.track(toCreasedNormals(new THREE.ExtrudeGeometry(outline, { depth: 1.79, bevelThickness: 0.08, bevelSize: 0.08, bevelOffset: -0.08, bevelSegments: 3, curveSegments: 64 }), 0.5)), dark));
       // The shape's y points away from row j once it lies flat.
       body.rotation.x = -Math.PI / 2;
-      body.position.set(x, 1.55, z);
-      const label = kit.printedLabel(device.marking, 1.6, 0.8, '#c9ccd0', materials);
+      body.position.set(x, 1.63, z);
+      const label = kit.printedLabel(device.marking, 1.6, 0.8, PRINT, materials);
       label.position.set(x, 2.6, z + flat + 0.01);
       g.add(label);
       device.legs.forEach((l, i) => {
@@ -134,7 +135,7 @@ function drawDevice(
     case 'TO-18': {
       // A metal can, 5.8 mm across at its rim and 4.8 mm above it, with a small tab on the rim
       // that points left. Its legs come out of a circle 2.54 mm across and are bent into a line.
-      const metal = kit.mat(0xb8bcc2, { metalness: 0.6, roughness: 0.35 });
+      const metal = kit.mat(STEEL, { metalness: 0.45, roughness: 0.35 });
       materials.push(metal);
       const { bottom, top } = DEVICE_HEIGHT['TO-18'];
       const rim = 0.2;
@@ -159,11 +160,11 @@ function drawDevice(
     case 'TO-220': {
       // The plastic with the marking in front, the metal tab behind it. The legs are in line with
       // the middle: at most 2.8 mm from the back, 15.75 mm from top to bottom.
-      const tabMat = kit.mat(0xa9aeb4, { metalness: 0.45, roughness: 0.5 });
+      const tabMat = kit.mat(STEEL, { metalness: 0.45, roughness: 0.5 });
       materials.push(tabMat);
       const { bottom, top } = DEVICE_HEIGHT['TO-220'];
       const [w, deep, plastic, back] = [4, 1.8, 3.5, 0.5];
-      const body = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(w, plastic, deep - back)), dark));
+      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(w, plastic, deep - back, 3, 0.12)), dark));
       body.position.set(x, bottom + plastic / 2, z + back / 2);
       // The tab, with its hole, goes down behind the plastic.
       const plate = new THREE.Shape();
@@ -180,7 +181,7 @@ function drawDevice(
       plate.holes.push(hole);
       const tab = add(new THREE.Mesh(kit.track(toCreasedNormals(new THREE.ExtrudeGeometry(plate, { depth: back, bevelEnabled: false, curveSegments: 48 }), 0.5)), tabMat));
       tab.position.set(x, bottom, z - deep / 2);
-      const label = kit.printedLabel(device.marking, 3.2, 1, '#c9ccd0', materials);
+      const label = kit.printedLabel(device.marking, 3.2, 1, PRINT, materials);
       label.position.set(x, bottom + plastic / 2, z + deep / 2 + 0.01);
       g.add(label);
       // Each leg is one flat piece, narrower where it goes into the board.
@@ -209,7 +210,7 @@ function drawDevice(
       front.holes.push(hole);
       const body = add(new THREE.Mesh(kit.track(toCreasedNormals(new THREE.ExtrudeGeometry(front, { depth: deep, bevelEnabled: false, curveSegments: 48 }), 0.5)), dark));
       body.position.set(x, bottom, z - deep / 2);
-      const metal = kit.mat(0xa9aeb4, { metalness: 0.45, roughness: 0.5 });
+      const metal = kit.mat(STEEL, { metalness: 0.45, roughness: 0.5 });
       materials.push(metal);
       const plate = new THREE.Shape();
       plate.moveTo(-1.05, 0.9);
@@ -221,7 +222,7 @@ function drawDevice(
       const back = add(new THREE.Mesh(kit.track(new THREE.ShapeGeometry(plate, 48)), metal));
       back.rotation.y = Math.PI;
       back.position.set(x, bottom, z - deep / 2 - 0.006);
-      const label = kit.printedLabel(device.marking, 2.4, 0.9, '#c9ccd0', materials);
+      const label = kit.printedLabel(device.marking, 2.4, 0.9, PRINT, materials);
       label.position.set(x, bottom + 1.15, z + deep / 2 + 0.01);
       g.add(label);
       device.legs.forEach((l, i) => {
@@ -233,27 +234,27 @@ function drawDevice(
     case 'SLIDE': {
       // Metal around a dark inside, the lever at one end of its travel (11.6 x 4 mm, 5.4 mm high,
       // 10.1 mm with the lever).
-      const metal = kit.mat(0xb4b8bd, { metalness: 0.2, roughness: 0.65 });
-      const inside = kit.mat(0x0c0d0e);
+      const metal = kit.mat(STEEL, { metalness: 0.2, roughness: 0.65 });
+      const inside = kit.mat(HOLE);
       materials.push(metal, inside);
       const [w, deep] = [4.57, 1.57];
       const base = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(w - 0.06, 0.7, deep - 0.06)), dark));
       base.position.set(x, 0.4, z);
-      const shell = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(w, 1.45, deep)), metal));
+      const shell = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(w, 1.45, deep, 3, 0.1)), metal));
       shell.position.set(x, 2.18 - 1.45 / 2, z);
       const slot = add(new THREE.Mesh(kit.track(new THREE.PlaneGeometry(1.95, 0.86)), inside));
       slot.rotation.x = -Math.PI / 2;
       slot.position.set(x, 2.186, z);
-      const lever = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(0.79, 1.85, 0.79)), dark));
+      const lever = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(0.79, 1.85, 0.79, 3, 0.14)), dark));
       lever.position.set(x - 0.49, 2.15 + 1.85 / 2, z);
       straightLegs(0.2);
       break;
     }
     case 'TRIMMER': {
-      const blue = kit.mat(0x2158b8, { roughness: 0.7 });
-      const brass = kit.mat(0xc9a24a, { metalness: 0.3, roughness: 0.6 });
+      const blue = kit.mat(BLUE, { roughness: 0.7 });
+      const brass = kit.mat(BRASS, { metalness: 0.3, roughness: 0.6 });
       materials.push(blue, brass);
-      const body = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(3.75, 3.95, 1.9)), blue));
+      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(3.75, 3.95, 1.9, 3, 0.14)), blue));
       body.position.set(x, 0.15 + 3.95 / 2, z);
       const screw = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(0.43, 0.43, 0.5, 48)), brass));
       screw.position.set(x - 1.37, 4.3, z);
@@ -266,13 +267,15 @@ function drawDevice(
       break;
     }
     case 'BUTTON': {
-      const plate = kit.mat(0xb4b8bd, { metalness: 0.2, roughness: 0.65 });
+      const plate = kit.mat(STEEL, { metalness: 0.2, roughness: 0.65 });
       materials.push(plate);
-      const body = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(2.36, 1.2, 2.36)), dark));
+      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(2.36, 1.2, 2.36, 3, 0.12)), dark));
       body.position.set(x, 0.85, z);
       const top = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(2.3, 0.1, 2.3)), plate));
       top.position.set(x, 1.5, z);
-      const plunger = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(0.69, 0.69, 0.55, 64)), dark));
+      const cap = kit.mat(PURPLE, { roughness: 0.45 });
+      materials.push(cap);
+      const plunger = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(0.64, 0.72, 0.55, 64)), cap));
       plunger.position.set(x, 1.8, z);
       // Flat pins, out of the side of the body and down.
       const out = Math.abs(device.legs[0].z - z);
@@ -285,13 +288,13 @@ function drawDevice(
       break;
     }
     case 'DISPLAY': {
-      const shell = kit.mat(0xe9e9e6, { roughness: 0.7 });
+      const shell = kit.mat(WHITE, { roughness: 0.6 });
       const tex = kit.canvasTexture(400, 600, (ctx) => {
-        ctx.fillStyle = '#4b4f55';
+        ctx.fillStyle = '#2c2f42';
         ctx.fillRect(0, 0, 400, 600);
         ctx.translate(200, 300);
         ctx.transform(1, 0, -0.14, 1, 0, 0);
-        ctx.fillStyle = '#e8473d';
+        ctx.fillStyle = '#ff5a4e';
         const bar = (bx: number, by: number, w: number, h: number) => {
           ctx.beginPath();
           ctx.roundRect(bx - w / 2, by - h / 2, w, h, 12);
@@ -321,19 +324,19 @@ function drawDevice(
       const top = lift + thick;
       const [left, back] = [x - len / 2, z - depth / 2];
       const px = 100;
-      const board = kit.mat(0x1d5f8a, { roughness: 0.55 });
+      const board = kit.mat(0x1c7fa6, { roughness: 0.55 });
       const tex = kit.canvasTexture(
         len * px,
         Math.round(depth * px),
         (ctx, ink) => {
         const at = (col: number, rz: number) => [(col - left) * px, (rz - back) * px] as const;
-        ctx.fillStyle = ink('#1d5f8a');
+        ctx.fillStyle = ink('#1c7fa6');
         ctx.fillRect(0, 0, len * px, depth * px);
         // Mounting holes in the corners, in line with the pins.
         for (const hx of [left + 0.5, left + len - 0.5]) {
           for (const l of [device.legs[0], device.legs.at(-1)!]) {
             const [cx, cy] = at(hx, l.z);
-            ctx.fillStyle = ink('#d8b25a');
+            ctx.fillStyle = ink('#e6bd5a');
             ctx.beginPath();
             ctx.arc(cx, cy, 38, 0, Math.PI * 2);
             ctx.fill();
@@ -347,7 +350,7 @@ function drawDevice(
         for (const dx of [2.1, 3.1]) {
           for (const dz of [-1, 0, 1]) {
             const [cx, cy] = at(left + dx, z + dz);
-            ctx.fillStyle = ink('#d8b25a');
+            ctx.fillStyle = ink('#e6bd5a');
             ctx.beginPath();
             ctx.arc(cx, cy, 26, 0, Math.PI * 2);
             ctx.fill();
@@ -359,7 +362,7 @@ function drawDevice(
         for (const l of device.legs) {
           const [cx, cy] = at(l.col, l.z);
           // Pins 1 and 30, at the end away from the USB socket, have square pads.
-          ctx.fillStyle = ink('#d8b25a');
+          ctx.fillStyle = ink('#e6bd5a');
           ctx.beginPath();
           if (l.number === 1 || l.number === 30) ctx.rect(cx - 28, cy - 28, 56, 56);
           else ctx.arc(cx, cy, 30, 0, Math.PI * 2);
@@ -428,7 +431,7 @@ function drawDevice(
           legMesh.rotation.y = turn;
         }
       }
-      const name = kit.printedLabel('ATMEGA328P', 2.2, 0.36, '#c9ccd0', materials);
+      const name = kit.printedLabel('ATMEGA328P', 2.2, 0.36, PRINT, materials);
       name.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
       name.position.set(x + 0.6, top + 0.405, z);
       g.add(name);
@@ -571,7 +574,7 @@ function drawDevice(
       };
       // The RP2040, 7 mm square with no legs showing, its name across it.
       part(10.5, 26.1, 7, 7, 0.9, chipBlack);
-      const name = kit.printedLabel('RP2040', 1.7, 0.36, '#c9ccd0', materials);
+      const name = kit.printedLabel('RP2040', 1.7, 0.36, PRINT, materials);
       name.rotation.set(-Math.PI / 2, 0, 0);
       name.position.set(sx(26.1), top + 0.9 / 2.54 + 0.003, sz(10.5));
       g.add(name);
@@ -623,14 +626,19 @@ function drawDevice(
       break;
     }
     case 'ROUND': {
-      const inside = kit.mat(0x0c0d0e);
+      const inside = kit.mat(HOLE);
       materials.push(inside);
       const body = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(2.36, 2.36, 2.95, 128)), dark));
       body.position.set(x, 0.7 + 2.95 / 2, z);
       const hole = add(new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.4, 48)), inside));
       hole.rotation.x = -Math.PI / 2;
       hole.position.set(x, 3.66, z);
-      const plus = kit.printedLabel('+', 0.8, 0.8, '#f2f2ee', materials);
+      const ringMat = kit.mat(PURPLE, { roughness: 0.6 });
+      materials.push(ringMat);
+      const ring = add(new THREE.Mesh(kit.track(new THREE.RingGeometry(0.62, 0.8, 64)), ringMat));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, 3.66, z);
+      const plus = kit.printedLabel('+', 0.8, 0.8, '#ffffff', materials);
       plus.rotation.x = -Math.PI / 2;
       plus.position.set(x - 1.5, 3.67, z);
       g.add(plus);
@@ -638,11 +646,13 @@ function drawDevice(
       break;
     }
     case 'RELAY': {
-      // A black box, 20.3 x 9.9 x 11.4 mm, the part number printed on top.
+      // A blue box, 20.3 x 9.9 x 11.4 mm, the part number printed on top.
       const { bottom, top } = DEVICE_HEIGHT.RELAY;
-      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(8, top - bottom, 3.9, 2, 0.08)), dark));
+      const blue = kit.mat(BLUE, { roughness: 0.5 });
+      materials.push(blue);
+      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(8, top - bottom, 3.9, 3, 0.16)), blue));
       body.position.set(x, bottom + (top - bottom) / 2, z);
-      const name = kit.printedLabel(device.marking, 4.6, 1, '#f2f2ee', materials);
+      const name = kit.printedLabel(device.marking, 4.6, 1, '#ffffff', materials);
       name.rotation.x = -Math.PI / 2;
       name.position.set(x + 0.4, top + 0.01, z);
       g.add(name);
@@ -657,17 +667,17 @@ function drawDevice(
     }
     case 'DIPSW4':
     case 'DIPSW8': {
-      // A blue box 9.78 mm across the channel (CTS 206), with a dark window over each switch and
+      // A red box 9.78 mm across the channel (CTS 206), with a dark window over each switch and
       // a white slider in it, shown at OFF, towards you. ON and the switch numbers are printed
       // along the far side, as on the part.
       const { bottom, top } = DEVICE_HEIGHT[device.pack];
       const switches = device.legs.length / 2;
       const length = (switches === 4 ? 12.34 : 22.5) / 2.54;
       const roof = top - 0.35;
-      const blue = kit.mat(0x5b8fc9, { roughness: 0.6 });
-      const white = kit.mat(0xf2f2ee, { roughness: 0.5 });
-      materials.push(blue, white);
-      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(length, roof - bottom, 9.78 / 2.54, 2, 0.06)), blue));
+      const shell = kit.mat(RED, { roughness: 0.6 });
+      const white = kit.mat(WHITE, { roughness: 0.5 });
+      materials.push(shell, white);
+      const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(length, roof - bottom, 9.78 / 2.54, 2, 0.06)), shell));
       body.position.set(x, bottom + (roof - bottom) / 2, z);
       for (const l of device.legs.filter((leg) => leg.number <= switches)) {
         const window = add(new THREE.Mesh(kit.track(new THREE.PlaneGeometry(0.62, 1.6)), dark));
@@ -675,12 +685,12 @@ function drawDevice(
         window.position.set(l.col, roof + 0.005, z);
         const slider = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(0.5, 0.35, 0.6)), white));
         slider.position.set(l.col, roof + 0.175, z + 0.45);
-        const number = kit.printedLabel(String(l.number), 0.45, 0.45, '#f2f2ee', materials);
+        const number = kit.printedLabel(String(l.number), 0.45, 0.45, '#ffffff', materials);
         number.rotation.x = -Math.PI / 2;
         number.position.set(l.col, roof + 0.01, z - 1.3);
         g.add(number);
       }
-      const on = kit.printedLabel('ON', 0.6, 0.4, '#f2f2ee', materials);
+      const on = kit.printedLabel('ON', 0.6, 0.4, '#ffffff', materials);
       on.rotation.x = -Math.PI / 2;
       on.position.set(x - length / 2 + 0.38, roof + 0.01, z - 1.3);
       g.add(on);
@@ -690,7 +700,7 @@ function drawDevice(
     case 'SPEAKER': {
       // A round black can, 15 mm across and 7.5 mm high, with nine sound holes in its top: one in
       // the middle and eight round it, as the datasheet's drawing has them.
-      const inside = kit.mat(0x0c0d0e);
+      const inside = kit.mat(HOLE);
       materials.push(inside);
       const { bottom, top } = DEVICE_HEIGHT.SPEAKER;
       const can = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(2.95, 2.95, top - bottom, 128)), dark));

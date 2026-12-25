@@ -4,7 +4,7 @@ import { layOut } from '../check/arrange.ts';
 import { catalog } from '../data.ts';
 import { copyText } from '../read/clipboard.ts';
 import { examples } from '../samples.ts';
-import { keepParts, keptParts, matches, onBoard, PARTS, shoppingOf } from './projects.ts';
+import { creditedCode, keepParts, keptParts, matches, onBoard, PARTS, shoppingOf } from './projects.ts';
 import type { Match, Project } from './projects.ts';
 
 const files = import.meta.glob('../../../projects/*.json', { eager: true, import: 'default' }) as Record<string, Omit<Project, 'id'>>;
@@ -116,7 +116,7 @@ function ProjectCard({ match, asked, onCircuit }: { match: Match; asked: boolean
           <>
             <div className="make-code-head">
               <h3>{p.program.language}</h3>
-              <button className="btn small" onClick={async () => setCopied((await copyText(p.program!.code.join('\n'))) ? 'Copied' : "Couldn't copy")}>
+              <button className="btn small" onClick={async () => setCopied((await copyText(creditedCode(p.name, p.program!))) ? 'Copied' : "Couldn't copy")}>
                 {copied || 'Copy'}
               </button>
             </div>

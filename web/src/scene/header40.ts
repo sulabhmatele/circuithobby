@@ -36,7 +36,7 @@ export function buildHeader40(
     length * px,
     width * px,
     (ctx, ink) => {
-      ctx.fillStyle = ink('#1c5b45');
+      ctx.fillStyle = ink('#1f8a5b');
       ctx.fillRect(0, 0, length * px, width * px);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -62,7 +62,7 @@ export function buildHeader40(
     },
     { linear: true },
   );
-  const edge = mat(0x174b39, { roughness: 0.6 });
+  const edge = mat(0x17694a, { roughness: 0.6 });
   const face = mat(0xffffff, { map: print, roughness: 0.5 });
   const thick = ESP32_HEADER.seat - ESP32_LIFT;
   const board = new THREE.Mesh(kit.track(new THREE.BoxGeometry(length, thick, width)), [edge, edge, face, edge, edge, edge]);
