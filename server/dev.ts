@@ -9,20 +9,21 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { readCatalogFiles } from './catalog-files.ts';
-import { capsFrom, PRICE, spend } from './limits.ts';
+import { capsFrom, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, openLink } from './links.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
+import { handlePlan } from './plan.ts';
 import { handleRead } from './read.ts';
 import { d1On } from './sqlite.ts';
 import { handleUsage } from './usage.ts';
-import type { ReadEnv } from './read.ts';
+import type { PlanEnv } from './plan.ts';
 import { libraryFrom } from './tools.ts';
 import type { Library } from './tools.ts';
 
 // Only this file, never what the machine has set: it must be plain whose credit is spent.
-function settings(): ReadEnv {
+function settings(): PlanEnv {
   try {
-    return parseEnv(readFileSync(new URL('../.env.local', import.meta.url), 'utf8').replace(/^﻿/, '')) as ReadEnv;
+    return parseEnv(readFileSync(new URL('../.env.local', import.meta.url), 'utf8').replace(/^﻿/, '')) as PlanEnv;
   } catch {
     return {};
   }
@@ -70,10 +71,27 @@ export function readerInDev(): Plugin {
     });
     await answer(res, response);
   };
+  let library: Library | undefined;
+  const plan = async (req: IncomingMessage, res: ServerResponse) => {
+    const gone = new AbortController();
+    res.on('close', () => !res.writableEnded && gone.abort());
+    const env = settings();
+    const day = new Date().toISOString().slice(0, 10);
+    const response = await handlePlan(await asRequest(req, '/api/plan', gone.signal), env, {
+      library: async () => (library ??= libraryFrom(readCatalogFiles())),
+      take: () => spend({ get: (k) => counts.get(day + k), put: (k, n) => void counts.set(day + k, n) }, 'here', { ...capsFrom(env), network: Infinity }, PLAN_PRICE),
+      log: (line) => console.log(line),
+    });
+    await answer(res, response);
+  };
+  const use = (middlewares: Middlewares) => {
+    mount(middlewares, '/api/read', serve);
+    mount(middlewares, '/api/plan', plan);
+  };
   return {
     name: 'circuitplan-reader',
-    configureServer: (server) => mount(server.middlewares, '/api/read', serve),
-    configurePreviewServer: (server) => mount(server.middlewares, '/api/read', serve),
+    configureServer: (server) => use(server.middlewares),
+    configurePreviewServer: (server) => use(server.middlewares),
   };
 }
 

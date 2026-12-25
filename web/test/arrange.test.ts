@@ -5,7 +5,7 @@ import { createCatalog } from '../../core/src/catalog.ts';
 import { emptyCircuit } from '../../core/src/circuit.ts';
 import type { Circuit } from '../../core/src/circuit.ts';
 import { addPart, connectSupply, movePart } from '../../core/src/edit.ts';
-import { duplicateParts, joinTouching, moveParts, partsIn, placeNext, roomAround, roomOf, touching } from '../src/check/arrange.ts';
+import { duplicateParts, joinTouching, layOut, moveParts, partsIn, placeNext, roomAround, roomOf, touching } from '../src/check/arrange.ts';
 import { drawSchematic } from '../src/check/schematic.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -93,4 +93,35 @@ test('a leg put down on the end of another is joined to it, unless that joins tw
   const refused = joinTouching(supplied, ['R2'], catalog);
   assert.deepEqual(refused.short, ['R2.1', 'R1.2']);
   assert.equal(refused.circuit, supplied);
+});
+
+test('a circuit with no places of its own is laid out with room for every part, and its wires stay the same', () => {
+  const led = (board: string, pin: string): Circuit => ({
+    ...emptyCircuit('Light'),
+    supplies: [{ net: 'GND', volts: 0 }],
+    parts: [
+      { ref: 'R1', kind: 'resistor', value: '330' },
+      { ref: 'D1', kind: 'led', value: 'red' },
+      { ref: 'U1', kind: 'ic', part: board },
+    ],
+    nets: [
+      { name: 'A', pins: [`U1.${pin}`, 'R1.1'] },
+      { name: 'B', pins: ['R1.2', 'D1.A'] },
+      { name: 'GND', pins: ['D1.K', 'U1.GND'] },
+    ],
+  });
+  const kept = readdirSync(new URL('fixtures/circuits/', root))
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(new URL(`fixtures/circuits/${f}`, root), 'utf8')) as Circuit);
+  for (const c of [led('RPI-3B', 'GP17'), led('RPI-PICO', 'GP15'), led('ARDUINO-UNO', 'D8'), ...kept]) {
+    const out = layOut(c, catalog);
+    assert.deepEqual({ ...out, layout: undefined }, { ...c, layout: undefined }, c.title);
+    const { parts } = draw(out);
+    for (const [i, a] of parts.entries()) {
+      for (const b of parts.slice(i + 1)) {
+        const apart = a.box.maxX <= b.box.minX || a.box.minX >= b.box.maxX || a.box.maxY <= b.box.minY || a.box.minY >= b.box.maxY;
+        assert.ok(apart, `${c.title}: ${a.key} and ${b.key}`);
+      }
+    }
+  }
 });

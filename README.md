@@ -86,6 +86,21 @@ schematics the reader had never seen.
 
 </details>
 
+## Describe a project
+
+No schematic? Press **Describe a project**, say what you want to make and which parts you have, and add photos of
+them if you like. An AI designs a circuit that comes as close as your parts allow. It says what is missing, what
+stands in for what, what it leaves out, and how to plug in what isn't on the breadboard, such as a camera.
+
+- It looks its parts up in the catalog, and a circuit is only shown once every part and pin in it is real and it
+  fits a breadboard. What the electrical checks still find is shown with it.
+- It is an AI's design: nobody has tested that it does what you want, and the program it may give is not run.
+- **Your own API key.** You can use your own [Anthropic API key](https://platform.claude.com/settings/keys), for
+  this and for reading photos. It stays in your browser and goes only to Anthropic. A site without a key of its
+  own (`ANTHROPIC_API_KEY`) works this way too.
+- **For whoever runs the site:** with the site's key, each plan counts as 30 cents towards its daily limits
+  (`CENTS_PER_NETWORK`, 40 if not set, and `CENTS_PER_DAY`, 200). `PLAN_MODEL` picks another model.
+
 ## Use it from an AI chat (MCP)
 
 `https://circuitplan.com/mcp` gives an AI chat or coding agent the same catalog, checks and breadboard layout, so
@@ -126,7 +141,7 @@ its own model; the catalog decides which pin each number is.
 ## Privacy
 
 LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service (Anthropic) only when
-you press Read, and we keep it only if you tick the box for that. Nothing you share says who you are. All the
+you press Read or Plan my circuit, and we keep it only if you tick the box for that. Nothing you share says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback

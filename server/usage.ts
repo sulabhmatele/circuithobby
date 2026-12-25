@@ -22,6 +22,8 @@ const SERVER_EVENTS = [
   // A photo sent to be read, and one that needed the closer look.
   'read',
   'closer',
+  // A project described, to get a circuit for it.
+  'plan',
   // A circuit shared, posted, opened from its short link, said to work, reported.
   'share',
   'post',
@@ -37,7 +39,7 @@ const SERVER_EVENTS = [
 export type PageEvent = (typeof PAGE_EVENTS)[number];
 // What a page event may say about itself: where a build started, which kind of file was opened.
 export const DETAILS: Partial<Record<PageEvent, readonly string[]>> = {
-  build: ['photo', 'file', 'draw', 'link', 'example'],
+  build: ['photo', 'file', 'draw', 'link', 'example', 'plan'],
   file: ['ltspice', 'kicad', 'spice'],
 };
 export type UsageEvent = PageEvent | (typeof SERVER_EVENTS)[number];

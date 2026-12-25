@@ -3,12 +3,13 @@
 // method. Two cheap looks are made at once, and a closer one that core/src/read-flow.ts only asks
 // for when those differ or left something unclear.
 //
-// The site's own reader is on the server (server/read.ts), where the key is. Where there is no
-// server, or no key, the demo stands in for it.
+// The site's own reader is on the server (server/read.ts), where the key is. Someone with a key of
+// their own reads with that, straight from the browser. Where there is neither, the demo stands in.
 
 import firstReading from '../../../fixtures/readings/ne555-blinker.json';
 import secondReading from '../../../fixtures/readings/ne555-blinker-second.json';
 import type { Look, ReadAnswer, ReadError, ReadRequest, ReadStatus } from '../../../server/protocol.ts';
+import { ownClient, ownKey } from '../key.ts';
 import { forReading } from './image.ts';
 import type { PreparedImage } from './image.ts';
 
@@ -60,7 +61,7 @@ const demo = (answer: unknown, ms: number): SchematicReader => ({
 
 const DEMO: Readers = { first: demo(firstReading, 2200), second: demo(secondReading, 1800) };
 
-const base64 = (blob: Blob) =>
+export const asBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const file = new FileReader();
     file.onload = () => resolve(String(file.result).replace(/^data:[^,]*,/, ''));
@@ -73,7 +74,7 @@ const API = '/api/read';
 const builtIn = (look: Look): SchematicReader => ({
   demo: false,
   async read(image, signal) {
-    const body: ReadRequest = { image: await base64(await forReading(image)), look };
+    const body: ReadRequest = { image: await asBase64(await forReading(image)), look };
     const response = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
     let answer: ReadAnswer;
     try {
@@ -88,6 +89,19 @@ const builtIn = (look: Look): SchematicReader => ({
   },
 });
 
+// The same look with the visitor's own key.
+const withOwnKey = (look: Look): SchematicReader => ({
+  demo: false,
+  async read(image, signal) {
+    const [{ lookAt, TIMEOUT }, data] = await Promise.all([import('../../../server/read.ts'), forReading(image).then(asBase64)]);
+    const answer = await lookAt(await ownClient(ownKey(), TIMEOUT), { image: data, look }, { signal });
+    if (signal.aborted) throw new DOMException('Reading was cancelled.', 'AbortError');
+    if ('error' in answer) throw new ReadFailed(answer.error);
+    return answer.reading;
+  },
+});
+
+const OWN: Readers = { orient: withOwnKey(0), first: withOwnKey(1), twin: withOwnKey(2), second: withOwnKey(3) };
 const BUILT_IN: Readers = { orient: builtIn(0), first: builtIn(1), twin: builtIn(2), second: builtIn(3) };
 
 async function find(): Promise<Readers> {
@@ -104,4 +118,4 @@ async function find(): Promise<Readers> {
 
 // Asked once, as the page opens, so that the answer is there by the time a photo is.
 let found: Promise<Readers> | undefined;
-export const findReaders = () => (found ??= find());
+export const findReaders = () => (ownKey() ? Promise.resolve(OWN) : (found ??= find()));

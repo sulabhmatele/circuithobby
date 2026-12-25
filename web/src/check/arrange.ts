@@ -105,3 +105,57 @@ export function joinTouching(c: Circuit, keys: string[], catalog: Catalog): { ci
   }
   return { circuit: out, joined };
 }
+
+// Places for the parts of a circuit that comes without any, as one the helper designed. The part with
+// the most wires goes first, and each next one as near as there is room to the legs it is joined to.
+// Ground and the supplies are left out of that: they reach nearly every part.
+export function layOut(c: Circuit, catalog: Catalog): Circuit {
+  const bare: Circuit = { ...c, layout: undefined };
+  // Drawn far apart first, only to see how big each is and where its legs are.
+  const apart = bare.parts.reduce((n, p, i) => movePart(n, p.ref, { x: i * 2000, y: 0 }), bare);
+  const geos = new Map(drawSchematic(apart, catalog, true).parts.map((g) => [g.part.ref, g]));
+  const supplies = new Set(c.supplies.map((s) => s.net));
+  const wires = c.nets.filter((n) => !supplies.has(n.name)).map((n) => n.pins);
+  const refOf = (pin: string) => pin.slice(0, pin.indexOf('.'));
+  const count = (ref: string) => wires.reduce((n, pins) => n + (pins.some((p) => refOf(p) === ref) ? 1 : 0), 0);
+  const size = (ref: string) => geos.get(ref)?.pins.length ?? 0;
+
+  const placed = new Map<string, Pt>();
+  const taken: Box[] = [];
+  // Where the ends are, of the legs in place that a part is joined to.
+  const joins = (ref: string): Pt[] =>
+    wires
+      .filter((pins) => pins.some((p) => refOf(p) === ref))
+      .flatMap((pins) => pins.filter((p) => placed.has(refOf(p))))
+      .flatMap((pin) => {
+        const g = geos.get(refOf(pin))!;
+        const at = g.pins.find((p) => p.id === pin)?.at;
+        const now = placed.get(refOf(pin))!;
+        return at ? [{ x: at.x - g.x + now.x, y: at.y - g.y + now.y }] : [];
+      });
+
+  const left = c.parts.map((p) => p.ref).filter((r) => geos.has(r));
+  while (left.length) {
+    left.sort((a, b) => joins(b).length - joins(a).length || count(b) - count(a) || size(b) - size(a));
+    const ref = left.shift()!;
+    const room = roomAround(geos.get(ref)!);
+    const near = joins(ref);
+    const all = taken.length ? taken.reduce(around) : { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+    // Joined to nothing yet: to the right of the rest.
+    const goal = near.length
+      ? { x: near.reduce((n, p) => n + p.x, 0) / near.length, y: near.reduce((n, p) => n + p.y, 0) / near.length }
+      : { x: all.maxX - room.minX, y: (all.minY + all.maxY) / 2 };
+    let best: Pt = { x: Math.ceil((all.maxX - room.minX) / GRID) * GRID, y: Math.round(goal.y / GRID) * GRID };
+    let least = Infinity;
+    const step = 2 * GRID;
+    for (let x = Math.floor((all.minX - room.maxX) / step) * step; x <= all.maxX - room.minX + step; x += step) {
+      for (let y = Math.floor((all.minY - room.maxY) / step) * step; y <= all.maxY - room.minY + step; y += step) {
+        const far = Math.hypot(x - goal.x, y - goal.y);
+        if (far < least && !taken.some((t) => overlap(t, shift(room, { x, y })))) [best, least] = [{ x, y }, far];
+      }
+    }
+    placed.set(ref, best);
+    taken.push(shift(room, best));
+  }
+  return [...placed].reduce((n, [ref, at]) => movePart(n, ref, at), bare);
+}

@@ -545,6 +545,9 @@ function circuitFrom(raw: unknown): Circuit {
   };
 }
 
+// A circuit that callTool has taken, in the shape the site keeps. Throws for one it would refuse.
+export const readCircuit = (raw: unknown): Circuit => circuitFrom(raw);
+
 // --- check_circuit ---
 
 const issueOut = ({ code, message, ref, pin, net }: Issue) => ({ code, message, ...(ref ? { ref } : {}), ...(pin ? { pin } : {}), ...(net ? { net } : {}) });

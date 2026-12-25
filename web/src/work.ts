@@ -8,6 +8,7 @@ import { CIRCUIT_FORMAT } from '../../core/src/circuit.ts';
 import type { Circuit } from '../../core/src/circuit.ts';
 import type { FileKind } from '../../core/src/import.ts';
 import type { WireStyle } from '../../core/src/place.ts';
+import type { Plan } from '../../server/protocol.ts';
 import type { PreparedImage } from './read/image.ts';
 
 // The questions of the Check screen the student was not sure about: wires by their name, chips by
@@ -23,10 +24,11 @@ export interface Work {
   // It went through the Check screen, so it may be built.
   passed: boolean;
   // What the reading step had to say, and whether the circuit came from the demo reader, from
-  // someone else's link, from an LTspice, KiCad or netlist file, or is drawn by the student.
+  // someone else's link, from an LTspice, KiCad or netlist file, was planned by the helper, or is drawn
+  // by the student.
   // Nothing for one of our own. Left: what a file had that couldn't be brought in, until the
   // student has added it or chosen to build without it. Unsure: what is not asked again.
-  reading: { notes: string[]; demo: boolean; shared?: boolean; drawn?: boolean; file?: FileKind; left?: string[]; unsure?: Unsure } | null;
+  reading: { notes: string[]; demo: boolean; shared?: boolean; drawn?: boolean; planned?: boolean; file?: FileKind; left?: string[]; unsure?: Unsure } | null;
   // The parts found the same as on the student's schematic, and what they were joined to then.
   same?: Record<string, string>;
 }
@@ -41,6 +43,7 @@ const LETTERING = 'circuitplan:lettering';
 const NUMBERING = 'circuitplan:numbering';
 const WIRES = 'circuitplan:wires';
 const GIVEN = 'circuitplan:given';
+const MAKING = 'circuitplan:making';
 
 // Storage can be blocked or full. Then the work just isn't kept.
 function keep(key: string, value: unknown): void {
@@ -114,6 +117,15 @@ export const keptAnswer = (): unknown => kept(ANSWER);
 export const keepGiven = (name: string | null): void => keep(GIVEN, name);
 export const keptGiven = (): string | undefined => (kept(GIVEN) as string | null) ?? undefined;
 
+// What was typed on the Describe screen, and the plan it got.
+export interface Making {
+  want: string;
+  have: string;
+  plan: Plan | null;
+}
+export const keepMaking = (making: Making | null): void => keep(MAKING, making);
+export const keptMaking = (): Making | null => kept(MAKING) as Making | null;
+
 // Which colours are where on the student's board: asked once, and kept for the next circuit.
 export const keepRails = (order: RailOrder): void => keep(RAILS, railOrderId(order));
 export function keptRails(): RailOrder | undefined {
@@ -152,5 +164,5 @@ export const keepWires = (wires: WireStyle): void => keep(WIRES, wires);
 export const keptWires = (): WireStyle => (kept(WIRES) === 'flat' ? 'flat' : 'jumper');
 
 export function forgetWork(): void {
-  for (const key of [WORK, DRAWING, PHOTO, ANSWER, GIVEN]) keep(key, null);
+  for (const key of [WORK, DRAWING, PHOTO, ANSWER, GIVEN, MAKING]) keep(key, null);
 }
