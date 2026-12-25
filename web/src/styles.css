@@ -289,11 +289,13 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .sch-moving .sch-ask { transition: none; }
 @media (prefers-reduced-motion: reduce) { .look, .look-edge, .sch .sch-ask { transition: none; } }
 .sch { width: 100%; height: 100%; max-height: 100%; }
-.sch path, .sch polyline, .sch rect { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.sch .sch-fill { fill: var(--card); }
-.sch circle.sch-fill { stroke: var(--text); stroke-width: 1.6; }
+.sch path, .sch polyline, .sch rect { fill: none; stroke: var(--text); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* A body is tinted, so that parts stand out from the wires; an open end is not. */
+.sch .sch-fill { fill: var(--accent-soft); }
+.sch circle.sch-fill { stroke: var(--text); stroke-width: 1.9; }
+.sch circle.sch-fill[data-ink] { fill: var(--card); }
 .sch .sch-terminal { font-size: 12px; font-family: var(--mono); font-weight: 600; }
-.sch .sch-thick { stroke-width: 2.6; }
+.sch .sch-thick { stroke-width: 3.2; }
 .sch .sch-doubt { stroke: var(--unsure); stroke-width: 3; stroke-dasharray: 7 5; }
 .sch .sch-dot { fill: var(--text); }
 .sch text { fill: var(--text); stroke: none; font-family: var(--sans); }

@@ -36,7 +36,7 @@ export const ESP32_TOP = ESP32_HEADER.pinTip;
 
 // The boards are black. Drawn charcoal, a little shiny, so that the black plastic and chips on
 // them stand out.
-const BOARD = '#2a2d33';
+const BOARD = '#2b2a45';
 const PLASTIC = 0x111214;
 
 export interface Esp32Pin {
@@ -122,7 +122,7 @@ export function buildEsp32(
   const top = ESP32_PCB_TOP;
   const tin = mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
   const plastic = mat(PLASTIC, { roughness: 0.8 });
-  const chipMat = mat(0x131416, { roughness: 0.7 });
+  const chipMat = mat(0x15151f, { roughness: 0.7 });
 
   // The board, black, its corners a little round, with its print on top.
   const outline = new THREE.Shape();
@@ -178,7 +178,7 @@ export function buildEsp32(
     { linear: true },
   );
   const face = mat(0xffffff, { map: print, roughness: 0.45 });
-  const side = mat(0x1f2126, { roughness: 0.6 });
+  const side = mat(0x201f36, { roughness: 0.6 });
   const pcb = new THREE.Mesh(kit.track(new THREE.ExtrudeGeometry(outline, { depth: ESP32_THICK, bevelEnabled: false, curveSegments: 16 })), [face, side]);
   // Drawn in u and v: turned a quarter about x so that v points along +z, its depth then rising
   // from the underside.
@@ -252,10 +252,10 @@ export function buildEsp32(
     Math.round(MODULE.width * 40),
     (ctx, ink) => {
       const s = 40;
-      ctx.fillStyle = ink('#1a1c20');
+      ctx.fillStyle = ink('#1d1c30');
       ctx.fillRect(0, 0, MODULE.length * s, MODULE.width * s);
       // The antenna: a track that winds back and forth across the end.
-      ctx.strokeStyle = ink('#b8964a');
+      ctx.strokeStyle = ink('#e6bd5a');
       ctx.lineWidth = 0.12 * s;
       ctx.beginPath();
       const u0 = (MODULE.length - antennaLength + 0.3) * s;
@@ -272,7 +272,7 @@ export function buildEsp32(
     { linear: true },
   );
   const moduleTop = mat(0xffffff, { map: trace, roughness: 0.6 });
-  const moduleSide = mat(0x1a1c20, { roughness: 0.6 });
+  const moduleSide = mat(0x1d1c30, { roughness: 0.6 });
   const modBoard = new THREE.Mesh(kit.track(new THREE.BoxGeometry(MODULE.length, MODULE.board, MODULE.width)), [moduleSide, moduleSide, moduleTop, moduleSide, moduleSide, moduleSide]);
   modBoard.position.set(moduleStart + MODULE.length / 2, top + MODULE.board / 2, width / 2);
   g.add(modBoard);
