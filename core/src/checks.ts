@@ -46,6 +46,7 @@ export interface CheckResult {
     | 'BOARD_VIN'
     | 'BOARD_RESERVED_PIN'
     | 'BOARD_PIN_VOLTAGE'
+    | 'BOARD_PIN_WEAK'
     | 'RELAY_COIL_VOLTAGE'
     | 'RELAY_NO_DIODE'
     | 'TRANSISTOR_ACROSS_SUPPLY'
@@ -1201,6 +1202,34 @@ export function electricalChecks(given: Circuit, catalog: Catalog): CheckResult[
     }
   }
 
+  // A board whose pins give less than an LED needs to show at all.
+  function tooWeak(entry: CatalogEntry | undefined): boolean {
+    const most = entry?.family === 'controller' ? entry.limits?.outputMilliamps : undefined;
+    return most !== undefined && most < LED_LEAST_MILLIAMPS;
+  }
+
+  // The parts a wire feeds that need a current, straight or through resistors: LEDs, the bases of
+  // transistors, buzzers, speakers and relays. A MOSFET's gate takes none. A wire that is held at a
+  // supply is not fed by the pin, and is not followed.
+  function needCurrent(start: string): string[] {
+    const found = new Set<string>();
+    const seen = new Set<string>();
+    const walk = (from: string): void => {
+      const net = netOf(from);
+      if (!net || seen.has(net.name) || voltsOf(from) !== undefined) return;
+      seen.add(net.name);
+      for (const p of net.pins) {
+        const part = partOf(p);
+        if (!part) continue;
+        const family = entryOf(p)?.family;
+        if (part.kind === 'led' || (family === 'transistor' && legOf(p) === 'B') || family === 'buzzer' || family === 'speaker' || (family === 'relay' && legOf(p).startsWith('COIL'))) found.add(part.ref);
+        else if (part.kind === 'resistor') walk(`${part.ref}.${legOf(p) === '1' ? '2' : '1'}`);
+      }
+    };
+    walk(start);
+    return [...found].sort(byName);
+  }
+
   // A controller board makes its own 5 V and 3.3 V from USB. Its power pins must not meet another
   // supply, its ground has to be the circuit's ground, and VIN takes only what its regulator can.
   function boardChecks(ref: string, entry: CatalogEntry, pin: (name: string) => string): void {
@@ -1250,21 +1279,36 @@ export function electricalChecks(given: Circuit, catalog: Catalog): CheckResult[
       out.push({
         severity: 'danger',
         code: 'BOARD_RESERVED_PIN',
-        message: `${ref} pin ${p.name} is for the board's own memory. Use another pin.`,
+        message: `${ref} pin ${p.name} is ${entry.package.type === 'HAT40' ? "kept for an add-on board's ID chip" : "for the board's own memory"}. Use another pin.`,
         refs: [ref],
       });
     }
     // More than its signal pins take: 5 V on a pin of a 3.3 V board.
     const most = entry.limits?.pinMaxVolts;
+    // The voltage its pins work at.
+    const works = Math.max(...entry.pins.flatMap((x) => (x.volts !== undefined && most !== undefined && x.volts <= most ? [x.volts] : [])));
     for (const p of most === undefined ? [] : entry.pins.filter((x) => x.type === 'input' || x.type === 'output' || x.type === 'input-output')) {
       const v = voltsOf(pin(p.name));
       if (v === undefined || v <= most!) continue;
       out.push({
         severity: 'danger',
         code: 'BOARD_PIN_VOLTAGE',
-        message: `${ref} pin ${p.name} takes at most ${volts(most!)} V and is on ${signed(v)}. Use 3.3 V.`,
+        message: `${ref} pin ${p.name} takes at most ${volts(most!)} V and is on ${signed(v)}. Use ${volts(works)} V.`,
         refs: [ref],
       });
+    }
+    // Pins too weak to light an LED or switch a bipolar transistor, as a Jetson's are.
+    if (tooWeak(entry)) {
+      for (const p of entry.pins.filter((x) => x.type === 'output' || x.type === 'input-output')) {
+        const loads = needCurrent(pin(p.name));
+        if (!loads.length) continue;
+        out.push({
+          severity: 'warning',
+          code: 'BOARD_PIN_WEAK',
+          message: `${ref} pin ${p.name} gives almost no current, too little for ${few(loads)}. Put a MOSFET in between.`,
+          refs: [ref, ...loads],
+        });
+      }
     }
     const grounds = entry.pins.filter((x) => x.type === 'ground');
     const wired = entry.pins.some((x) => x.type !== 'ground' && netOf(pin(x.name)));
@@ -1732,6 +1776,8 @@ export function electricalChecks(given: Circuit, catalog: Catalog): CheckResult[
       const lowest = least === undefined ? 0 : ((least - sum('high')) / (ohms * (1 + RESISTOR_TOLERANCE) + n * LED_OHMS)) * 1000;
       if (highest <= 0 || before('LED_TOO_LITTLE_VOLTAGE') || before('LED_ACROSS_SUPPLY')) continue;
       const pinMost = drive?.most;
+      // A pin too weak for any LED has its own warning (boardChecks): no resistor puts it right.
+      if (drive?.board && pinMost !== undefined && pinMost < LED_LEAST_MILLIAMPS) continue;
       const limit = Math.min(LED_MOST_MILLIAMPS, pinMost ?? Infinity);
       const who = few(leds);
       // From an output it is the most it gets, while the output is high or low.

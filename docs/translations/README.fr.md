@@ -45,7 +45,7 @@ vous comparez chaque composant à votre photo avant de passer au montage.
 
 ## Ce que propose CircuitPlan
 
-- **466 composants.** Tous les brochages viennent de la datasheet du fabricant et ont été vérifiés au moins
+- **470 composants.** Tous les brochages viennent de la datasheet du fabricant et ont été vérifiés au moins
   deux fois. La liste est dans [`catalog/`](../../catalog/).
 - **Cartes à microcontrôleur :** Arduino Uno et Nano, Raspberry Pi Pico et deux cartes ESP32.
 - **Câbles jumper ou fils rigides.** Avec des fils rigides, chaque étape indique la longueur à couper, en mm.
