@@ -1,5 +1,5 @@
 // Whether AI can be used here, and whose: the visitor's own key first, else the Claude Code they are
-// signed in to on this computer (only on a site they run themselves), else the site's own key.
+// or ChatGPT plan they are signed in to on this computer (only on a site they run themselves), else the site's own key.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import type { ReadStatus } from '../../../server/protocol.ts';
@@ -32,7 +32,7 @@ export function askSite(): Promise<ReadStatus> {
 
 export interface Ai {
   ready: 'ready' | 'none' | 'asking';
-  // own: with the visitor's key. local: with Claude Code on this computer. site: with the site's key.
+  // own: with the visitor's key. local: with their own AI plan, on this computer. site: with the site's key.
   by?: 'own' | 'local' | 'site';
   // Who gets what is sent.
   to?: string;
@@ -54,7 +54,7 @@ export function useAi(): Ai {
   }, []);
   if (own) return { ready: 'ready', by: 'own', to: nameOf(own), site: status };
   if (!status) return { ready: 'asking' };
-  return status.ready ? { ready: 'ready', by: status.claudeCode ? 'local' : 'site', to: 'Anthropic', site: status } : { ready: 'none', site: status };
+  return status.ready ? { ready: 'ready', by: status.claudeCode || status.chatgpt === 'ready' ? 'local' : 'site', to: status.chatgpt === 'ready' ? 'OpenAI' : 'Anthropic', site: status } : { ready: 'none', site: status };
 }
 
 export const useAiReady = (): Ai['ready'] => useAi().ready;

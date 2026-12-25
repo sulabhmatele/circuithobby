@@ -268,7 +268,7 @@ export interface HandlePlan {
   library: () => Promise<Library>;
   // Takes what a plan costs from what there is to spend today.
   take: () => Promise<boolean>;
-  // Makes the plan another way than with a key: with Claude Code, on one's own computer (dev.ts).
+  // Makes the plan another way than with a key: with someone's own AI plan, on their computer (dev.ts).
   instead?: (asked: PlanRequest, options: PlanOptions) => Promise<Plan>;
   fetch?: typeof fetch;
   log?: (line: string) => void;

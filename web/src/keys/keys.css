@@ -52,3 +52,7 @@ html:has(.key-sheet[open]) { overflow: hidden; }
 @media (max-width: 380px) {
   .keys-keep { grid-template-columns: 1fr; }
 }
+.keys-local ol { margin: 0; }
+.keys-local code { white-space: normal; overflow-wrap: anywhere; }
+.keys-plans > .keys-go { width: 100%; }
+.keys optgroup { font-weight: 600; }

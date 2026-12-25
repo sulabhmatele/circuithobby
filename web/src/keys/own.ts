@@ -3,7 +3,7 @@
 // this site's server.
 
 import type { Model } from '../../../server/ai.ts';
-import { apiUrl, PROVIDERS } from './providers.ts';
+import { apiUrl, askAt, given, placeOf, PROVIDERS } from './providers.ts';
 import type { Own } from './providers.ts';
 
 const STORE = 'circuithobby:ai-key';
@@ -39,7 +39,7 @@ function keptIn(store: () => Storage): Kept | undefined {
   if (text === null) return undefined;
   try {
     const kept = JSON.parse(text) as Kept;
-    const known = kept.provider in PROVIDERS && typeof kept.key === 'string' && (kept.provider !== 'other' || (!!apiUrl(kept.url ?? '') && !!kept.model));
+    const known = kept.provider in PROVIDERS && typeof kept.key === 'string' && (!given(kept.provider) || (!!apiUrl(kept.url ?? '') && !!kept.model));
     // Past its day. A key on the device always has one.
     const over = kept.until === undefined ? store === stores[1] : !(kept.until > Date.now() && kept.until <= Date.now() + DAYS * DAY);
     if (known && !over) return kept;
@@ -144,5 +144,5 @@ export async function ownModel(): Promise<Model | undefined> {
   if (own.provider === 'openai') return responses(options);
   if (own.provider === 'openrouter') return chatCompletions({ ...options, think: 'openrouter', shapes: true });
   if (own.provider === 'google') return chatCompletions({ ...options, think: 'effort', shapes: true });
-  return chatCompletions(options);
+  return chatCompletions({ ...options, local: placeOf(options.url) !== 'public', fetch: askAt as typeof fetch });
 }

@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { KeySetup } from './KeySetup.tsx';
 import { onSignIn, signInAt, signInSeen } from './openrouter.ts';
+import { onPlan, planAt, planSeen } from './plan.ts';
 import { useAi } from './ready.ts';
 import './keys.css';
 
 // In the top bar of every page: whether an AI is connected, and the way to connect one.
 export function KeyButton() {
-  const { ready } = useAi();
+  const { ready, by, site } = useAi();
   const box = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const back = useSyncExternalStore(onSignIn, signInAt, () => 'no' as const);
+  const plan = useSyncExternalStore(onPlan, planAt, () => 'no' as const);
   const show = () => {
     setOpen(true);
     if (!box.current?.open) box.current?.showModal();
   };
   // Back from signing in: it says there how that went.
   useEffect(() => {
-    if (back !== 'no') show();
-  }, [back]);
+    if (back !== 'no' || plan !== 'no') show();
+  }, [back, plan]);
   const close = () => box.current?.close();
   const on = ready === 'ready';
   return (
@@ -27,7 +29,7 @@ export function KeyButton() {
           <circle cx="7" cy="13" r="3.6" />
           <path d="M9.6 10.4l6.9-6.9M13.5 6.5L16 9" />
         </svg>
-        <span>{on ? 'AI is on' : 'Connect AI'}</span>
+        <span>{by === 'local' && site?.chatgpt === 'ready' ? 'Using ChatGPT plan' : on ? 'AI is on' : 'Connect AI'}</span>
       </button>
       <dialog
         className="key-sheet"
@@ -35,6 +37,7 @@ export function KeyButton() {
         aria-labelledby="key-sheet-title"
         onClose={() => {
           setOpen(false);
+          planSeen();
           if (signInAt() !== 'working') signInSeen();
         }}
         onClick={(e) => e.target === e.currentTarget && close()}
