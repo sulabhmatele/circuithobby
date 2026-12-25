@@ -13,14 +13,20 @@ import { ThemeButton } from './ThemeButton.tsx';
 import { ToTop, useScrolledPast } from './ToTop.tsx';
 import { StartScreen } from './start/StartScreen.tsx';
 import { Logo } from './Logo.tsx';
-import { CommunityIcon, DrawIcon, HowIcon, MakeIcon, Menu, PartsIcon, ProjectsIcon } from './Menu.tsx';
+import { Menu } from './Menu.tsx';
+import { Rail, Tabs } from './Nav.tsx';
+import type { Place } from './Nav.tsx';
 import { ALL } from './parts/KindIcon.tsx';
 import { has3D } from './scene/has3d.ts';
 import { Stages } from './Stages.tsx';
 import { currentRoute, scrolledTo, useRoute } from './route.ts';
 import type { Screen } from './route.ts';
 import { asExample, forPartCards } from './check/cards.ts';
-import { keepAnswer, keepDrawing, keepPhoto, keepWires, keepWork, keptPhoto } from './work.ts';
+import { jobOfPlan, jobOfProject } from './list/job.ts';
+import type { Job } from './list/job.ts';
+import { projects } from './projects/all.ts';
+import type { Project } from './projects/projects.ts';
+import { keepAnswer, keepDrawing, keepJob, keepPhoto, keepWires, keepWork, keptJob, keptPhoto } from './work.ts';
 import type { Work } from './work.ts';
 
 // Every screen but the start page loads when it is first opened, so that the start page waits for
@@ -28,14 +34,14 @@ import type { Work } from './work.ts';
 const CheckScreen = lazily(() => import('./check/CheckScreen.tsx').then((m) => m.CheckScreen));
 const DrawScreen = lazily(() => import('./check/DrawScreen.tsx').then((m) => m.DrawScreen));
 const SnapScreen = lazily(() => import('./read/SnapScreen.tsx').then((m) => m.SnapScreen));
-const MakeScreen = lazily(() => import('./make/MakeScreen.tsx').then((m) => m.MakeScreen));
+const ListScreen = lazily(() => import('./list/ListScreen.tsx').then((m) => m.ListScreen));
 const ProjectsScreen = lazily(() => import('./projects/ProjectsScreen.tsx').then((m) => m.ProjectsScreen));
 const BuildScreen = lazily(() => import('./build/BuildScreen.tsx').then((m) => m.BuildScreen));
 const PartRoute = lazily(() => import('./parts/PartRoute.tsx').then((m) => m.PartRoute));
 const PartsCatalog = lazily(() => import('./parts/PartsCatalog.tsx').then((m) => m.PartsCatalog));
 const CommunityPage = lazily(() => import('./community/CommunityPage.tsx').then((m) => m.CommunityPage));
 const ReviewScreen = lazily(() => import('./ReviewScreen.tsx').then((m) => m.ReviewScreen));
-const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, MakeScreen, ProjectsScreen, PartsCatalog, PartRoute, CommunityPage];
+const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, ListScreen, ProjectsScreen, PartsCatalog, PartRoute, CommunityPage];
 
 // Once the page and its board have loaded (the catalog, and the 3D where there is 3D), while the
 // browser has nothing else to do: on a slow network, nothing fetched ahead holds the board up.
@@ -51,10 +57,10 @@ const loading = <main className="main" aria-busy="true" />;
 const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ default: m.DebugScreen })));
 
 // The start page's title, as in index.html: search engines may read either.
-const START_TITLE = 'CircuitHobbyHub: Make Something with the Parts You Have';
+const START_TITLE = 'CircuitHobbyHub: Describe It, Shop for It, Build It';
 
 // The pages around a build; the other screens are its stages.
-const PAGES = new Set<Screen>(['start', 'make', 'projects', 'parts', 'part', 'review', 'community']);
+const PAGES = new Set<Screen>(['start', 'make', 'projects', 'list', 'parts', 'part', 'review', 'community']);
 
 // The review page used to be opened with ?review, and links to it still are.
 if (new URLSearchParams(window.location.search).has('review')) window.history.replaceState(null, '', `${window.location.pathname}#/review`);
@@ -95,6 +101,8 @@ export function App({ saved }: { saved: Work | null }) {
   const [passed, setPassed] = useState(saved?.passed ?? false);
   const [reading, setReading] = useState<Work['reading']>(saved?.reading ?? null);
   const [same, setSame] = useState<Record<string, string>>(saved?.same ?? {});
+  // The project the circuit belongs to, if it came with a shopping list.
+  const [job, setJob] = useState<Job | null>(keptJob);
   // The Check screen asks nothing more about it: it can be shared from there.
   const [sharable, setSharable] = useState(false);
   const [photo, setPhoto] = useState<PreparedImage | null>(keptPhoto);
@@ -103,12 +111,14 @@ export function App({ saved }: { saved: Work | null }) {
   const [partTab, setPartTab] = useState(ALL);
 
   useEffect(() => keepWork(circuit && { circuit, passed, reading, same }), [circuit, passed, reading, same]);
+  useEffect(() => keepJob(job), [job]);
 
   const openCircuit = (next: Circuit, from: Work['reading']) => {
     setCircuit(next);
     setPassed(false);
     setReading(from);
     setSame({});
+    setJob(null);
   };
   const ready = !!circuit && passed;
   // A circuit of the student's own is drawn where others are checked.
@@ -169,6 +179,8 @@ export function App({ saved }: { saved: Work | null }) {
       ? 'start'
       : (route.screen === 'check' || route.screen === 'build') && !circuit
         ? 'start'
+        : route.screen === 'make' || (route.screen === 'list' && !job)
+          ? 'start'
         : route.screen === 'check' || (route.screen === 'build' && !ready)
           ? before
           : route.screen;
@@ -179,9 +191,9 @@ export function App({ saved }: { saved: Work | null }) {
   // A part's page names itself.
   useEffect(() => {
     if (screen === 'part') return;
-    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
+    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'list' ? job?.title : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
     document.title = on ? `${on} · CircuitHobbyHub` : screen === 'start' ? START_TITLE : 'CircuitHobbyHub';
-  }, [screen, circuit?.title]);
+  }, [screen, circuit?.title, job?.title]);
 
   useEffect(() => whenIdle(() => SCREENS.forEach((s) => void s.preload().catch(() => {}))), []);
   // A student on Check is about to build: the worker that lays their board out (aside.ts) loads
@@ -196,25 +208,10 @@ export function App({ saved }: { saved: Work | null }) {
   };
   const openDrawing = () => go({ screen: 'draw' });
   const openProjects = () => go({ screen: 'projects' });
-  const openMake = () => go({ screen: 'make' });
   const openParts = () => go({ screen: 'parts' });
-  const openCommunity = () => go({ screen: 'community' });
   const openPart = (id: string, picture: HTMLElement | null) => flyInto('part-stage', picture, () => go({ screen: 'part', part: id }));
-  // How it works is further down the start screen.
-  const toHow = useRef(false);
-  const openHow = () => {
-    if (screen === 'start') return document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' });
-    toHow.current = true;
-    go({ screen: 'start' });
-  };
-  // Every screen starts at its top, unless it was opened to show something lower down. Going
-  // back to one finds it where it was left.
-  useEffect(() => {
-    const how = toHow.current ? document.getElementById('how') : null;
-    toHow.current = false;
-    if (how) how.scrollIntoView();
-    else window.scrollTo(0, scrolledTo());
-  }, [screen, route.part]);
+  // Every screen starts at its top. Going back to one finds it where it was left.
+  useEffect(() => window.scrollTo(0, scrolledTo()), [screen, route.part]);
 
   // A message about a file or a link that couldn't be opened is about that try: it is gone once
   // the student has moved on to another screen, and doesn't come back with the start page.
@@ -222,19 +219,22 @@ export function App({ saved }: { saved: Work | null }) {
     if (screen !== 'start' && screen !== 'snap' && screen !== 'paste') setImageError('');
   }, [screen]);
 
-  const openExample = (example: Circuit) => {
-    forgetStep(example);
-    openCircuit(asExample(example), null);
-    counted('example');
-    go({ screen: 'check' });
+  // A project with its shopping list. Its circuit passed the checks already, so the list leads straight to
+  // the board; one the checks found a danger in is looked at first.
+  const openJob = async (next: Job) => {
+    if (next.circuit) {
+      const [{ catalog }, { layOut }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts')]);
+      forgetStep(next.circuit);
+      if (next.from === 'plan') openCircuit(layOut(next.circuit, catalog), { notes: [], demo: false, planned: true });
+      else openCircuit(asExample(next.circuit), null);
+      setPassed(!next.findings.some((f) => f.severity === 'danger'));
+    }
+    setJob(next);
+    go({ screen: 'list' });
   };
-  // The start page's LED project was explained there, and goes straight to its build.
-  const buildExample = (example: Circuit) => {
-    forgetStep(example);
-    openCircuit(asExample(example), null);
-    counted('build', 'example');
-    setPassed(true);
-    go({ screen: 'build' });
+  const openProject = (p: Project, board?: string) => {
+    counted('example');
+    void openJob(jobOfProject(p, board));
   };
 
   const changeCircuit = (c: Circuit) => {
@@ -318,98 +318,39 @@ export function App({ saved }: { saved: Work | null }) {
     go({ screen: 'check' }, screen === 'paste');
   };
 
-  // A circuit the helper designed. It passed the checks already, and Check shows it before it is built.
-  const openPlanned = async (planned: Circuit) => {
-    const [{ catalog }, { layOut }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts')]);
-    forgetStep(planned);
-    openCircuit(layOut(planned, catalog), { notes: [], demo: false, planned: true });
-    go({ screen: 'check' });
-  };
-
   // ?debug swaps the start screen for the test circuits (DebugScreen.tsx).
   const debug = useMemo(() => new URLSearchParams(window.location.search).has('debug'), []);
+  const place: Place | undefined = screen === 'part' ? 'parts' : screen === 'start' || screen === 'projects' || screen === 'draw' || screen === 'parts' || screen === 'community' ? screen : undefined;
+  const openPlace = (to: Place) => (to === 'start' ? openStart() : go({ screen: to }));
+  // The way of this circuit from its beginning to the board.
+  const names = drawn ? ['Draw', 'Build'] : job ? (screen === 'check' ? ['Idea', 'Shopping list', 'Edit', 'Build'] : ['Idea', 'Shopping list', 'Build']) : ['Start', 'Check', 'Build'];
+  const at = screen === 'build' ? names.length - 1 : drawn || screen === 'snap' || screen === 'paste' ? 0 : screen === 'check' ? names.length - 2 : 1;
+  const openStage = (i: number) => {
+    const to = names[i];
+    go({ screen: to === 'Build' ? 'build' : to === 'Draw' ? 'draw' : to === 'Shopping list' ? 'list' : to === 'Check' || to === 'Edit' ? 'check' : photo && reading && !job ? 'snap' : job?.from === 'project' ? 'projects' : 'start' });
+  };
   // The bar stays at the top of a page, with a line under it once the page is scrolled.
   const scrolled = useScrolledPast(0);
 
   return (
     <div className="app" data-page={PAGES.has(screen) ? '' : undefined}>
+      <Rail at={place} onOpen={openPlace} />
       <header className="topbar" data-scrolled={scrolled || undefined}>
-        <Menu
-          at={screen === 'start' || screen === 'projects' || screen === 'make' || screen === 'draw' || screen === 'community' ? screen : screen === 'parts' || screen === 'part' ? 'parts' : undefined}
-          circuit={circuit?.parts.length && screen !== 'check' && screen !== 'draw' && screen !== 'build' ? circuit.title : undefined}
-          sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? { circuit, community: screen === 'build' } : undefined}
-          onCircuit={() => go({ screen: ready ? 'build' : before })}
-          onNew={openStart}
-          onProjects={openProjects}
-          onMake={openMake}
-          onDraw={openDrawing}
-          onHow={openHow}
-          onParts={openParts}
-          onCommunity={openCommunity}
-        />
+        {!PAGES.has(screen) && <Menu at={place} sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? { circuit, community: screen === 'build' } : undefined} onOpen={openPlace} />}
         <button className="brand" onClick={openStart} aria-label="CircuitHobbyHub, back to start">
           <Logo />
           <span className="wordmark">CircuitHobbyHub</span>
         </button>
-        {PAGES.has(screen) && (
-          <nav className="pages" aria-label="Pages">
-            <button className="nav-link" onClick={openHow}>
-              <span className="nav-dot">
-                <HowIcon />
-              </span>
-              How it works
+        {(!PAGES.has(screen) || screen === 'list') && <Stages names={names} at={at} open={names.map((n) => (n === 'Build' ? ready : n === 'Check' ? !!circuit : true))} onOpen={openStage} />}
+        <div className="topbar-end">
+          {PAGES.has(screen) && screen !== 'list' && circuit && circuit.parts.length > 0 && (
+            <button className="resume" onClick={() => go({ screen: ready ? 'build' : before })}>
+              <span>Continue</span> {circuit.title}
             </button>
-            <button className="nav-link" aria-current={screen === 'projects' ? 'page' : undefined} onClick={openProjects}>
-              <span className="nav-dot">
-                <ProjectsIcon />
-              </span>
-              Projects
-            </button>
-            <button className="nav-link" aria-current={screen === 'make' ? 'page' : undefined} onClick={openMake}>
-              <span className="nav-dot">
-                <MakeIcon />
-              </span>
-              Describe
-            </button>
-            <button className="nav-link" onClick={openDrawing}>
-              <span className="nav-dot">
-                <DrawIcon />
-              </span>
-              Draw
-            </button>
-            <button className="nav-link" aria-current={screen === 'parts' || screen === 'part' ? 'page' : undefined} onClick={openParts}>
-              <span className="nav-dot">
-                <PartsIcon />
-              </span>
-              Parts
-            </button>
-            <button className="nav-link" aria-current={screen === 'community' ? 'page' : undefined} onClick={openCommunity}>
-              <span className="nav-dot">
-                <CommunityIcon />
-              </span>
-              Community
-            </button>
-          </nav>
-        )}
-        {PAGES.has(screen) && <ThemeButton />}
-        {!PAGES.has(screen) && (
-          screen === 'draw' || (screen === 'build' && drawn) ? (
-            <Stages names={['Draw', 'Build']} at={screen === 'build' ? 1 : 0} open={[true, ready]} onOpen={(i) => go({ screen: i === 1 ? 'build' : 'draw' })} />
-          ) : (
-            <Stages
-              names={[reading?.planned ? 'Plan' : 'Start', 'Check', 'Build']}
-              at={screen === 'check' || screen === 'shared' ? 1 : screen === 'build' ? 2 : 0}
-              open={[true, !!circuit && !drawn, ready && !drawn]}
-              onOpen={(i) => go({ screen: i === 2 ? 'build' : i === 1 ? 'check' : reading?.planned ? 'make' : photo ? 'snap' : 'start' })}
-            />
-          )
-        )}
-        {!PAGES.has(screen) && (
-          <div className="topbar-end">
-            {circuit && (screen === 'check' || screen === 'build') && <span className="circuit-title">{circuit.title}</span>}
-            <ThemeButton />
-          </div>
-        )}
+          )}
+          {circuit && (screen === 'check' || screen === 'build') && <span className="circuit-title">{circuit.title}</span>}
+          <ThemeButton />
+        </div>
       </header>
       <Suspense fallback={loading}>
         {(screen === 'snap' || screen === 'paste') && photo ? (
@@ -425,10 +366,21 @@ export function App({ saved }: { saved: Work | null }) {
           loading
         ) : screen === 'part' ? (
           <PartRoute key={route.part} id={route.part ?? ''} onMissing={() => go({ screen: 'parts' }, true)} onBack={() => goBack({ screen: 'parts' })} onReview={() => go({ screen: 'review' })} />
-        ) : screen === 'make' ? (
-          <MakeScreen onCircuit={openPlanned} />
+        ) : screen === 'list' && job ? (
+          <ListScreen
+            key={job.title}
+            job={job}
+            circuit={job.circuit && circuit ? circuit : undefined}
+            onBoard={(board) => {
+              const project = projects.find((p) => p.id === job.project?.id);
+              if (project) void openJob(jobOfProject(project, board));
+            }}
+            onBuild={() => (passed ? openBuild() : go({ screen: 'check' }))}
+            onEdit={() => go({ screen: 'check' })}
+            onBack={openStart}
+          />
         ) : screen === 'projects' ? (
-          <ProjectsScreen onCircuit={openExample} />
+          <ProjectsScreen onProject={openProject} />
         ) : screen === 'community' ? (
           <CommunityPage onOpen={(code) => go({ screen: 'shared', code })} />
         ) : screen === 'parts' ? (
@@ -446,13 +398,11 @@ export function App({ saved }: { saved: Work | null }) {
           loading
         ) : screen === 'start' || !circuit ? (
           <StartScreen
-            onExample={openExample}
-            onBuildExample={buildExample}
+            onPlan={(plan) => void openJob(jobOfPlan(plan))}
+            onProject={openProject}
+            onProjects={openProjects}
             onFiles={openFiles}
             onDraw={openDrawing}
-            onMake={openMake}
-            onProjects={openProjects}
-            onHow={openHow}
             onParts={openParts}
             imageError={imageError}
           />
@@ -479,10 +429,11 @@ export function App({ saved }: { saved: Work | null }) {
         ) : screen === 'draw' ? (
           <DrawScreen circuit={circuit} onChange={changeCircuit} onBuild={openBuild} />
         ) : (
-          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : 'Check'} shared={!!reading?.shared} onBack={() => goBack({ screen: before })} onNew={() => go({ screen: 'start' })} />
+          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : job ? 'the shopping list' : 'Check'} program={job?.program} shared={!!reading?.shared} onBack={() => goBack({ screen: job ? 'list' : before })} onNew={() => go({ screen: 'start' })} />
         )}
       </Suspense>
       {PAGES.has(screen) && <ToTop />}
+      {PAGES.has(screen) && <Tabs at={place} onOpen={openPlace} />}
     </div>
   );
 }

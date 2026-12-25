@@ -10,6 +10,7 @@ import { copyText } from '../read/clipboard.ts';
 import { keepGot, keptGot } from '../work.ts';
 import { linesOf } from './items.ts';
 import type { Job } from './job.ts';
+import { Program } from './Program.tsx';
 
 interface Props {
   job: Job;
@@ -50,7 +51,6 @@ export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: P
   };
   const left = lines.filter((l) => !got.has(l.id));
   const [copied, setCopied] = useState('');
-  const [copiedCode, setCopiedCode] = useState('');
   const text = [job.title, ...left.map((l) => `- ${l.count > 1 ? `${l.count} x ` : ''}${l.name}`), ...job.missing.map((m) => `- ${m.part}`)].join('\n');
   const build = circuit && (
     <button className="btn next list-build" onClick={onBuild}>
@@ -173,19 +173,7 @@ export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: P
               </ul>
             </section>
           )}
-          {job.program && (
-            <section className="panel list-facts">
-              <div className="list-title">
-                <h2>Program ({job.program.language})</h2>
-                <button className="btn small" onClick={async () => setCopiedCode((await copyText(job.program!.code)) ? 'Copied' : "Couldn't copy")}>
-                  {copiedCode || 'Copy'}
-                </button>
-              </div>
-              <pre className="make-code" tabIndex={0}>
-                {job.program.code}
-              </pre>
-            </section>
-          )}
+          {job.program && <Program program={job.program} />}
           <p className="detail">
             {job.from === 'project'
               ? "This circuit passes the site's checks and fits a breadboard. It has not been tried on real parts yet."

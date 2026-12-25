@@ -1,5 +1,7 @@
 // The Build screen: the board in 3D and the step card beside it. Loaded when a circuit is built.
 
+import type { Job } from '../list/job.ts';
+import { Program } from '../list/Program.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_RAIL_ORDER, LETTERINGS } from '../../../core/src/board.ts';
 import type { Circuit } from '../../../core/src/circuit.ts';
@@ -160,7 +162,7 @@ function useAside(circuit: Circuit, half: boolean, wires: WireStyle, wanted: boo
 // Laying the circuit out can take many seconds on a crowded board, and it can still fail for a
 // circuit the Check screen let through (a board too small, say). Meanwhile Build says it is on
 // it, and the student can go back; if it fails, Build says so instead of breaking.
-export function BuildScreen({ circuit, from, shared, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; onBack: () => void; onNew: () => void }) {
+export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; program?: Job['program']; onBack: () => void; onNew: () => void }) {
   // The wires the student has, jumper wires unless they have said so: the board is laid out
   // again when they change them.
   const [wires, setWires] = useState<WireStyle>(keptWires);
@@ -200,7 +202,7 @@ export function BuildScreen({ circuit, from, shared, onBack, onNew }: { circuit:
   const [editing, setEditing] = useState(false);
   if (!laid || laid.kind === 'checking' || noRoom) return <Waiting from={from} onBack={onBack} />;
   if (laid.kind === 'no') return <NoBoard laid={laid} from={from} onBack={onBack} />;
-  return <BuildBoard circuit={circuit} shared={shared} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
+  return <BuildBoard circuit={circuit} shared={shared} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
 }
 
 // Why there is no board, told by whose it is (prepare.ts). A circuit that does not go on the
@@ -274,7 +276,7 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
   );
 }
 
-function BuildBoard({ circuit, shared, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
+function BuildBoard({ circuit, shared, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
   const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, count);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
   const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
@@ -401,7 +403,12 @@ function BuildBoard({ circuit, shared, placement, count, wires, onWires, flat, s
         pointed={pointed}
         onPoint={has3D ? setPointed : undefined}
         onPicture={has3D ? () => savePicture(shot.current, circuit.title) : undefined}
-        feedback={<BuildFeedback circuit={circuit} shared={shared} lettering={lettering} />}
+        feedback={
+          <>
+            {program && <Program program={program} />}
+            <BuildFeedback circuit={circuit} shared={shared} lettering={lettering} />
+          </>
+        }
         onNew={startOver}
       />
       {editing && <BoardEditor size={size} tooSmall={tooSmall} onSize={onSize} look={{ rails, lettering }} onLook={chooseBoard} wires={wires} onWires={onWires} flat={flat} onClose={closeEditor} />}
