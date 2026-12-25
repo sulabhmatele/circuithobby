@@ -6,8 +6,18 @@
   "name": "circuithobbyhub",
   "main": "server/worker.ts",
   "compatibility_date": "2026-12-04",
-  // Only what is on the main branch is ever online.
+  // Old versions of the site get no address of their own.
   "preview_urls": false,
+  // A pull request gets a trial copy of the site, with counts of its own. It has no database, so
+  // nothing can be shared or posted from it, and it doesn't get the site's key.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        { "name": "READS", "class_name": "Reads" },
+        { "name": "HEAVY", "class_name": "Heavy" }
+      ]
+    }
+  },
   "assets": {
     "directory": "web/dist",
     "binding": "ASSETS",
