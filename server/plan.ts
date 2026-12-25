@@ -4,17 +4,22 @@
 // pass the same checks and fit the same breadboard as any other (tools.ts), or it gets it back
 // with what was wrong.
 //
-// It runs in one of two places. With someone's own key it runs in their browser, and the key goes
-// to the provider and nowhere else. With the site's key it runs on the server (handlePlan).
+// It runs in one of two places. With someone's own key it runs in their browser, with the provider they
+// chose, and the key goes there and nowhere else. With the site's key it runs on the server (handlePlan).
 
 import Anthropic from '@anthropic-ai/sdk';
+import { isObj, PlanFailed, tokensOf } from './ai.ts';
+import type { Model, Reply } from './ai.ts';
+import { claude } from './ai-claude.ts';
 import { cameraGuide } from '../core/src/cameras.ts';
 import type { Circuit } from '../core/src/circuit.ts';
 import type { Plan, PlanError, PlanLine, PlanRequest, PlanStep, Finding } from './protocol.ts';
-import { fromHere } from './read.ts';
+import { fromHere, siteModels } from './read.ts';
 import type { ReadEnv } from './read.ts';
 import { callTool, readCircuit, TOOLS } from './tools.ts';
 import type { Library } from './tools.ts';
+
+export { isObj, PlanFailed };
 
 export interface PlanEnv extends ReadEnv {
   PLAN_MODEL?: string;
@@ -126,17 +131,8 @@ const LOOKUPS = TOOLS.filter((t) => t.name === 'find_part' || t.name === 'check_
   input_schema: t.inputSchema as { type: 'object' },
 }));
 
-export class PlanFailed extends Error {
-  readonly why: PlanError;
-  constructor(why: PlanError) {
-    super(why);
-    this.why = why;
-  }
-}
-
 // --- the plan, as the model hands it over ---
 
-export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const words = (x: unknown): string => (typeof x === 'string' ? x.trim() : '');
 const texts = (x: unknown): string[] => (Array.isArray(x) ? x.map(words).filter(Boolean) : []);
 const rows = <K extends string>(x: unknown, keys: readonly K[]): Record<K, string>[] =>
@@ -213,79 +209,43 @@ export const askedInWords = ({ want, have, images }: PlanRequest): string =>
 
 // --- the conversation ---
 
-export function whyFailed(e: unknown): PlanError {
-  if (e instanceof PlanFailed) return e.why;
-  if (e instanceof Anthropic.APIError) {
-    if (e.status === 401 || e.status === 403 || e.status === 404) return 'key';
-    if (e.status === 402 || /credit balance/i.test(e.message)) return 'credit';
-    if (e.status === 429 || e.status === 503 || e.status === 529) return 'busy';
-  }
-  return 'failed';
-}
+export const whyFailed = (e: unknown): PlanError => (e instanceof PlanFailed ? e.why : 'failed');
 
 export interface PlanOptions {
   library: Library;
+  // Only for Claude Code: a Model has its own.
   model?: string;
   signal?: AbortSignal;
   onStep?: (step: PlanStep) => void;
   log?: (line: string) => void;
 }
 
-export async function makePlan(client: Anthropic, asked: PlanRequest, { library, model = PLAN_MODEL, signal, onStep, log }: PlanOptions): Promise<Plan> {
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
-    {
-      role: 'user',
-      content: [
-        ...asked.images.map((data) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
-        { type: 'text', text: askedInWords(asked) },
-      ],
-    },
-  ];
+export async function makePlan(ai: Model, asked: PlanRequest, { library, signal, onStep, log }: PlanOptions): Promise<Plan> {
   const { tools, use } = planTools(library);
+  const chat = ai.start({ system: PLAN_PROMPT, text: askedInWords(asked), images: asked.images, tools, size: 'large', effort: 'medium', maxTokens: MAX_TOKENS });
+  let reply: Reply | undefined;
   let reminded = false;
   onStep?.('thinking');
-  for (let turn = 0; turn < MAX_TURNS; turn++) {
-    const message = await client.beta.messages
-      .stream(
-        {
-          model,
-          max_tokens: MAX_TOKENS,
-          system: PLAN_PROMPT,
-          tools,
-          messages,
-          output_config: { effort: 'medium' },
-          // The instructions, the tools and every turn so far are read again at a tenth of the price.
-          cache_control: { type: 'ephemeral' },
-          // Should the model decline by mistake, another one answers.
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
-        },
-        { signal },
-      )
-      .finalMessage();
-    const { usage } = message;
-    log?.(`plan, turn ${turn + 1}, by ${message.model}: ${usage.input_tokens} in, ${usage.cache_read_input_tokens ?? 0} cached, ${usage.output_tokens} out, ${message.stop_reason}`);
-    if (message.stop_reason === 'refusal') throw new PlanFailed('refused');
-    if (message.stop_reason !== 'tool_use' && message.stop_reason !== 'end_turn') throw new PlanFailed('failed');
-    messages.push({ role: 'assistant', content: message.content });
-
-    const calls = message.content.filter((b) => b.type === 'tool_use');
-    if (!calls.length) {
+  for (let count = 1; count <= MAX_TURNS; count++) {
+    const turn = await chat.next(reply, signal);
+    log?.(`plan, turn ${count}, ${tokensOf(turn)}, ${turn.stop}`);
+    if (turn.stop === 'refused') throw new PlanFailed('refused');
+    if (turn.stop === 'cut') throw new PlanFailed('failed', 'It ran out of room.');
+    if (!turn.calls.length) {
       if (reminded) throw new PlanFailed('stuck');
       reminded = true;
-      messages.push({ role: 'user', content: 'Hand the plan over with give_plan. Nothing else reaches me.' });
+      reply = { text: 'Hand the plan over with give_plan. Nothing else reaches me.' };
       continue;
     }
-    const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
-    for (const call of calls) {
-      const input = isObj(call.input) ? call.input : {};
+    const results = [];
+    for (const call of turn.calls) {
       onStep?.(call.name === 'find_part' ? 'parts' : 'checking');
-      const { plan, said, bad } = await use(call.name, input);
+      const { plan, said, bad } = await use(call.name, isObj(call.input) ? call.input : {});
       if (plan) return plan;
       if (call.name === GIVE_PLAN.name) onStep?.('mending');
-      results.push({ type: 'tool_result', tool_use_id: call.id, content: typeof said === 'string' ? said : JSON.stringify(said), ...(bad ? { is_error: true } : {}) });
+      results.push({ id: call.id, said: typeof said === 'string' ? said : JSON.stringify(said), bad });
     }
-    messages.push({ role: 'user', content: results });
+    reply = { results };
   }
   throw new PlanFailed('stuck');
 }
@@ -342,12 +302,12 @@ export async function handlePlan(request: Request, env: PlanEnv, { library, take
         // The address and the key are named here, so that nothing else set on the machine can stand in for them.
         const client = () => new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch, maxRetries: 1, timeout: TIMEOUT });
         const options: PlanOptions = { library: await library(), model: env.PLAN_MODEL || PLAN_MODEL, signal: gone.signal, onStep: (step) => say({ step }), log };
-        say({ plan: await (instead ? instead(asked, options) : makePlan(client(), asked, options)) });
+        say({ plan: await (instead ? instead(asked, options) : makePlan(claude(client(), { ...siteModels(env), large: env.PLAN_MODEL || PLAN_MODEL }), asked, options)) });
       } catch (e) {
         const why = whyFailed(e);
         log?.(`plan failed (${why}): ${e instanceof Error ? e.message : 'unknown'}`);
         // A key or credit problem here is the site's, not the visitor's.
-        say({ error: !instead && (why === 'key' || why === 'credit') ? 'off' : why });
+        say({ error: !instead && (why === 'key' || why === 'credit' || why === 'model') ? 'off' : why });
       }
       if (!gone.signal.aborted) out.close();
     },

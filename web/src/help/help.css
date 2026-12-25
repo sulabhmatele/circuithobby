@@ -44,3 +44,5 @@
 .nw-code > div { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 13px; }
 .nw-code pre { max-height: 320px; margin: 0; padding: 12px; overflow: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
 @media (pointer: coarse) { .nw-signs button, .nw-pick button, .nw-volts input { min-height: 44px; } }
+.ai-trouble { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.ai-trouble > p { margin: 0; font-weight: 600; }

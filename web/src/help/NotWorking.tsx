@@ -3,11 +3,13 @@ import type { Circuit } from '../../../core/src/circuit.ts';
 import { expectedText, measurePoints, partTests, verdictOn } from '../../../core/src/measure.ts';
 import type { MeasurePoint, State } from '../../../core/src/measure.ts';
 import { testPrograms } from '../../../core/src/test-programs.ts';
-import type { FaultAnswer } from '../../../server/protocol.ts';
+import type { FaultAnswer, PlanError } from '../../../server/protocol.ts';
 import { catalog } from '../data.ts';
 import { copyText } from '../read/clipboard.ts';
 import { ImageError } from '../read/image.ts';
 import type { PreparedImage } from '../read/image.ts';
+import { useAi } from '../keys/ready.ts';
+import { AiTrouble } from './AiTrouble.tsx';
 import { faultOf, letGo, MOST_PHOTOS, preparedFrom, whyNot } from './ask.ts';
 import { PhotoButtons } from './PhotoButtons.tsx';
 import './help.css';
@@ -175,6 +177,8 @@ function Ask({ circuit, program, tried, signs }: { circuit: Circuit; program?: P
   const [rounds, setRounds] = useState<Round[]>([]);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
+  const [trouble, setTrouble] = useState<PlanError>();
+  const ai = useAi();
   const abort = useRef<AbortController | null>(null);
   const shown = useRef(photos);
   shown.current = photos;
@@ -195,11 +199,13 @@ function Ask({ circuit, program, tried, signs }: { circuit: Circuit; program?: P
     }
   };
   const start = async () => {
+    if (ai.ready === 'none') return setTrouble('off');
     const ctrl = new AbortController();
     abort.current = ctrl;
     const wrong = text.trim();
     setAsking(true);
     setError('');
+    setTrouble(undefined);
     try {
       const answer = await faultOf({ circuit, wrong, program, tried, before: rounds.map((r) => ({ wrong: r.wrong, answer: inShort(r.answer) })) }, photos, ctrl.signal);
       if (ctrl.signal.aborted) return;
@@ -209,7 +215,7 @@ function Ask({ circuit, program, tried, signs }: { circuit: Circuit; program?: P
       setPhotos([]);
     } catch (e) {
       if (ctrl.signal.aborted) return;
-      setError(whyNot(e));
+      setTrouble(whyNot(e));
     }
     setAsking(false);
   };
@@ -269,6 +275,7 @@ function Ask({ circuit, program, tried, signs }: { circuit: Circuit; program?: P
           {error}
         </p>
       )}
+      {trouble && <AiTrouble why={trouble} onChange={() => setTrouble(undefined)} />}
       {asking ? (
         <div className="nw-wait">
           <p role="status">Going through your circuit. This can take a minute.</p>
@@ -281,7 +288,7 @@ function Ask({ circuit, program, tried, signs }: { circuit: Circuit; program?: P
           {last ? 'Ask again' : 'Find the fault with AI'}
         </button>
       )}
-      <p className="nw-small">{tried.length > 0 ? `Your ${tried.length} ${tried.length === 1 ? 'measurement goes' : 'measurements go'} along. ` : ''}Your words, circuit and photos go to the AI. We don't keep them.</p>
+      <p className="nw-small">{tried.length > 0 ? `Your ${tried.length} ${tried.length === 1 ? 'measurement goes' : 'measurements go'} along. ` : ''}Your words, circuit and photos go to {ai.to ?? 'the AI you connect'}. We don't keep them.</p>
     </div>
   );
 }

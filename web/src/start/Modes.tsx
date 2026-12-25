@@ -37,7 +37,7 @@ export function Modes({ onFiles, onDraw, onMake, onProjects }: Props) {
       </section>
       <section className="mode" aria-labelledby="mode-ai">
         <h2 id="mode-ai">With AI</h2>
-        <p>Say what you want to make and what you have, or take a photo of a schematic. It then goes through the same checks. Uses the site's AI or your own key.</p>
+        <p>Say what you want to make and what you have, or take a photo of a schematic. It then goes through the same checks. Works with your own key from any AI provider, kept only in your browser.</p>
         <div className="mode-go">
           <button className="btn next" onClick={onMake}>
             Describe a project

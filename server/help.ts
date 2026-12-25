@@ -12,12 +12,34 @@ import { expectedText, measurePoints } from '../core/src/measure.ts';
 import { matchPart } from '../core/src/naming.ts';
 import { allChecks } from '../core/src/simulate.ts';
 import { usedPins } from '../core/src/test-programs.ts';
-import type { Ask, AskOptions, Question } from './ask.ts';
-import { isObj, PlanFailed } from './plan.ts';
+import Anthropic from '@anthropic-ai/sdk';
+import { askJson, isObj, PlanFailed } from './ai.ts';
+import type { Model, Question } from './ai.ts';
+import { claude } from './ai-claude.ts';
+import { PLAN_MODEL } from './plan.ts';
+import type { PlanEnv } from './plan.ts';
 import type { Cause, FaultAnswer, FoundPart, HelpAnswer, HelpLine, HelpRequest, Idea, PlanError } from './protocol.ts';
-import { fromHere } from './read.ts';
+import { fromHere, siteModels } from './read.ts';
 import { readCircuit } from './tools.ts';
 import type { Library } from './tools.ts';
+
+interface AskOptions {
+  signal?: AbortSignal;
+  log?: (line: string) => void;
+}
+// How a question is asked: of a model with a key, or another way on one's own computer (dev.ts).
+export type Ask = (question: Question, options?: AskOptions) => Promise<unknown>;
+export const askOf =
+  (model: Model): Ask =>
+  (question, options) =>
+    askJson(model, question, options);
+
+// With the site's key, if it has one.
+export function siteAsk(env: PlanEnv): Ask | undefined {
+  const apiKey = env.ANTHROPIC_API_KEY?.trim();
+  if (!apiKey) return undefined;
+  return askOf(claude(new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey, authToken: null, maxRetries: 1 }), { ...siteModels(env), large: env.PLAN_MODEL || PLAN_MODEL }));
+}
 
 export const MOST_IMAGES = 4;
 export const LONGEST_HELP = { have: 3000, wrong: 2000, code: 12_000, line: 300 };

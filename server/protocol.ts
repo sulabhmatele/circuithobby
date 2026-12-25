@@ -25,8 +25,9 @@ export interface ReadRequest {
 export type Look = 0 | 1 | 2 | 3;
 
 // off: no key, or the provider won't take it (no credit left, say). limit: today's money is spent.
-// busy: the provider is too busy. unreadable: it looked, and gave no reading.
-export type ReadError = 'off' | 'limit' | 'busy' | 'unreadable' | 'bad-request' | 'failed';
+// busy: the provider is too busy. unreadable: it looked, and gave no reading. key: the visitor's own provider
+// won't take their key, their credit or the model they chose.
+export type ReadError = 'off' | 'key' | 'limit' | 'busy' | 'unreadable' | 'bad-request' | 'failed';
 
 export type ReadAnswer = { reading: unknown } | { error: ReadError };
 
@@ -42,8 +43,9 @@ export type PlanStep = 'thinking' | 'parts' | 'checking' | 'mending';
 
 // key, credit: the provider won't take the key, or it has no credit left. refused: the model declined.
 // stuck: it found no circuit that passes the checks. signed-out, plan-limit: Claude Code on one's own
-// computer isn't signed in, or its plan is used up for now.
-export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'failed';
+// computer isn't signed in, or its plan is used up for now. model: the visitor's provider has no such model, or it
+// can't look at pictures or use tools. unreachable: the provider couldn't be reached from the browser.
+export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'model' | 'unreachable' | 'failed';
 
 export interface Finding {
   severity: string;

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Idea } from '../../../server/protocol.ts';
+import type { Idea, PlanError } from '../../../server/protocol.ts';
+import { AiTrouble } from '../help/AiTrouble.tsx';
+import { useAi } from '../keys/ready.ts';
 import { ideasFor, whyNot } from '../help/ask.ts';
 import './have.css';
 
@@ -15,7 +17,8 @@ const LEVEL = { easy: 'Easy', medium: 'Some work', hard: 'A challenge' } as cons
 export function IdeasFrom({ have, onPick }: Props) {
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [asking, setAsking] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<PlanError>();
+  const ai = useAi();
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
   const list = have.join('\n');
@@ -27,10 +30,11 @@ export function IdeasFrom({ have, onPick }: Props) {
   }, [list]);
 
   const start = async () => {
+    if (ai.ready === 'none') return setError('off');
     const ctrl = new AbortController();
     abort.current = ctrl;
     setAsking(true);
-    setError('');
+    setError(undefined);
     try {
       const next = await ideasFor(have, ctrl.signal);
       if (ctrl.signal.aborted) return;
@@ -48,11 +52,7 @@ export function IdeasFrom({ have, onPick }: Props) {
       <button type="button" className="btn" disabled={asking} onClick={start}>
         {asking ? 'Thinking of projects' : ideas.length ? 'Suggest others' : 'What can I make with these?'}
       </button>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <AiTrouble why={error} onChange={() => setError(undefined)} />}
       {ideas.length > 0 && (
         <ul aria-label="Ideas">
           {ideas.map((i) => (

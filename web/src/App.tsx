@@ -4,6 +4,7 @@ import { emptyCircuit } from '../../core/src/circuit.ts';
 import type { Circuit } from '../../core/src/circuit.ts';
 import { decodeText, ImportError, isSchematicFile, LARGEST_FILE } from '../../core/src/files.ts';
 import type { ReadingResult } from '../../core/src/reading.ts';
+import { KeyButton } from './keys/KeyButton.tsx';
 import { lazily } from './lazily.ts';
 import { useImagePaste } from './read/drop.ts';
 import { counted } from './usage.ts';
@@ -391,6 +392,7 @@ export function App({ saved }: { saved: Work | null }) {
             </button>
           </nav>
         )}
+        {PAGES.has(screen) && <KeyButton />}
         {PAGES.has(screen) && <ThemeButton />}
         {!PAGES.has(screen) && (
           screen === 'draw' || (screen === 'build' && drawn) ? (

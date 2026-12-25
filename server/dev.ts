@@ -11,10 +11,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { readCatalogFiles } from './catalog-files.ts';
-import Anthropic from '@anthropic-ai/sdk';
-import { askModel } from './ask.ts';
 import { askWithClaudeCode, claudeCodeState, lookWithClaudeCode, planWithClaudeCode } from './claude-code.ts';
-import { handleHelp } from './help.ts';
+import { handleHelp, siteAsk } from './help.ts';
 import { capsFrom, HELP_PRICE, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, openLink } from './links.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
@@ -123,10 +121,9 @@ export function readerInDev(): Plugin {
     const env = settings();
     const day = new Date().toISOString().slice(0, 10);
     const own = (await claudeCodeFor(req, env)) === 'ready';
-    const key = env.ANTHROPIC_API_KEY?.trim();
     const response = await handleHelp(await asRequest(req, '/api/help', gone.signal), {
       library: async () => (library ??= libraryFrom(readCatalogFiles())),
-      ask: own ? askWithClaudeCode() : key ? askModel(new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, maxRetries: 1 })) : undefined,
+      ask: own ? askWithClaudeCode() : siteAsk(env),
       own,
       take: async (about) => own || spend({ get: (k) => counts.get(day + k), put: (k, n) => void counts.set(day + k, n) }, 'here', { ...capsFrom(env), network: Infinity }, HELP_PRICE[about]),
       log: (line) => console.log(line),

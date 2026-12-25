@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import type { PlanError } from '../../../server/protocol.ts';
+import { AiTrouble } from '../help/AiTrouble.tsx';
+import { useAi } from '../keys/ready.ts';
 import { letGo, MOST_PHOTOS, partsIn, preparedFrom, whyNot } from '../help/ask.ts';
 import { PhotoButtons } from '../help/PhotoButtons.tsx';
 import { ImageError } from '../read/image.ts';
@@ -29,6 +32,8 @@ export function HavePicker({ value, onChange }: Props) {
   const [seen, setSeen] = useState<Seen[]>([]);
   const [unclear, setUnclear] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const [trouble, setTrouble] = useState<PlanError>();
+  const ai = useAi();
   const abort = useRef<AbortController | null>(null);
   const shown = useRef(photos);
   shown.current = photos;
@@ -66,6 +71,7 @@ export function HavePicker({ value, onChange }: Props) {
     const ctrl = new AbortController();
     abort.current = ctrl;
     setError('');
+    setTrouble(undefined);
     setLooking(true);
     try {
       const said = await partsIn(all, ctrl.signal);
@@ -75,7 +81,7 @@ export function HavePicker({ value, onChange }: Props) {
       if (!said.parts.length) setError('No parts could be made out. Try again closer, in good light, with the parts spread out on plain paper.');
     } catch (e) {
       if (ctrl.signal.aborted) return;
-      setError(whyNot(e));
+      setTrouble(whyNot(e));
     }
     setLooking(false);
   };
@@ -101,8 +107,9 @@ export function HavePicker({ value, onChange }: Props) {
 
   return (
     <div className="have-picker">
-      <PhotoButtons take="Take a photo" choose="Upload photos" disabled={looking} onFiles={open} />
-      <p className="have-hint">Several parts in one photo is fine. Spread them out on plain paper.</p>
+      <PhotoButtons take="Take a photo" choose="Upload photos" disabled={looking} onFiles={open} instead={ai.ready === 'none' ? () => setTrouble('off') : undefined} />
+      <p className="have-hint">Several parts in one photo is fine. Spread them out on plain paper.{ai.to && ` Photos go to ${ai.to}, and we don't keep them.`}</p>
+      {trouble && <AiTrouble why={trouble} onChange={() => setTrouble(undefined)} />}
 
       {photos.length > 0 && (
         <div className="have-look" data-looking={looking || undefined}>
