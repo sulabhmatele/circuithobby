@@ -143,7 +143,7 @@ test('the parts list names every part and how many there are', () => {
 });
 
 test('a site that says where it is has its address on every page and in the sitemap', () => {
-  const site = 'https://circuithobby.example';
+  const site = 'https://circuithobbyhub.example';
   assert.ok(sitemap(['', 'about'], site).includes(`<loc>${site}/about</loc>`));
   for (const [html, path] of [[page('parts'), 'parts'], [repoFile('web/index.html'), ''], [repoFile('web/public/about.html'), 'about']]) {
     assert.ok(!html.includes('rel="canonical"'), path);
@@ -166,7 +166,7 @@ test('every page credits its maker and the original, and says its license', () =
 test('the schematic checker page lists exactly the rules the app checks by, and what it does not do', () => {
   const html = page('schematic-checker');
   assert.ok(html.includes(`<title>${esc(CHECKER_TITLE)}</title>`));
-  assert.equal(CHECKER_TITLE, 'Schematic checker: find common mistakes before you build | CircuitHobby');
+  assert.equal(CHECKER_TITLE, 'Schematic checker: find common mistakes before you build | CircuitHobbyHub');
   assert.ok(html.includes(`<meta name="description" content="${esc(CHECKER_DESCRIPTION)}" />`));
   assert.ok(html.includes('<h1>Check a schematic for mistakes</h1>'));
   // The app has no checker page of its own: a schematic is checked from the Check screen.

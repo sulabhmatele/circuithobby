@@ -47,12 +47,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on page 4, and the package on page 16 of the PDF. OE1 and OE2 carry an overbar in the top view (Pin Functions: active low, both must be low to enable the outputs), so they are OE1' and OE2'."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

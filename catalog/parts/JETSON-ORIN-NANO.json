@@ -65,12 +65,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-25",
       "method": "Read Table 3-3 of the carrier board specification as extracted text: all 40 pins, their voltages and their currents. The second 3.3 V, 5 V and ground pins are numbered, joined inside."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-25",
       "method": "Compared the 22 GPIO pins with NVIDIA's Jetson.GPIO library (gpio_pin_data.py): the same names on the same pin numbers, but SDIN and SDOUT there for I2S0_DIN and I2S0_DOUT. The power, ground, I2C and UART data pins are not in that library, so this reading covers only the 22."
     }

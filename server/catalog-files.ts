@@ -18,7 +18,7 @@ export function readCatalogFiles(root = new URL('../catalog/', import.meta.url))
 
 export function catalogInBuild(): Plugin {
   return {
-    name: 'circuithobby-catalog-file',
+    name: 'circuithobbyhub-catalog-file',
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: CATALOG_FILE, source: JSON.stringify(readCatalogFiles()) });

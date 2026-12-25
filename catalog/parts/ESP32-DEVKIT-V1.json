@@ -55,12 +55,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read headers J1 and J2 and the Power Part on DOIT's schematic as CIRCUITSTATE publishes it, and checked every pin against the names printed on the board in CIRCUITSTATE's photo and on its pinout diagram (R0.1, 17-12-2022). Named by GPIO: D13 is GPIO13, TX0 GPIO1, RX0 GPIO3, TX2 GPIO17, RX2 GPIO16, VP GPIO36 and VN GPIO39; VDD3V3 is 3V3 and the second GND is GND2. The board prints the names along the pins as on the photo (D13, TX0); the steps use those. There is no maker's datasheet, so the source is the schematic and the board itself."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read again by another AI model from the same schematic and photo, without seeing this file: the same 15 pins of J1 and of J2 in the same order, J1 along the row from VIN to EN and J2 along the row from 3V3 to D23, both counted from the USB end; A4 to A9 as GPIO32, 33, 34, 35, 25 and 26 by the ESP32's ADC channels, agreeing with the photo; VIN fed from USB 5 V through the SS14 diode into the NCP1117. It found no disagreement."
     }

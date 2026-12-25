@@ -6,7 +6,6 @@ import type { ReadingResult } from '../../../core/src/reading.ts';
 import { catalog } from '../data.ts';
 import { SOURCE_URL, TO_GITHUB } from '../Footer.tsx';
 import { OPEN_ACCEPT, useFileDrop } from './drop.ts';
-import { givePhoto } from './give.ts';
 import { rotateImage, turnImage } from './image.ts';
 import type { PreparedImage } from './image.ts';
 import { PastePanel } from './PastePanel.tsx';
@@ -59,8 +58,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
   const [phase, setPhase] = useState<Phase>('idle');
   const percent = useReadProgress(phase);
   const [told, setTold] = useState(false);
-  // Asked for every photo anew.
-  const [give, setGive] = useState(false);
   const [error, setError] = useState('');
   // Undefined while the site is being asked if its reader is on.
   const [readers, setReaders] = useState<Readers | undefined>();
@@ -75,7 +72,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
     abort.current?.abort();
     setPhase('idle');
     setError('');
-    setGive(false);
   }, [photo]);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -137,7 +133,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
       const drop = () => shown !== photo && URL.revokeObjectURL(shown.url);
       if (upright && shown !== upright) URL.revokeObjectURL(upright.url);
       if (ctrl.signal.aborted) return drop();
-      if (give && !first.demo) void givePhoto(shown, result.circuit);
       // Long enough for the last step to register; checking and comparing are instant.
       setPhase('done');
       await new Promise((r) => setTimeout(r, 450));
@@ -146,7 +141,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
     } catch (e) {
       if (upright) URL.revokeObjectURL(upright.url);
       if ((e as Error).name === 'AbortError') return;
-      if (give && !first.demo && (e instanceof ReadingError || (e instanceof ReadFailed && e.why === 'unreadable'))) void givePhoto(photo, undefined);
       setPhase('idle');
       setError(
         e instanceof NotSchematicError ? NOT_SCHEMATIC : e instanceof ReadingError ? UNREADABLE : e instanceof ReadFailed ? FAILED[e.why] : 'Reading failed. Check your connection and try again.',
@@ -232,12 +226,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
                   </button>
                 )}
               </div>
-              {readers?.keep && !demo && (
-                <label className="snap-keep">
-                  <input type="checkbox" checked={give} onChange={(e) => setGive(e.target.checked)} />
-                  Keep my photo to improve CircuitHobby
-                </label>
-              )}
               <div className="detail snap-note">
                 {demo ? (
                   <button onClick={read}>Show a demo with the example</button>
@@ -251,7 +239,7 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
                   </span>
                 ) : (
                   <>
-                    {give ? 'Kept for a year. Hide any names.' : "We don't keep your photo."} <button onClick={() => setTold(true)}>Who reads it?</button>
+                    We don't keep your photo. <button onClick={() => setTold(true)}>Who reads it?</button>
                   </>
                 )}
               </div>

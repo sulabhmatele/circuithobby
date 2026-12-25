@@ -43,17 +43,17 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, COM on page 15, the limits on page 4 and the package on page 41 of the PDF. Each input and its output are one unit, so a channel nothing is wired to is spare."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the same pages, without seeing this file: the same 16 pins, open-collector outputs, and COM free for resistive loads."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-14",
       "method": "Read the other pin names in Figure 2 on page 4 of the ST datasheet named in alsoReference, from the page image (the figure has no text layer). Its pinout is the same as this part's."
     }

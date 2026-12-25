@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 4, and the package on page 11 of the PDF. 1R, 1B, 1Q (pins 3, 5, 7) and 2R, 2B, 2Q (pins 13, 11, 9) carry an overbar across the whole name, so they are 1R', 1B', 1Q', 2R', 2B', 2Q'. CX and RXCX are printed C with subscript X and R with subscript X, C with subscript X; they are typed terminal (the timing parts), as in the CD4098BE file."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

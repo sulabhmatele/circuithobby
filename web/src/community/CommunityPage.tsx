@@ -115,7 +115,7 @@ function PostCard({ post, onOpen }: { post: Posted; onOpen: (code: string) => vo
     if (await copyText(url)) return setCopied('yes');
     // A browser that won't copy may still have a sheet to send it from.
     try {
-      await navigator.share({ title: `${post.title} · CircuitHobby`, url });
+      await navigator.share({ title: `${post.title} · CircuitHobbyHub`, url });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) setCopied('no');
     }
@@ -164,7 +164,7 @@ function PostCard({ post, onOpen }: { post: Posted; onOpen: (code: string) => vo
   if (report === 'reported' || report === 'undoing') {
     return (
       <li className="post post-gone" role="status">
-        <span>{off ? 'CircuitHobby can’t be reached. Try again in a moment.' : earlier ? 'You reported this post.' : 'Reported, thank you. We look at every report.'}</span>
+        <span>{off ? 'CircuitHobbyHub can’t be reached. Try again in a moment.' : earlier ? 'You reported this post.' : 'Reported, thank you. We look at every report.'}</span>
         <button className="btn small" onClick={undo} disabled={report === 'undoing'}>
           Undo
         </button>

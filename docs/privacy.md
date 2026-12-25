@@ -1,14 +1,11 @@
 # Privacy
 
-CircuitHobby needs no account. This is everything it keeps, and for how long.
+CircuitHobbyHub needs no account. This is everything it keeps, and for how long.
 
 ## Files and photos
 
 LTspice, KiCad and netlist files never leave your browser. A photo is sent to Claude (Anthropic) only when you
 press Read; our server keeps nothing, and Anthropic normally deletes it within 30 days without training on it.
-
-If you tick "Keep my photo to improve CircuitHobby", we keep that photo and its circuit for a year, with nothing
-that says whose it is.
 
 ## Ready projects and the simulation
 
@@ -46,7 +43,7 @@ a day per network, kept under the same kind of keyed hash and deleted a day late
 
 ## How much it is used
 
-To know how much CircuitHobby is used, and to show people who might support it, the server counts for each day
+To know how much CircuitHobbyHub is used, and to show people who might support it, the server counts for each day
 and country how many times each thing was done: the app opened, a photo read, a project planned, a file opened, a build started or
 finished, a circuit shared, posted or said to work, a tool of the MCP server called. It also counts how many
 networks used the app that day, each once, under the same keyed hash as the daily limits, deleted a day later.

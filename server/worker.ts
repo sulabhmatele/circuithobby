@@ -1,13 +1,15 @@
-// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, the photos people choose to
-// give at /api/keep, short links at /api/links and /s/, the circuits people posted at /api/community
-// (and marked at /api/community/mark), the MCP server for AI clients at /mcp, and the day's
-// counts of what is used at /api/usage (usage.ts). The app's own files are answered here too, so
-// that only one that was found is kept by browsers (assets.ts).
+// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, short
+// links at /api/links and /s/, the circuits people posted at /api/community (and marked at
+// /api/community/mark), the MCP server for AI clients at /mcp, and the day's counts of what is used
+// at /api/usage (usage.ts). The app's own files are answered here too, so that only one that was
+// found is kept by browsers (assets.ts).
+//
+// It is made to run on Cloudflare's free plan, where a request to the worker gets 10 ms of computing.
+// Reading the parts catalog or laying out a board takes longer, so those requests are answered in
+// a Durable Object (Heavy), which Cloudflare gives 30 seconds.
 
 import { DurableObject } from 'cloudflare:workers';
 import { keptIfFound } from './assets.ts';
-import { deleteOld, handleKeep, KEEP_CAPS } from './keep.ts';
-import type { Bucket } from './keep.ts';
 import { capsFrom, giveBack, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, LINK_CAPS, MARK_CAPS, openLink } from './links.ts';
 import type { Database } from './links.ts';
@@ -28,15 +30,33 @@ interface Env extends PlanEnv {
       take(network: string, caps: Caps, cents: number): Promise<boolean>;
       giveBack(network: string, cents: number): Promise<boolean>;
       seen(network: string, caps: Caps): Promise<'first' | 'again' | 'no'>;
+      secret(): Promise<string>;
     };
   };
-  // Without it, no photo can be given.
-  PHOTOS?: Bucket;
+  HEAVY: { getByName(name: string): { fetch(request: Request): Promise<Response> } };
   // Without it, the site shares long links only.
   LINKS?: Database;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+
+// What needs the parts catalog, or passes pictures on.
+const HEAVY = ['/api/links', '/api/community/mark', '/api/plan', '/mcp'];
+const isHeavy = (request: Request, pathname: string) => HEAVY.includes(pathname) || (pathname === '/api/read' && request.method === 'POST');
+// Where the request came from, told to the Durable Object. The worker always writes it itself.
+const COUNTRY = 'x-from-country';
+
+// The day's secret for the names of networks (limits.ts), asked for once a day by each copy of the worker.
+let secret: { day: string; is: Promise<string> } | undefined;
+function secretOf(env: Env, day: string): Promise<string> {
+  if (secret?.day !== day) {
+    const is = env.READS.getByName(`secret ${day}`).secret();
+    secret = { day, is };
+    // The next request tries again.
+    is.catch(() => (secret = undefined));
+  }
+  return secret.is;
+}
 
 // The parts catalog for the MCP server, fetched from the built site once by each copy of the worker.
 let library: Promise<Library> | undefined;
@@ -75,6 +95,17 @@ export class Reads extends DurableObject<Env> {
     return first ? 'first' : 'again';
   }
 
+  // Made at random when the day's first request needs it, and gone with the day.
+  async secret(): Promise<string> {
+    const { storage } = this.ctx;
+    const kept = await storage.get<string>('secret');
+    if (kept) return kept;
+    const made = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await storage.put('secret', made);
+    await storage.setAlarm(Date.now() + DAY);
+    return made;
+  }
+
   // The day is over.
   async alarm(): Promise<void> {
     await this.ctx.storage.deleteAll();
@@ -85,110 +116,118 @@ interface Context {
   waitUntil(promise: Promise<unknown>): void;
 }
 
+// Answers what takes more computing than the worker itself gets. It keeps nothing.
+export class Heavy extends DurableObject<Env> {
+  async fetch(request: Request): Promise<Response> {
+    return serve(request, this.env, this.ctx, request.headers.get(COUNTRY) ?? 'XX');
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
-    const url = new URL(request.url);
-    const { pathname } = url;
-    const day = new Date().toISOString().slice(0, 10);
     const country = countryOf(request);
-    // Counted once the answer has gone: a count that fails is lost, and nothing else is.
-    const used = (...events: UsageEvent[]) => ctx.waitUntil(Promise.all(events.map((e) => count(env.LINKS, day, e, country))).catch(() => {}));
-    const usedBy = (response: Response): Response => {
-      if (response.ok) ctx.waitUntil(response.clone().json().then((a) => Promise.all(eventsOf(a).map((e) => count(env.LINKS, day, e, country)))).catch(() => {}));
-      return response;
-    };
-    if (pathname.startsWith('/assets/')) return keptIfFound(await env.ASSETS.fetch(request));
-    if (pathname.startsWith('/s/')) {
-      const opened = await openLink(pathname.slice(3), env.LINKS);
-      if (opened.headers.get('location') !== '/#/c/') used('open');
-      return opened;
-    }
-    if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
-    if (!['/api/read', '/api/plan', '/api/keep', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
-    // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
-    // thing for the network apart, such as one post it marked.
-    const networkName = async () => {
-      const address = request.headers.get('cf-connecting-ip');
-      return address ? nameFor(address, day, env.ANTHROPIC_API_KEY ?? '') : undefined;
-    };
-    const take = async (counts: string, caps: Caps, amount: number, about = '') => {
-      const network = await networkName();
-      if (!network) return false;
-      return env.READS.getByName(counts).take(`${network}${about}`, caps, amount);
-    };
-    // Takes as `take` does, and counts `event` when it could.
-    const takeAndCount = async (event: UsageEvent, counts: string, caps: Caps, amount: number) => {
-      const taken = await take(counts, caps, amount);
-      if (taken) used(event);
-      return taken;
-    };
-    if (pathname === '/api/usage') {
-      if (!fromHere(request)) return new Response(null, { status: 403 });
-      return handleUsage(request, {
-        db: env.LINKS,
-        day,
-        country,
-        take: async () => {
-          const network = await networkName();
-          return network ? env.READS.getByName(`usage ${day}`).seen(network, USAGE_CAPS) : 'no';
-        },
-      });
-    }
-    if (pathname === '/mcp') {
-      return handleMcp(request, { library: () => libraryOf(env, request.url), take: () => takeAndCount('mcp', `mcp ${day}`, MCP_CAPS, 1), log: (line) => console.log(line) });
-    }
-    if (pathname === '/api/links') {
-      if (!fromHere(request)) return Response.json({ error: 'bad-request' }, { status: 403 });
-      return usedBy(
-        await handleLink(request, {
-          db: env.LINKS,
-          catalog: async () => (await libraryOf(env, request.url)).catalog,
-          take: () => take(`links ${day}`, LINK_CAPS, 1),
-        }),
-      );
-    }
-    if (pathname === '/api/community/mark') {
-      if (!fromHere(request)) return Response.json({ error: 'bad-request' }, { status: 403 });
-      return usedBy(
-        await handleMark(request, {
-          db: env.LINKS,
-          catalog: async () => (await libraryOf(env, request.url)).catalog,
-          // Once a day for each post and network, and only so many a day for each network.
-          take: async (name, mark) => (await take(`marked ${day}`, { network: 1, everyone: Infinity }, 1, ` ${mark} ${name}`)) && take(`marks ${day}`, MARK_CAPS, 1),
-          // What it may mark today is not given back, so marking and taking back again and again stops.
-          giveBack: async (name, mark) => {
-            const network = await networkName();
-            return !!network && env.READS.getByName(`marked ${day}`).giveBack(`${network} ${mark} ${name}`, 1);
-          },
-        }),
-      );
-    }
-    if (pathname === '/api/keep') {
-      if (!fromHere(request)) return Response.json({ kept: false }, { status: 403 });
-      return handleKeep(request, { bucket: env.PHOTOS, take: () => takeAndCount('keep', `keep ${day}`, KEEP_CAPS, 1) });
-    }
-    if (pathname === '/api/plan') {
-      return handlePlan(request, env, {
-        library: () => libraryOf(env, request.url),
-        take: () => takeAndCount('plan', day, capsFrom(env), PLAN_PRICE),
-        log: (line) => console.log(line),
-      });
-    }
-    return handleRead(request, env, {
-      // The first look is one photo read; the closer look is the costly one.
-      take: async (look) => {
-        const taken = await take(day, capsFrom(env), PRICE[look]);
-        if (taken && look === 1) used('read');
-        if (taken && look === 3) used('closer');
-        return taken;
-      },
-      keep: !!env.PHOTOS,
-      log: (line) => console.log(line),
-    });
-  },
-
-  // Once a day.
-  async scheduled(_event: unknown, env: Env): Promise<void> {
-    if (env.PHOTOS) await deleteOld(env.PHOTOS);
+    if (!isHeavy(request, new URL(request.url).pathname)) return serve(request, env, ctx, country);
+    const passed = new Request(request);
+    passed.headers.set(COUNTRY, country);
+    // One for each network, so that nobody waits for someone else's board. The address is in the
+    // name only as the day's hash of it.
+    const address = request.headers.get('cf-connecting-ip') ?? '';
+    const day = new Date().toISOString().slice(0, 10);
+    return env.HEAVY.getByName(await nameFor(address, day, await secretOf(env, day))).fetch(passed);
   },
 };
+
+async function serve(request: Request, env: Env, ctx: Context, country: string): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const day = new Date().toISOString().slice(0, 10);
+  // Counted once the answer has gone: a count that fails is lost, and nothing else is.
+  const used = (...events: UsageEvent[]) => ctx.waitUntil(Promise.all(events.map((e) => count(env.LINKS, day, e, country))).catch(() => {}));
+  const usedBy = (response: Response): Response => {
+    if (response.ok) ctx.waitUntil(response.clone().json().then((a) => Promise.all(eventsOf(a).map((e) => count(env.LINKS, day, e, country)))).catch(() => {}));
+    return response;
+  };
+  if (pathname.startsWith('/assets/')) return keptIfFound(await env.ASSETS.fetch(request));
+  if (pathname.startsWith('/s/')) {
+    const opened = await openLink(pathname.slice(3), env.LINKS);
+    if (opened.headers.get('location') !== '/#/c/') used('open');
+    return opened;
+  }
+  if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
+  if (!['/api/read', '/api/plan', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+  // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
+  // thing for the network apart, such as one post it marked.
+  const networkName = async () => {
+    const address = request.headers.get('cf-connecting-ip');
+    return address ? nameFor(address, day, await secretOf(env, day)) : undefined;
+  };
+  const take = async (counts: string, caps: Caps, amount: number, about = '') => {
+    const network = await networkName();
+    if (!network) return false;
+    return env.READS.getByName(counts).take(`${network}${about}`, caps, amount);
+  };
+  // Takes as `take` does, and counts `event` when it could.
+  const takeAndCount = async (event: UsageEvent, counts: string, caps: Caps, amount: number) => {
+    const taken = await take(counts, caps, amount);
+    if (taken) used(event);
+    return taken;
+  };
+  if (pathname === '/api/usage') {
+    if (!fromHere(request)) return new Response(null, { status: 403 });
+    return handleUsage(request, {
+      db: env.LINKS,
+      day,
+      country,
+      take: async () => {
+        const network = await networkName();
+        return network ? env.READS.getByName(`usage ${day}`).seen(network, USAGE_CAPS) : 'no';
+      },
+    });
+  }
+  if (pathname === '/mcp') {
+    return handleMcp(request, { library: () => libraryOf(env, request.url), take: () => takeAndCount('mcp', `mcp ${day}`, MCP_CAPS, 1), log: (line) => console.log(line) });
+  }
+  if (pathname === '/api/links') {
+    if (!fromHere(request)) return Response.json({ error: 'bad-request' }, { status: 403 });
+    return usedBy(
+      await handleLink(request, {
+        db: env.LINKS,
+        catalog: async () => (await libraryOf(env, request.url)).catalog,
+        take: () => take(`links ${day}`, LINK_CAPS, 1),
+      }),
+    );
+  }
+  if (pathname === '/api/community/mark') {
+    if (!fromHere(request)) return Response.json({ error: 'bad-request' }, { status: 403 });
+    return usedBy(
+      await handleMark(request, {
+        db: env.LINKS,
+        catalog: async () => (await libraryOf(env, request.url)).catalog,
+        // Once a day for each post and network, and only so many a day for each network.
+        take: async (name, mark) => (await take(`marked ${day}`, { network: 1, everyone: Infinity }, 1, ` ${mark} ${name}`)) && take(`marks ${day}`, MARK_CAPS, 1),
+        // What it may mark today is not given back, so marking and taking back again and again stops.
+        giveBack: async (name, mark) => {
+          const network = await networkName();
+          return !!network && env.READS.getByName(`marked ${day}`).giveBack(`${network} ${mark} ${name}`, 1);
+        },
+      }),
+    );
+  }
+  if (pathname === '/api/plan') {
+    return handlePlan(request, env, {
+      library: () => libraryOf(env, request.url),
+      take: () => takeAndCount('plan', day, capsFrom(env), PLAN_PRICE),
+      log: (line) => console.log(line),
+    });
+  }
+  return handleRead(request, env, {
+    // The first look is one photo read; the closer look is the costly one.
+    take: async (look) => {
+      const taken = await take(day, capsFrom(env), PRICE[look]);
+      if (taken && look === 1) used('read');
+      if (taken && look === 3) used('closer');
+      return taken;
+    },
+    log: (line) => console.log(line),
+  });
+}

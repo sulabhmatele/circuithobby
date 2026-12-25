@@ -60,7 +60,7 @@ function layout(page: { path: string; title: string; description: string; crumbs
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/pages.css" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CircuitHobby" />
+    <meta property="og:site_name" content="CircuitHobbyHub" />
     <meta property="og:title" content="${esc(page.title)}" />
     <meta property="og:description" content="${esc(page.description)}" />
     <meta property="og:image" content="/og.png" />
@@ -73,9 +73,9 @@ function layout(page: { path: string; title: string; description: string; crumbs
       <nav class="crumbs" aria-label="Where you are">${crumbs}</nav>
 ${page.body}
       <footer>
-        <p><a href="/">Open CircuitHobby</a> · <a href="/parts">Parts</a> · <a href="/about">About</a> · <a href="${SOURCE_URL}">Source code</a> · <a href="${SOURCE_URL}/issues">Report a problem</a></p>
-        <p>CircuitHobby by <a href="${MAKER.url}">${MAKER.name}</a>, based on <a href="${ORIGINAL.url}">${ORIGINAL.name}</a> by ${ORIGINAL.by}. © 2026 ${MAKER.name} and © 2026 ${ORIGINAL.by}. <a href="/about#license">AGPL-3.0, no warranty</a>. Includes work by Sulabh, https://github.com/sulabhmatele</p>
-        <p>CircuitHobby is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
+        <p><a href="/">Open CircuitHobbyHub</a> · <a href="/parts">Parts</a> · <a href="/about">About</a> · <a href="${SOURCE_URL}">Source code</a> · <a href="${SOURCE_URL}/issues">Report a problem</a></p>
+        <p>CircuitHobbyHub by <a href="${MAKER.url}">${MAKER.name}</a>, based on <a href="${ORIGINAL.url}">${ORIGINAL.name}</a> by ${ORIGINAL.by}. © 2026 ${MAKER.name} and © 2026 ${ORIGINAL.by}. <a href="/about#license">AGPL-3.0, no warranty</a>. Includes work by Sulabh, https://github.com/sulabhmatele</p>
+        <p>CircuitHobbyHub is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
       </footer>
     </main>
   </body>
@@ -166,7 +166,7 @@ export function partPage(item: LibraryItem, usedIn: { name: string }[] = []): Pa
     also.length ? `      <p>Also known as ${also.map(esc).join(', ')}.</p>` : '',
     supply ? `      <p>${supply}</p>` : '',
     item.note ? `      <p class="note">${esc(item.note)}</p>` : '',
-    `      <a class="open" href="/#/parts/${encodeURIComponent(item.id)}">See it in 3D in CircuitHobby</a>`,
+    `      <a class="open" href="/#/parts/${encodeURIComponent(item.id)}">See it in 3D in CircuitHobbyHub</a>`,
     `      <h2>${chip ? `All ${item.legs.length} pins` : 'Its legs'}</h2>`,
     `      ${legsOf(item)}`,
     dip
@@ -183,7 +183,7 @@ export function partPage(item: LibraryItem, usedIn: { name: string }[] = []): Pa
   const description = chip ? `${item.about} Every pin from the maker's datasheet, and how it sits on a breadboard.` : `${item.about} How it sits on a breadboard.`;
   return {
     path: partPath(item),
-    html: layout({ path: partPath(item), title: `${titleOf(item)} | CircuitHobby`, description, crumbs: [['CircuitHobby', '/'], ['Parts', '/parts'], [item.name]], body }),
+    html: layout({ path: partPath(item), title: `${titleOf(item)} | CircuitHobbyHub`, description, crumbs: [['CircuitHobbyHub', '/'], ['Parts', '/parts'], [item.name]], body }),
   };
 }
 
@@ -191,16 +191,16 @@ export function partsIndex(groups: { name: string; items: LibraryItem[] }[]): Pa
   const count = groups.reduce((n, g) => n + g.items.length, 0);
   const body = [
     `      <h1>Parts</h1>`,
-    `      <p class="lead">Every part CircuitHobby knows, ${count} in all. The pins of each come from the maker's datasheet, and its page says who compared them with it.</p>`,
+    `      <p class="lead">Every part CircuitHobbyHub knows, ${count} in all. The pins of each come from the maker's datasheet, and its page says who compared them with it.</p>`,
     ...groups.map((g) => `      <h2>${esc(g.name)}</h2>\n      <ul class="parts">\n${g.items.map((i) => `        <li><a href="/${partPath(i)}">${esc(i.name)}</a> <span>${esc(i.short)}</span></li>`).join('\n')}\n      </ul>`),
   ].join('\n');
   return {
     path: 'parts',
     html: layout({
       path: 'parts',
-      title: 'Parts: pinouts from the datasheet | CircuitHobby',
-      description: `The ${count} parts CircuitHobby knows, from resistors and 555s to logic chips, op-amps and MOSFETs, each with its pins from the maker's datasheet.`,
-      crumbs: [['CircuitHobby', '/'], ['Parts']],
+      title: 'Parts: pinouts from the datasheet | CircuitHobbyHub',
+      description: `The ${count} parts CircuitHobbyHub knows, from resistors and 555s to logic chips, op-amps and MOSFETs, each with its pins from the maker's datasheet.`,
+      crumbs: [['CircuitHobbyHub', '/'], ['Parts']],
       body,
     }),
   };
@@ -235,7 +235,7 @@ function stepOf(s: BuildStep, n: number): string {
 
 // The steps here name the holes of a board with row a at the top; the app asks.
 export const LETTERED =
-  'The holes are named as on a board with rows a to j from the top, held so that its numbers grow from left to right. Boards are lettered both ways: if yours has row j at the top, build it in CircuitHobby, which names the holes as your board does.';
+  'The holes are named as on a board with rows a to j from the top, held so that its numbers grow from left to right. Boards are lettered both ways: if yours has row j at the top, build it in CircuitHobbyHub, which names the holes as your board does.';
 
 export function examplePage(e: ExamplePage): Page {
   const kit = e.steps[0]?.kit ?? [];
@@ -245,7 +245,7 @@ export function examplePage(e: ExamplePage): Page {
   const body = [
     `      <h1>${esc(e.name)}</h1>`,
     `      <p class="lead">${esc(lead)}</p>`,
-    `      <a class="open" href="/#/c/${esc(e.share)}">Build it in 3D in CircuitHobby</a>`,
+    `      <a class="open" href="/#/c/${esc(e.share)}">Build it in 3D in CircuitHobbyHub</a>`,
     `      <h2>What you need</h2>`,
     `      <ul>${kit.map((k) => `<li>${esc(kitWords(k))}</li>`).join('')}</ul>`,
     `      <h2>Step by step</h2>`,
@@ -262,16 +262,16 @@ export function examplePage(e: ExamplePage): Page {
   };
   return {
     path,
-    html: layout({ path, title: `${e.name}: a breadboard build, step by step | CircuitHobby`, description: lead, crumbs: [['CircuitHobby', '/'], [e.name]], body, data }),
+    html: layout({ path, title: `${e.name}: a breadboard build, step by step | CircuitHobbyHub`, description: lead, crumbs: [['CircuitHobbyHub', '/'], [e.name]], body, data }),
   };
 }
 
 // --- The schematic checker -----------------------------------------------------------------------
 
 const CHECKER_PATH = 'schematic-checker';
-export const CHECKER_TITLE = 'Schematic checker: find common mistakes before you build | CircuitHobby';
+export const CHECKER_TITLE = 'Schematic checker: find common mistakes before you build | CircuitHobbyHub';
 export const CHECKER_DESCRIPTION =
-  'Give a schematic as a photo, a KiCad or LTspice file, or a drawing. CircuitHobby finds mistakes that burn parts or leave a circuit dead, and shows each one on the drawing.';
+  'Give a schematic as a photo, a KiCad or LTspice file, or a drawing. CircuitHobbyHub finds mistakes that burn parts or leave a circuit dead, and shows each one on the drawing.';
 
 // What the checker looks for is the app's own list of rules (core/src/findings.ts), so that the
 // page never claims one the app does not have. The examples open in the app by a link, as a circuit
@@ -291,7 +291,7 @@ export function checkerPage(rules: { title: string }[], mistakes: { name: string
   ].join('\n');
   return {
     path: CHECKER_PATH,
-    html: layout({ path: CHECKER_PATH, title: CHECKER_TITLE, description: CHECKER_DESCRIPTION, crumbs: [['CircuitHobby', '/'], ['Schematic check']], body }),
+    html: layout({ path: CHECKER_PATH, title: CHECKER_TITLE, description: CHECKER_DESCRIPTION, crumbs: [['CircuitHobbyHub', '/'], ['Schematic check']], body }),
   };
 }
 

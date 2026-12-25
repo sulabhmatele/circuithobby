@@ -43,12 +43,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on page 4, and the package on page 11 of the PDF. Figure 5-1 prints pins 13 and 12 as CLOCK and RESET without the 1; Table 5-1 names them CLOCK1 and RESET1."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pins and the supply range were the same, except that it wrote pins 12 and 13 as RESET and CLOCK, as Figure 5-1 prints them. Table 5-1 calls them RESET1 and CLOCK1, which keeps them apart from RESET2 and CLOCK2."
     }

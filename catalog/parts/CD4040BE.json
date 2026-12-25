@@ -43,12 +43,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on pages 1 and 2, and the package on page 5 of the PDF. Pin 10 is the clock input, printed as φ (the functional diagram calls it INPUT PULSES), and pin 11 is R (RESET in the functional diagram)."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pins and the supply range were the same. It wrote pin 10, the Greek phi of the drawing (the clock input), as PHI."
     }

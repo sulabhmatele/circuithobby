@@ -8,8 +8,8 @@ declare module 'cloudflare:workers' {
     setAlarm(at: number): Promise<void>;
   }
   export class DurableObject<Env = unknown> {
-    protected ctx: { storage: Storage };
+    protected ctx: { storage: Storage; waitUntil(promise: Promise<unknown>): void };
     protected env: Env;
-    constructor(ctx: { storage: Storage }, env: Env);
+    constructor(ctx: { storage: Storage; waitUntil(promise: Promise<unknown>): void }, env: Env);
   }
 }

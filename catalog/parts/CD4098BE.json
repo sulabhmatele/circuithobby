@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 1, and the package on page 6 of the PDF. RXCX is printed R with subscript X, C with subscript X; RESET is active low (a bubble in the functional diagram) but printed without a bar. CX and RXCX are typed terminal: the timing parts, not logic signals."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }
