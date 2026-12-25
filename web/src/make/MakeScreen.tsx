@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Circuit } from '../../../core/src/circuit.ts';
 import type { Plan, PlanError, PlanStep } from '../../../server/protocol.ts';
 import { HavePicker } from '../have/HavePicker.tsx';
 import { IdeasFrom } from '../have/IdeasFrom.tsx';
 import { typed } from '../have/parts.ts';
 import { KeySetup } from '../keys/KeySetup.tsx';
 import { askSite, useAi } from '../keys/ready.ts';
-import { copyText } from '../read/clipboard.ts';
 import { keepMaking, keptMaking } from '../work.ts';
 import { NoPlan, plan } from './planner.ts';
 
@@ -35,49 +33,58 @@ const FAILED: Record<PlanError, string> = {
   failed: 'Something went wrong. Check your connection and try again.',
 };
 
+// What another key or model would solve.
+const ASKS_SETUP = new Set<PlanError>(['off', 'limit', 'key', 'credit', 'signed-out', 'plan-limit', 'model']);
+
 const IDEAS = ['Light an LED when it gets dark', 'Water my plant when the soil is dry', 'Take a photo when I press a button'];
 
 interface Props {
-  // Opens the circuit on the Check screen.
-  onCircuit: (circuit: Circuit, program?: Plan['program']) => void;
+  // The plan is ready: its shopping list comes next.
+  onPlan: (plan: Plan) => void;
 }
 
-// Someone says what they want to make and what they have, and gets a circuit for it that passed the
-// checks, with what is missing and what stands in for it. From there it is checked and built like
-// any other.
-export function MakeScreen({ onCircuit }: Props) {
+// The first thing on the start page: someone says what they want to make and what they have, and gets a
+// plan with a circuit that passed the checks, what is missing for it and what stands in.
+export function MakeScreen({ onPlan }: Props) {
   const [kept] = useState(keptMaking);
   const [want, setWant] = useState(kept?.want ?? '');
   const [have, setHave] = useState(() => typed(kept?.have ?? ''));
-  const [made, setMade] = useState<Plan | null>(kept?.plan ?? null);
+  // Which question comes first: what they want, or what they have.
+  const [fromParts, setFromParts] = useState(false);
+  // Someone with an idea adds their parts if they like: until then that is one line.
+  const [adding, setAdding] = useState(have.length > 0);
   const [step, setStep] = useState<PlanStep | null>(null);
   const [error, setError] = useState('');
   const ai = useAi();
+  // The setup of an AI, opened by a press of the button without one, or when the AI in use is the problem.
+  const [setup, setSetup] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
-  useEffect(() => keepMaking(want || have.length || made ? { want, have: have.join('\n'), plan: made } : null), [want, have, made]);
+  useEffect(() => keepMaking(want || have.length ? { want, have: have.join('\n') } : null), [want, have]);
   useEffect(() => () => abort.current?.abort(), []);
-
-  const wanted = useRef<HTMLTextAreaElement | null>(null);
   const start = async () => {
+    if (ai.ready !== 'ready') return setSetup(true);
+    setSetup(false);
     const ctrl = new AbortController();
     abort.current = ctrl;
     setError('');
     setStep('thinking');
+    window.scrollTo(0, 0);
     try {
       const next = await plan({ want: want.trim(), have: have.join('\n').slice(0, LONGEST.have), images: [] }, ctrl.signal, (s) => !ctrl.signal.aborted && setStep(s));
       if (ctrl.signal.aborted) return;
-      setMade(next);
-      window.scrollTo(0, 0);
+      onPlan(next);
     } catch (e) {
       if (ctrl.signal.aborted) return;
       const why = e instanceof NoPlan ? e.why : 'failed';
       setError(FAILED[why]);
       if (why === 'signed-out') await askSite();
+      if (ASKS_SETUP.has(why)) setSetup(true);
     }
     setStep(null);
   };
-  // The idea lands in the field at the top, which may be out of sight on a phone.
+  const wanted = useRef<HTMLTextAreaElement>(null);
+  // The idea lands in the field for it, which may be out of sight on a phone.
   const pick = (idea: string) => {
     setWant(idea);
     wanted.current?.scrollIntoView({ block: 'center' });
@@ -87,168 +94,82 @@ export function MakeScreen({ onCircuit }: Props) {
     setStep(null);
   };
 
-  if (made) return <PlanView plan={made} onCircuit={onCircuit} onBack={() => setMade(null)} />;
-
-  const canStart = want.trim().length >= 3 && ai.ready === 'ready';
-  return (
-    <main className="make">
-      <section className="panel make-panel">
-        <div>
-          <h1 className="title">What do you want to make?</h1>
-          <p className="detail">Say it in your own words. You get a circuit as close to it as your parts allow, and a list of what is missing.</p>
-        </div>
-        {step ? (
-          <div className="snap-reading">
-            <p className="reading-now" role="status">
-              {STEPS[step]}
-            </p>
-            <p className="detail">This can take a few minutes. Keep this page open.</p>
-            <button className="btn" onClick={cancel}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <>
-            <label className="make-field">
-              <span>Your project</span>
-              <textarea ref={wanted} className="make-input" rows={3} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
-            </label>
-            {!want && (
-              <div className="make-ideas" role="group" aria-label="Ideas">
-                {IDEAS.map((idea) => (
-                  <button key={idea} className="btn small" onClick={() => setWant(idea)}>
-                    {idea}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="make-field">
-              <span>The parts you have</span>
-              <HavePicker value={have} onChange={setHave} />
-            </div>
-            <IdeasFrom have={have} onPick={pick} />
-            {error && (
-              <div className="field-error" role="alert">
-                {error}
-              </div>
-            )}
-            <button className="btn next make-go" disabled={!canStart} onClick={start}>
-              Plan my circuit
-            </button>
-            {ai.to && <p className="detail">Your words and photos go to {ai.to}. We don't keep them.</p>}
-            {ai.ready === 'none' && (
-              <div className="make-ai">
-                <KeySetup />
-              </div>
-            )}
-            {ai.ready === 'ready' && (
-              <details className="make-ai keys-more">
-                <summary>AI settings</summary>
-                <KeySetup />
-              </details>
-            )}
-          </>
-        )}
-      </section>
-    </main>
-  );
-}
-
-const List = ({ title, items }: { title: string; items: string[] }) =>
-  items.length > 0 && (
-    <section>
-      <h2>{title}</h2>
-      <ul>
-        {items.map((x, i) => (
-          <li key={i}>{x}</li>
-        ))}
-      </ul>
-    </section>
-  );
-
-const ToBuy = ({ title, items }: { title: string; items: Plan['missing'] }) =>
-  items.length > 0 && (
-    <section>
-      <h2>{title}</h2>
-      <ul>
-        {items.map((m, i) => (
-          <li key={i}>
-            <strong>{m.part}</strong>
-            {m.why && `: ${m.why}`}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-
-function PlanView({ plan: p, onCircuit, onBack }: { plan: Plan; onCircuit: (circuit: Circuit, program?: Plan['program']) => void; onBack: () => void }) {
-  const [copied, setCopied] = useState('');
-  const copy = async () => setCopied((await copyText(p.program!.code)) ? 'Copied' : "Couldn't copy");
-  return (
-    <main className="make">
-      <article className="panel make-panel make-plan">
-        <div>
-          <h1 className="title">{p.title}</h1>
-          <p>{p.summary}</p>
-        </div>
-        {p.findings.length > 0 && (
-          <div className="make-findings" role="note">
-            <strong>Look at this before you build</strong>
-            <ul>
-              {p.findings.map((f, i) => (
-                <li key={i}>{f.message}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <ToBuy title="What you still need" items={p.missing.filter((m) => m.need !== 'nice')} />
-        <ToBuy title="Nice to have" items={p.missing.filter((m) => m.need === 'nice')} />
-        {p.swaps.length > 0 && (
-          <section>
-            <h2>What stands in</h2>
-            <ul>
-              {p.swaps.map((s, i) => (
-                <li key={i}>
-                  <strong>{s.used}</strong> instead of {s.usual}
-                  {s.effect && `. ${s.effect}`}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <List title="What it doesn't do" items={p.leftOut} />
-        <List title="Connect this yourself" items={p.offBoard} />
-        <List title="Good to know" items={p.notes} />
-        {p.program && (
-          <section>
-            <div className="make-code-head">
-              <h2>Program ({p.program.language})</h2>
-              <button className="btn small" onClick={copy}>
-                {copied || 'Copy'}
-              </button>
-            </div>
-            <pre className="make-code" tabIndex={0}>
-              {p.program.code}
-            </pre>
-          </section>
-        )}
-        <p className="detail">
-          An AI designed this.{' '}
-          {p.circuit
-            ? 'Its wiring passed the electrical checks and fits a breadboard, but nobody has tested that it does what you want. The program was not run.'
-            : 'There is no circuit in it to check.'}
+  const canStart = want.trim().length >= 3 && ai.ready !== 'asking';
+  if (step) {
+    return (
+      <section className="composer composer-busy" aria-label="Planning">
+        <p className="reading-now" role="status">
+          {STEPS[step]}
         </p>
-        <div className="snap-actions">
-          {p.circuit && (
-            <button className="btn next" onClick={() => onCircuit(p.circuit!, p.program)}>
-              See the circuit
+        <p className="composer-want">{want}</p>
+        <p className="detail">This can take a few minutes. Keep this page open.</p>
+        <button className="btn" onClick={cancel}>
+          Cancel
+        </button>
+      </section>
+    );
+  }
+  const wish = (
+    <div className="composer-part" key="want">
+      <label className="composer-field">
+        <span>What do you want to make?</span>
+        <textarea ref={wanted} rows={2} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
+      </label>
+      {!want && !fromParts && (
+        <div className="composer-ideas" role="group" aria-label="Ideas">
+          {IDEAS.map((idea) => (
+            <button key={idea} onClick={() => setWant(idea)}>
+              {idea}
             </button>
-          )}
-          <button className="btn" onClick={onBack}>
-            Change what I asked
-          </button>
+          ))}
         </div>
-      </article>
-    </main>
+      )}
+    </div>
+  );
+  const parts = !fromParts && !adding ? (
+    <button className="composer-add" key="add" onClick={() => setAdding(true)}>
+      + Add the parts I have
+    </button>
+  ) : (
+    <div className="composer-part" key="have">
+      <h2>What do you have?</h2>
+      <HavePicker value={have} onChange={setHave} />
+      {fromParts && <IdeasFrom have={have} onPick={pick} />}
+    </div>
+  );
+  return (
+    <section className="composer" aria-label="Describe your project">
+      <div className="composer-ways" role="group" aria-label="Where to start">
+        <button aria-pressed={!fromParts} onClick={() => setFromParts(false)}>
+          I have an idea
+        </button>
+        <button aria-pressed={fromParts} onClick={() => setFromParts(true)}>
+          Start from my parts
+        </button>
+      </div>
+      {fromParts ? [parts, wish] : [wish, parts]}
+      {error && (
+        <div className="field-error" role="alert">
+          {error}
+        </div>
+      )}
+      <div className="composer-foot">
+        <button className="btn next composer-go" disabled={!canStart} onClick={start}>
+          Get my shopping list
+        </button>
+      </div>
+      {ai.to && <p className="composer-small">Planned by AI. Your words and photos go to {ai.to}, and we don't keep them.</p>}
+      {ai.ready === 'none' && !setup && (
+        <p className="composer-small">
+          An AI plans it with you. <button onClick={() => setSetup(true)}>Connect yours</button> with a key from any provider. It stays in your browser.
+        </p>
+      )}
+      {setup && (
+        <div className="composer-ai">
+          {ai.ready === 'none' && <h2>First, connect an AI</h2>}
+          <KeySetup />
+        </div>
+      )}
+    </section>
   );
 }

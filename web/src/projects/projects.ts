@@ -75,26 +75,6 @@ export function matchOf(project: Project, have: ReadonlySet<string>): Match {
 export const matches = (projects: Project[], have: ReadonlySet<string>): Match[] =>
   projects.map((p) => matchOf(p, have)).sort((a, b) => a.missing.length - b.missing.length);
 
-// What goes in the box: "2 × resistor 330 Ω". The board is said by its name.
-export function shoppingOf(circuit: Circuit): string[] {
-  const count = new Map<string, number>();
-  for (const p of circuit.parts) {
-    const kind = kindOf(p);
-    const ohm = kind === 'resistor' ? ' Ω' : '';
-    const name =
-      kind === 'resistor' ? `resistor ${p.value}${ohm}`
-      : kind === 'led' ? `${p.value ?? ''} LED`.trim()
-      : kind === 'capacitor' || kind === 'capacitor-polarized' ? `${kind === 'capacitor' ? 'ceramic' : 'electrolytic'} capacitor ${p.value}F`
-      : kind === 'diode' ? 'diode, such as 1N4148 or 1N4007'
-      : kind === 'photoresistor' ? 'light sensor (LDR)'
-      : kind === 'B3F-1000' ? 'push button'
-      : (PARTS[kind] ?? kind);
-    count.set(name, (count.get(name) ?? 0) + 1);
-  }
-  const volts = circuit.supplies.find((s) => s.volts > 0)?.volts;
-  return [...[...count].map(([name, n]) => (n > 1 ? `${n} × ${name}` : name)), ...(volts ? [`${volts} V battery or supply`] : []), 'breadboard and jumper wires'];
-}
-
 const KEPT = 'circuithobby:have';
 export function keptParts(): Set<string> {
   try {

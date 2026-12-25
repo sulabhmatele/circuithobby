@@ -1,6 +1,9 @@
 // The Build screen: the board in 3D and the step card beside it. Loaded when a circuit is built.
 
+import type { Job } from '../list/job.ts';
+import { Program } from '../list/Program.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_RAIL_ORDER, LETTERINGS } from '../../../core/src/board.ts';
 import type { Circuit } from '../../../core/src/circuit.ts';
 import type { FaultCheck } from '../../../core/src/faults.ts';
 import type { Placement, WireStyle } from '../../../core/src/place.ts';
@@ -18,16 +21,19 @@ import type { ViewMode } from '../scene/BoardScene.ts';
 import { FINISH_MS } from '../scene/finish.ts';
 import { has3D } from '../scene/has3d.ts';
 import { SLIDE_MS } from '../scene/motion.ts';
+import { BoardEditor } from './BoardEditor.tsx';
+import { CircuitPane } from './CircuitPane.tsx';
 import type { BoardLook } from './RailPicker.tsx';
 import { ShareButton } from '../ShareButton.tsx';
 import { StepCard } from './StepCard.tsx';
 import { counted } from '../usage.ts';
-import { keepLettering, keepRails, keepWires, keptLettering, keptRails, keptWires } from '../work.ts';
+import { keepDiagram, keepLettering, keepRails, keepSize, keepWires, keptDiagram, keptLettering, keptRails, keptSize, keptWires } from '../work.ts';
+import type { BoardSize } from '../work.ts';
 
 const VIEWS: { id: ViewMode; label: string }[] = [
   { id: 'top', label: 'Top' },
   { id: 'tilted', label: 'Tilted' },
-  { id: 'free', label: 'Free 3D' },
+  { id: 'free', label: '3D' },
 ];
 
 // Goes through the steps on its own, faster and faster, for a student who is further along already:
@@ -54,14 +60,17 @@ function useFastForward(index: number, steps: BuildStep[], next: () => void) {
   return { running, start, stop: useCallback(() => setRunning(false), []), offered: index > 0 && end - index > 1 };
 }
 
+// A build opens at the first thing to place. The list of parts is one step back from there.
+const FIRST = 1;
+
 // The phone lies next to the breadboard: it should neither lose the step nor go dark.
 function useRememberedStep(key: string, count: number) {
   const [index, setIndex] = useState(() => {
     try {
-      const saved = Number(sessionStorage.getItem(key));
+      const saved = Number(sessionStorage.getItem(key) ?? FIRST);
       return Number.isInteger(saved) && saved >= 0 && saved < count ? saved : 0;
     } catch {
-      return 0;
+      return FIRST;
     }
   });
   useEffect(() => {
@@ -135,25 +144,25 @@ function useUnder(index: number): number {
 }
 
 // A layout kept with the circuit it was made for: one for another circuit is never returned.
-type Made = { circuit: Circuit; laid: Laid };
-function useKept(circuit: Circuit): [Laid | undefined, (made: Made) => void] {
+type Made = { circuit: Circuit; half: boolean; laid: Laid };
+function useKept(circuit: Circuit, half: boolean): [Laid | undefined, (made: Made) => void] {
   const [made, keep] = useState<Made>();
-  return [made?.circuit === circuit ? made.laid : undefined, keep];
+  return [made?.circuit === circuit && made.half === half ? made.laid : undefined, keep];
 }
 
 // The circuit laid out for one kind of wire in a worker (aside.ts), while that is wanted. It is
 // stopped when it no longer is, or when the circuit changes, and then its answer never comes.
-function useAside(circuit: Circuit, wires: WireStyle, wanted: boolean, keep: (made: Made) => void) {
+function useAside(circuit: Circuit, half: boolean, wires: WireStyle, wanted: boolean, keep: (made: Made) => void) {
   useEffect(() => {
     if (!wanted) return;
-    return layOutAside(askFor(circuit, wires), (laid) => keep({ circuit, laid }));
-  }, [circuit, wires, wanted, keep]);
+    return layOutAside(askFor(circuit, wires, half), (laid) => keep({ circuit, half, laid }));
+  }, [circuit, half, wires, wanted, keep]);
 }
 
 // Laying the circuit out can take many seconds on a crowded board, and it can still fail for a
 // circuit the Check screen let through (a board too small, say). Meanwhile Build says it is on
 // it, and the student can go back; if it fails, Build says so instead of breaking.
-export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; program?: { language: string; code: string }; onBack: () => void; onNew: () => void }) {
+export function BuildScreen({ circuit, from, shared, about, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; about?: string; program?: Job['program']; onBack: () => void; onNew: () => void }) {
   // The wires the student has, jumper wires unless they have said so: the board is laid out
   // again when they change them.
   const [wires, setWires] = useState<WireStyle>(keptWires);
@@ -161,22 +170,39 @@ export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: {
     setWires(w);
     keepWires(w);
   };
-  const [flat, keepFlat] = useKept(circuit);
-  const [jumper, keepJumper] = useKept(circuit);
+  // The breadboard they have: the long one unless they have said so. Where the circuit doesn't go on the
+  // short one, it is shown on the long one.
+  const [size, setSize] = useState<BoardSize>(keptSize);
+  const [tooSmall, setTooSmall] = useState(false);
+  useEffect(() => setTooSmall(false), [circuit]);
+  const half = size === 'half' && !tooSmall;
+  const chooseSize = (s: BoardSize) => {
+    setSize(s);
+    setTooSmall(false);
+    keepSize(s);
+  };
+  const [flat, keepFlat] = useKept(circuit, half);
+  const [jumper, keepJumper] = useKept(circuit, half);
   const fit: FlatFit = flat ?? { kind: 'checking' };
   // Flat wires for a student who has them, once they are known to fit; jumper wires otherwise.
   const shown: WireStyle | undefined = wires === 'jumper' || fit.kind === 'no' ? 'jumper' : fit.kind === 'fits' ? 'flat' : undefined;
   // Laid out for jumper wires when that board is shown, and also once flat wires fit, so that a
   // student who goes back to jumper wires gets their board at once. It asks first, for the worker
   // that may be ready already.
-  useAside(circuit, 'jumper', !jumper && (shown === 'jumper' || fit.kind === 'fits'), keepJumper);
+  useAside(circuit, half, 'jumper', !jumper && (shown === 'jumper' || fit.kind === 'fits'), keepJumper);
   // Whether flat wires fit: for a student who has them at once, otherwise once their board is up,
   // so that the choice is ready, or shut, before they make it.
-  useAside(circuit, 'flat', !flat && (wires === 'flat' || jumper?.kind === 'fits'), keepFlat);
+  useAside(circuit, half, 'flat', !flat && (wires === 'flat' || jumper?.kind === 'fits'), keepFlat);
   const laid = shown === 'flat' ? fit : shown === 'jumper' ? jumper : undefined;
-  if (!laid || laid.kind === 'checking') return <Waiting from={from} onBack={onBack} />;
+  const noRoom = half && laid?.kind === 'no';
+  useEffect(() => {
+    if (noRoom) setTooSmall(true);
+  }, [noRoom]);
+  // Changed while a build is open, it stays open over the wait.
+  const [editing, setEditing] = useState(false);
+  if (!laid || laid.kind === 'checking' || noRoom) return <Waiting from={from} onBack={onBack} />;
   if (laid.kind === 'no') return <NoBoard laid={laid} from={from} onBack={onBack} />;
-  return <BuildBoard circuit={circuit} shared={shared} program={program} placement={laid.prepared.placement} steps={laid.prepared.steps} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} onNew={onNew} />;
+  return <BuildBoard circuit={circuit} shared={shared} about={about} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
 }
 
 // Why there is no board, told by whose it is (prepare.ts). A circuit that does not go on the
@@ -250,24 +276,26 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
   );
 }
 
-function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, onWires, flat, onNew }: { circuit: Circuit; shared: boolean; program?: { language: string; code: string }; placement: Placement; steps: BuildStep[]; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; onNew: () => void }) {
-  const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, laid.length);
+function BuildBoard({ circuit, shared, about, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; about?: string; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
+  const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, count);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
   const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
-  // What the student's board looks like: the colours of its rails, and the letters by its rows.
-  const [rails, setRails] = useState(keptRails);
-  const [lettering, setLettering] = useState(keptLettering);
+  // What the student's board looks like: the colours of its rails, and the letters by its rows. The most
+  // common ones, or those of their last build, so that they can start at once.
+  const [rails, setRails] = useState(() => keptRails() ?? DEFAULT_RAIL_ORDER);
+  const [lettering, setLettering] = useState(() => keptLettering() ?? LETTERINGS[0]);
+  // A guess until they have looked at it.
+  const [told, setTold] = useState(() => !!keptRails());
   // How long a flat wire is depends on the order of the rails on the student's board, and every
   // hole is named as their board prints it.
-  const steps = useMemo(() => (rails && lettering ? buildSteps(circuit, catalog, placement, rails, lettering) : laid), [circuit, placement, laid, rails, lettering]);
+  const steps = useMemo(() => buildSteps(circuit, catalog, placement, rails, lettering), [circuit, placement, rails, lettering]);
   const shot = useRef<(() => string) | null>(null);
   // The line of the list on the last step that the board shows the part of.
   const [pointed, setPointed] = useState<FaultCheck>();
   const unpoint = useCallback(() => setPointed(undefined), []);
   useScreenAwake();
 
-  // No further than the first step until the student has said what their board looks like.
-  const last = rails && lettering ? steps.length - 1 : 0;
+  const last = steps.length - 1;
   const shown = Math.min(index, last);
   const under = useUnder(shown);
   const back = useCallback(() => setIndex((i) => Math.max(0, i - 1)), [setIndex]);
@@ -276,7 +304,19 @@ function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, o
   // While that runs, any of the buttons only stops it.
   const { running, stop } = fast;
   const [onBack, onNext] = useMemo(() => (running ? [stop, stop] : [back, next]), [running, stop, back, next]);
+  // Beside the board on a computer; on a phone, which has less room, once it is asked for.
+  const [diagram, setDiagram] = useState(() => keptDiagram() ?? !isPhone());
+  const showDiagram = (on: boolean) => {
+    setDiagram(on);
+    keepDiagram(on);
+  };
+  const closeEditor = () => {
+    onEditing(false);
+    // Looked at and left as it is, it is their board.
+    chooseBoard({ rails, lettering });
+  };
   const chooseBoard = (look: BoardLook) => {
+    setTold(true);
     setRails(look.rails);
     setLettering(look.lettering);
     keepRails(look.rails);
@@ -307,7 +347,7 @@ function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, o
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowRight') onNext();
       if (e.key === 'ArrowLeft') onBack();
     };
@@ -316,10 +356,27 @@ function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, o
   }, [onBack, onNext]);
 
   return (
-    <main className="main build">
+    <main className="main build" data-diagram={diagram ? '' : undefined}>
       <section className="panel scene-panel" aria-label="Breadboard">
         <SceneView placement={placement} steps={steps} index={shown} view={view} pointed={steps[shown].finish && pointed?.step} onPicked={unpoint} rails={rails} lettering={lettering} under={under} passing={running} shot={shot} />
         <ShareButton circuit={circuit} />
+        <div className="stage-tools">
+          <button onClick={() => onEditing(true)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
+              <path d="M4 6.2h.01M7 6.2h.01M10 6.2h.01M12.5 6.2h.01M4 9.8h.01M7 9.8h.01M10 9.8h.01M12.5 9.8h.01" />
+            </svg>
+            <span>
+              Edit<span className="tool-more"> board</span>
+            </span>
+          </button>
+          <button aria-pressed={diagram} onClick={() => showDiagram(!diagram)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 8h2.5l1-2.6 2 5.2 2-5.2 1 2.6H15M4 2.5h8M4 13.5h8" />
+            </svg>
+            Circuit
+          </button>
+        </div>
         {has3D && (
           <div className="views" role="group" aria-label="View">
             {VIEWS.map((v) => (
@@ -337,23 +394,27 @@ function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, o
           </button>
         )}
       </section>
+      {diagram && <CircuitPane circuit={circuit} placement={placement} steps={steps} index={steps[shown].finish && pointed?.step !== undefined ? pointed.step : shown} onClose={() => showDiagram(false)} />}
       <StepCard
         steps={steps}
         index={shown}
         onBack={onBack}
         onNext={onNext}
         passing={running}
-        board={{ rails, lettering }}
-        onBoard={chooseBoard}
-        wires={wires}
-        onWires={onWires}
-        flat={flat}
+        onEditBoard={told ? undefined : () => onEditing(true)}
         pointed={pointed}
         onPoint={has3D ? setPointed : undefined}
         onPicture={has3D ? () => savePicture(shot.current, circuit.title) : undefined}
-        feedback={<BuildFeedback circuit={circuit} shared={shared} program={program} lettering={lettering} />}
+        expect={about && (program ? `Put the program below on it and start it. ${about}` : about)}
+        feedback={
+          <>
+            {program && <Program program={program} />}
+            <BuildFeedback circuit={circuit} shared={shared} program={program} lettering={lettering} />
+          </>
+        }
         onNew={startOver}
       />
+      {editing && <BoardEditor size={size} tooSmall={tooSmall} onSize={onSize} look={{ rails, lettering }} onLook={chooseBoard} wires={wires} onWires={onWires} flat={flat} onClose={closeEditor} />}
     </main>
   );
 }

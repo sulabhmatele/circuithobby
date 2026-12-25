@@ -1,5 +1,5 @@
 // The 3D breadboard. Built from a placement, one group per placed item, so a step can
-// show what is already in (dimmed), what goes in now (full colour, target rings) and
+// show what is already in, what goes in now (with rings on its holes) and
 // hide what comes later. Renders only when something changes: idle means no GPU work.
 //
 // Units: one hole pitch (2.54 mm) = 1. x runs along the columns, z down the rows
@@ -29,7 +29,8 @@ import { ModelKit } from './kit.ts';
 import { supplyLead, usbPlug } from './lead.ts';
 import { plainLegs } from './legs.ts';
 import { arch, archPoints, closest, springPath, springPoints, wire } from './metal.ts';
-import { CERAMIC, SLEEVE, studio } from './look.ts';
+import { bench, BenchCamera, LENS_AWAY, throughLens } from './bench.ts';
+import { CERAMIC, SLEEVE } from './look.ts';
 import { buildPart, capacitanceText, LED_HEX } from './part.ts';
 import { buildEsp32, ESP32_HEADER } from './esp32.ts';
 import { buildHeader40 } from './header40.ts';
@@ -47,18 +48,18 @@ const TAG_HEIGHT = 22;
 // The red and the blue of the rails, for plus and minus.
 const PLUS = 0xd93b3b;
 const MINUS = 0x2f6fd6;
-// The board: a light top, as on a real one, on a violet base, with a tinted channel so that its two
-// halves are seen apart.
+// The board: white plastic all over, as a real one, with rounded edges and the channel in its own shade.
 // Where the board's left end is, in columns.
 const BOARD_LEFT = -0.6;
-const BOARD_FACE = 0xeef0f8;
-const BOARD_SIDE = 0xdedaf0;
-const BOARD_BASE = 0x6d5cc4;
-const BOARD_CHANNEL = 0xcfc8ec;
+const BOARD_FACE = 0xf1f1ec;
+const BOARD_SIDE = 0xeceae3;
+const BOARD_CHANNEL = 0xdcdad1;
+// How far its edges are rounded off.
+const BOARD_EDGE = 0.32;
 // Behind every other five columns, so that they can be counted at a glance.
-const BOARD_BAND = 'rgba(91, 63, 196, 0.09)';
+const BOARD_BAND = 'rgba(40, 52, 78, 0.05)';
 // The colour of the numbers and letters printed on the board.
-const BOARD_PRINT = '#6b6489';
+const BOARD_PRINT = '#5f6470';
 // The + and - printed past the ends of the red and blue lines: how wide, how thick their strokes,
 // and how far their middle is from the line's end, in pitches.
 const SIGN = { size: 0.44, stroke: 0.08, out: 0.5 };
@@ -172,6 +173,8 @@ interface WireShape {
 // 1.5 mm up, on the solder under it, where the breadboard's bottom is at -2.4.
 const BESIDE_Y = -1.8;
 const TABLE = BESIDE_Y - 0.6;
+// The desk is a hair lower, so that the underside of what lies on it never shows through.
+const DESK = TABLE - 0.02;
 // How high a wire's end in a socket of such a board is.
 const SOCKET_Y = BESIDE_Y + UNO_SOCKET_TOP;
 // An ESP32 board stands on the table on its pins. A wire's female end is drawn pushed down onto a
@@ -267,6 +270,16 @@ const moveTo = (items: readonly Item[], out: number): void => {
   for (const { thing, rest, away } of items.flatMap((i) => i.moves)) thing.position.copy(rest).addScaledVector(away, out);
 };
 
+// What is solid throws a shadow; what is printed on it, and clear plastic, does not.
+function shadowed(thing: THREE.Object3D): void {
+  thing.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const material = (Array.isArray(o.material) ? o.material[0] : o.material) as THREE.Material;
+    o.receiveShadow = true;
+    o.castShadow = !(o.geometry instanceof THREE.PlaneGeometry) && !(material instanceof THREE.MeshBasicMaterial);
+  });
+}
+
 // Some parts, like an LED's lens, always are.
 function seeThrough(m: THREE.Material, on: boolean): void {
   const transparent = on || m.userData.alwaysTransparent === true;
@@ -276,9 +289,9 @@ function seeThrough(m: THREE.Material, on: boolean): void {
 
 const supplyColour = (volts: number): number => (volts > 0 ? PLUS : volts === 0 ? BLACK : MINUS);
 
-// What is in already, while the next item goes in: faint enough that the new one stands out, clear
-// enough to see where each part sits.
-const DIMMED = 0.36;
+// Everything else, while one part is looked at on its own: faint enough that it stands out, clear enough
+// to see where the rest sits.
+const DIMMED = 0.3;
 
 // A round spot that fades out, for the light around an LED.
 function softDisc(): THREE.Texture {
@@ -297,11 +310,6 @@ function softDisc(): THREE.Texture {
 const UP = new THREE.Vector3(0, 1, 0);
 // Which way the tilted camera looks at the middle of the board.
 const TILTED = new THREE.Vector3(-18, 38, 55);
-// How far the camera sits from what it looks at. Seen without perspective the picture is the
-// same from any distance, so it stays well back: turned to look along the breadboard, with a
-// board beside it moving the middle of the picture over, the breadboard's nearest end would
-// otherwise be behind the camera and cut away.
-const CAMERA_AWAY = 300;
 // The least room between a hole that is used and the edge of the picture.
 const EDGE = 1.2;
 // The outer lines of the rails, with some air.
@@ -316,11 +324,12 @@ export class BoardScene {
   private host: HTMLElement;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, CAMERA_AWAY * 3);
+  private camera = new BenchCamera(-1, 1, 1, -1, 8, LENS_AWAY * 5);
   private controls: OrbitControls;
   private items = new Map<string, Item>();
   private rings = new THREE.Group();
   private kit: ModelKit;
+  private bench: ReturnType<typeof bench>;
   private resize: ResizeObserver;
   private bounds = { minX: 0, maxX: 10, minZ: -4.5, maxZ: 15.5 };
   // Every body on the board, seen from above, with its height: wires arch over them.
@@ -370,7 +379,7 @@ export class BoardScene {
   private ledTimers: number[] = [];
   private glows: { sprite: THREE.Sprite; key: string }[] = [];
   // What this step shows, and the item the student tapped to look at on its own.
-  private showing: { current?: string; all: boolean; leaving: Set<string> } = { all: false, leaving: new Set() };
+  private showing: { current?: string; all: boolean } = { all: false };
   private alone: string | undefined;
   // On the finished board: the step whose part is picked from the list of what to check.
   private pointed: BuildStep | undefined;
@@ -381,7 +390,6 @@ export class BoardScene {
   private around: { home: THREE.Vector3; angle: (now: number) => number; over: (now: number) => boolean } | undefined;
   // Whether a finger stopped that on its way, which leaves the board turned.
   private askew = false;
-  private dimDone = true;
   private whole = false;
   // A demo of either kind: nothing to drag, tap or read beside the holes.
   private demo = false;
@@ -422,7 +430,6 @@ export class BoardScene {
   // `close` frames only what the circuit uses, as the build guide does, for a small panel.
   setDemoMode(on: boolean, close = false): void {
     this.demo = on;
-    this.dimDone = !on;
     this.whole = on && !close;
     // The demo can't be dragged or zoomed, but hovering a part still shows what it is,
     // and a finger landing on it scrolls the page as usual.
@@ -537,7 +544,7 @@ export class BoardScene {
 
   constructor(host: HTMLElement) {
     this.host = host;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(this.renderer.domElement);
@@ -545,7 +552,7 @@ export class BoardScene {
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.requestRender());
     this.kit = new ModelKit(this.renderer);
 
-    studio(this.scene);
+    this.bench = bench(this.renderer, this.scene, DESK);
     this.scene.add(this.rings);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -657,10 +664,10 @@ export class BoardScene {
     this.onHover({ tip: hit.tip, x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
-  // Full colour for what matters now, see-through for the rest.
+  // Everything as it is, but for a part looked at on its own: then the rest is see-through.
   private paint(): void {
-    const { current, all, leaving } = this.showing;
-    const dimmed = (key: string) => (this.alone ? key !== this.alone && !(this.pointed && this.boards.has(key)) : !all && key !== current && !leaving.has(key) && this.dimDone && !this.passing && !this.boards.has(key));
+    const { current, all } = this.showing;
+    const dimmed = (key: string) => !!this.alone && key !== this.alone && !(this.pointed && this.boards.has(key));
     // The wire picked or wired in this step has its female ends purple, with the pins under them.
     const picked = this.alone ?? (all ? undefined : current);
     for (const [key, item] of this.items) {
@@ -683,7 +690,9 @@ export class BoardScene {
   private pick(clientX: number, clientY: number): { key: string; tip: Tip } | undefined {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
+    this.camera.updateMatrixWorld();
+    const eye = new THREE.Vector3().setFromMatrixPosition(this.camera.matrixWorld);
+    this.raycaster.set(eye, new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(this.camera).sub(eye).normalize());
     const groups = [...this.items.values()].map((i) => i.group).filter((g) => g.visible);
     for (const hit of this.raycaster.intersectObjects(groups, true)) {
       let tip: Tip | undefined;
@@ -715,8 +724,9 @@ export class BoardScene {
       ...placement.jumpers.map((j): [string, Point[]] => [`jumper:${j.id}`, [j.from, j.to]]),
     ]);
     this.marks = {
-      ringGeo: this.track(new THREE.RingGeometry(0.32, 0.5, 32)),
-      ringMat: this.track(new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide })),
+      ringGeo: this.track(new THREE.RingGeometry(0.34, 0.54, 40)),
+      // Never hidden: a wire or a part over a hole must not cover which one it is.
+      ringMat: this.track(new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide, transparent: true, depthTest: false, toneMapped: false })),
       litMetal: this.mat(ACCENT, { metalness: 0.5, roughness: 0.5, emissive: ACCENT, emissiveIntensity: 0.6 }),
       litPlastic: this.mat(ACCENT, { roughness: 0.8, emissive: ACCENT, emissiveIntensity: 0.35 }),
     };
@@ -783,6 +793,7 @@ export class BoardScene {
     this.besideKeys = new Set(placement.beside.map((b) => `ic:${b.ref}`));
     this.besideShown = this.besideKeys.size > 0;
     this.powerShown = false;
+    this.bench.light(Math.min(-1, this.besideLeft ?? 0), this.columns + 2);
     this.frameBounds();
     const top = new THREE.Box3();
     this.used = [...this.feet].flatMap(([key, feet]) => {
@@ -917,7 +928,7 @@ export class BoardScene {
     const leaving = new Set(backward ? steps.slice(index + 1, this.lastIndex + 1).flatMap((s) => keyOf(s) ?? []) : []);
     this.lastIndex = index;
 
-    this.showing = { current, all: showAll, leaving };
+    this.showing = { current, all: showAll };
     this.alone = this.pointed = undefined;
     this.onHover(null);
     const on = (key: string) => (showAll && key !== POWER) || key === current || done.has(key) || leaving.has(key);
@@ -1009,8 +1020,8 @@ export class BoardScene {
     // Straight down for the top view (nudged so row a stays at the top of the screen);
     // for the tilted and free views, about 33 degrees up and a little from the left,
     // enough to read the parts' height without losing the rows.
-    if (view === 'top') this.camera.position.set(cx, CAMERA_AWAY, cz + CAMERA_AWAY / 1600);
-    else this.camera.position.copy(TILTED).setLength(CAMERA_AWAY).add(new THREE.Vector3(cx, 0, cz));
+    if (view === 'top') this.camera.position.set(cx, LENS_AWAY, cz + LENS_AWAY / 1600);
+    else this.camera.position.copy(TILTED).setLength(LENS_AWAY).add(new THREE.Vector3(cx, 0, cz));
     this.camera.lookAt(cx, 0, cz);
     this.controls.enableRotate = view === 'free';
     // One finger moves the board, where it doesn't turn it.
@@ -1035,6 +1046,7 @@ export class BoardScene {
     this.resize.disconnect();
     this.controls.dispose();
     this.clear();
+    this.bench.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.rowNames?.remove();
@@ -1062,7 +1074,7 @@ export class BoardScene {
     if (this.whole && this.columns) {
       // The board's corners, with air around them, cut to a few columns past the circuit.
       const ends = [(this.besideShown ? this.besideLeft : undefined) ?? Math.max(-0.5, this.bounds.minX - DEMO_SPARE), Math.min(this.columns + 1.5, this.bounds.maxX + DEMO_SPARE)];
-      for (const x of ends) for (const z of [-4.75, 15.75]) for (const y of [-2.4, 2]) seen.expandByPoint(new THREE.Vector3(x - cx, y, z - cz).applyMatrix4(turn));
+      for (const x of ends) for (const z of [-4.75, 15.75]) for (const y of [-2.4, 2]) seen.expandByPoint(throughLens(new THREE.Vector3(x - cx, y, z - cz).applyMatrix4(turn)));
       halfH = Math.max((seen.max.y - seen.min.y) / 2, ((seen.max.x - seen.min.x) / 2) * (h / w)) * 1.1;
       midX = (seen.min.x + seen.max.x) / 2;
       midY = (seen.min.y + seen.max.y) / 2;
@@ -1070,7 +1082,7 @@ export class BoardScene {
       // On a small screen: nothing that is used is past an edge, or under the buttons at the top.
       const shown = this.view === 'top' ? new THREE.Matrix4().makeRotationX(Math.PI / 2) : turn;
       const used = [...this.used, ...(this.besideShown ? this.besideUsed : []), ...(this.powerShown ? this.powerUsed : [])];
-      for (const p of this.near ? used.filter((u) => u.x >= this.near!.min && u.x <= this.near!.max) : used) seen.expandByPoint(new THREE.Vector3(p.x - cx, p.y, p.z - cz).applyMatrix4(shown));
+      for (const p of this.near ? used.filter((u) => u.x >= this.near!.min && u.x <= this.near!.max) : used) seen.expandByPoint(throughLens(new THREE.Vector3(p.x - cx, p.y, p.z - cz).applyMatrix4(shown)));
       if (this.demo) {
         // A demo seen close: only what the circuit uses, in the middle, with some air.
         const air = EDGE * 1.6;
@@ -1084,7 +1096,7 @@ export class BoardScene {
         // From above, a phone has room for the whole depth of the board and nothing more.
         if (flat && !this.under) halfH = Math.max((width * (h / w)) / 2, (BOARD_Z.max - BOARD_Z.min) / 2 / free);
         // Part of a long circuit is always seen at the same size, so that the board only slides.
-        if (!this.near && !this.onPhone()) pinLeft = Math.min(seen.min.x, ...[-4.75, 15.75].map((z) => new THREE.Vector3(BOARD_LEFT - cx, 0, z - cz).applyMatrix4(shown).x));
+        if (!this.near && !this.onPhone()) pinLeft = Math.min(seen.min.x, ...[-4.75, 15.75].map((z) => throughLens(new THREE.Vector3(BOARD_LEFT - cx, 0, z - cz).applyMatrix4(shown)).x));
         if (!this.near) halfH = Math.max(halfH, ((seen.max.x - (pinLeft ?? seen.min.x)) / 2 + EDGE) * (h / w));
         if (free < 1) halfH = Math.max(halfH, ((seen.max.y - seen.min.y) / 2 + EDGE) / free);
         const halfW = halfH * (w / h);
@@ -1102,7 +1114,7 @@ export class BoardScene {
           midY = Math.max(0, seen.max.y + EDGE - halfH);
           // Nor is a name under the Share button, in the corner: the picture moves down, and out when
           // that would cut off the near side of the board.
-          const names = this.powerTags.map((t) => new THREE.Vector3(t.at.x - cx, t.at.y, t.at.z - cz).applyMatrix4(shown));
+          const names = this.powerTags.map((t) => throughLens(new THREE.Vector3(t.at.x - cx, t.at.y, t.at.z - cz).applyMatrix4(shown)));
           for (let pass = 0; pass < 20; pass++) {
             const px = (2 * halfH) / h;
             const corner = names.filter((p) => p.x > midX + halfH * (w / h) - CORNER.width * px);
@@ -1139,6 +1151,7 @@ export class BoardScene {
       const ring = new THREE.Mesh(marks.ringGeo, marks.ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(x, y + 0.015, z);
+      ring.renderOrder = 8;
       this.rings.add(ring);
     }
     // Polarized parts: the hole's name with a red + or a blue -, the same colours as the rails,
@@ -1234,7 +1247,9 @@ export class BoardScene {
       }
       const keepIn = (v: number, at0: number, room: number) => Math.max(-room, Math.min(room, at0 + v)) - at0;
       off.set(keepIn(off.x, here.x, w / 2 - width / 2 - 4), keepIn(off.y, here.y, h / 2 - TAG_HEIGHT / 2 - 4));
-      sprite.scale.set(width * unit, TAG_HEIGHT * unit, 1);
+      // Further away it would come out smaller.
+      const far = at.clone().applyMatrix4(this.camera.matrixWorldInverse).z / -LENS_AWAY;
+      sprite.scale.set(width * unit * far, TAG_HEIGHT * unit * far, 1);
       sprite.center.set(0.5 - off.x / width, 0.5 - off.y / TAG_HEIGHT);
     }
   }
@@ -1334,6 +1349,7 @@ export class BoardScene {
     const group = build(materials);
     group.userData.key = key;
     group.userData.tip = tip;
+    shadowed(group);
     this.items.set(key, { group, materials, moves: [dropping(group)] });
     this.scene.add(group);
   }
@@ -1386,6 +1402,7 @@ export class BoardScene {
     this.board = board;
     const add = (mesh: THREE.Object3D) => {
       mesh.userData.board = true;
+      shadowed(mesh);
       this.scene.add(mesh);
     };
     const xmin = -0.5;
@@ -1400,30 +1417,57 @@ export class BoardScene {
     // The trench down the middle: a clear step down, as on a real board.
     const CH = { z0: 4.45, z1: 6.55, depth: 0.6 };
 
-    // The body up to the channel floor: sides and bottom only. Above that, the side walls
-    // are built separately so the channel runs out through both ends of the board.
+    // The edge all round: rounded over from the top, then straight down to the desk. The channel runs
+    // out through both ends, so there the edge starts at the channel's floor.
     const THICK = 2.4;
-    const side = this.mat(BOARD_BASE, { roughness: 0.8 });
-    const none = this.track(new THREE.MeshBasicMaterial({ visible: false }));
-    const lower = THICK - CH.depth;
-    const body = new THREE.Mesh(this.track(new THREE.BoxGeometry(cols + 2, lower, 20.5)), [side, side, none, side, side, side]);
-    body.position.set((cols + 1) / 2, -CH.depth - lower / 2, 5.5);
-    add(body);
+    const E = BOARD_EDGE;
     const rim: number[] = [];
-    const wallX = (x: number, z0: number, z1: number) =>
-      rim.push(x, 0, z0, x, -CH.depth, z0, x, -CH.depth, z1, x, 0, z0, x, -CH.depth, z1, x, 0, z1);
-    const wallZ = (z: number) =>
-      rim.push(xmin, 0, z, xmax, 0, z, xmax, -CH.depth, z, xmin, 0, z, xmax, -CH.depth, z, xmin, -CH.depth, z);
-    for (const x of [xmin, xmax]) {
-      wallX(x, zmin, CH.z0);
-      wallX(x, CH.z1, zmax);
+    const out: number[] = [];
+    const put = (...points: [at: number[], facing: number[]][]) => {
+      for (const [p, n] of points) {
+        rim.push(...p);
+        out.push(...n);
+      }
+    };
+    // From the top's edge outwards: how far, how high, and which way it faces, up and out.
+    const turns = [0, 1, 2, 3, 4, 5, 6].map((i) => (i / 6) * (Math.PI / 2));
+    const profile = [...turns.map((t) => ({ far: E * Math.sin(t), y: -E * (1 - Math.cos(t)), up: Math.cos(t), away: Math.sin(t) })), { far: E, y: -THICK, up: 0, away: 1 }];
+    type Along = { x: number; z: number; nx: number; nz: number };
+    const strip = (a: Along, b: Along, from = 0) => {
+      const at = (q: Along, l: (typeof profile)[number]): [number[], number[]] => [[q.x + q.nx * l.far, from && l.y > -CH.depth ? -CH.depth : l.y, q.z + q.nz * l.far], [q.nx * l.away, l.up, q.nz * l.away]];
+      for (let i = Math.max(1, from); i < profile.length; i++) {
+        const [p, q, r, t] = [at(a, profile[i - 1]), at(b, profile[i - 1]), at(b, profile[i]), at(a, profile[i])];
+        put(p, q, r, p, r, t);
+      }
+    };
+    const round = (x: number, z: number, start: number) => {
+      const steps = 6;
+      const on = (i: number): Along => ({ x, z, nx: Math.cos(start + (i / steps) * (Math.PI / 2)), nz: Math.sin(start + (i / steps) * (Math.PI / 2)) });
+      for (let i = 0; i < steps; i++) strip(on(i), on(i + 1));
+    };
+    round(xmax, zmax, 0);
+    round(xmin, zmax, Math.PI / 2);
+    round(xmin, zmin, Math.PI);
+    round(xmax, zmin, Math.PI * 1.5);
+    for (const [z, nz] of [[zmin, -1], [zmax, 1]]) strip({ x: xmin, z, nx: 0, nz }, { x: xmax, z, nx: 0, nz });
+    for (const [x, nx] of [[xmin, -1], [xmax, 1]]) {
+      strip({ x, z: zmin, nx, nz: 0 }, { x, z: CH.z0, nx, nz: 0 });
+      strip({ x, z: CH.z1, nx, nz: 0 }, { x, z: zmax, nx, nz: 0 });
+      strip({ x, z: CH.z0, nx, nz: 0 }, { x, z: CH.z1, nx, nz: 0 }, profile.length - 1);
+      // Where the channel cuts through the edge: its floor and its two sides.
+      const [low, tip] = [-CH.depth, x + nx * E];
+      const flat = (y: number[], ...points: number[][]) => put(...points.map((p): [number[], number[]] => [p, y]));
+      flat([0, 1, 0], [x, low, CH.z0], [tip, low, CH.z0], [tip, low, CH.z1], [x, low, CH.z0], [tip, low, CH.z1], [x, low, CH.z1]);
+      for (const [z, facing] of [[CH.z0, 1], [CH.z1, -1]]) {
+        const arc = [...profile.slice(0, -1).map((l) => [x + nx * l.far, l.y, z]), [tip, low, z]];
+        for (let i = 1; i < arc.length; i++) flat([0, 0, facing], [x, low, z], arc[i - 1], arc[i]);
+      }
     }
-    wallZ(zmin);
-    wallZ(zmax);
     const rimGeo = this.track(new THREE.BufferGeometry());
     rimGeo.setAttribute('position', new THREE.Float32BufferAttribute(rim, 3));
-    rimGeo.computeVertexNormals();
-    add(new THREE.Mesh(rimGeo, this.mat(BOARD_SIDE, { roughness: 0.95, side: THREE.DoubleSide })));
+    rimGeo.setAttribute('normal', new THREE.Float32BufferAttribute(out, 3));
+    const edge = this.mat(BOARD_SIDE, { roughness: 0.5, side: THREE.DoubleSide });
+    add(new THREE.Mesh(rimGeo, edge));
 
     const railZs = new Set(RAILS.map((r) => railY(r, this.rails)));
     const positions: [number, number][] = [];
@@ -1470,7 +1514,7 @@ export class BoardScene {
       const geo = this.track(new THREE.BufferGeometry());
       geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
       geo.computeVertexNormals();
-      add(new THREE.Mesh(geo, this.mat(color, { roughness: 0.9, side: THREE.DoubleSide })));
+      add(new THREE.Mesh(geo, this.mat(color, { roughness: 0.5, side: THREE.DoubleSide })));
     }
 
     // One socket model, drawn at every hole in a single call: four sloped walls and a
@@ -1481,9 +1525,9 @@ export class BoardScene {
     const col: number[] = [];
     // Walls fade from the rim (lighter, catching light) to the bottom (dark), so the eye
     // reads the slope; linear colour values, the renderer converts them to sRGB.
-    const rimRgb = [0.2, 0.18, 0.33];
-    const deepRgb = [0.022, 0.018, 0.05];
-    const floorRgb = [0.007, 0.006, 0.016];
+    const rimRgb = [0.3, 0.29, 0.27];
+    const deepRgb = [0.03, 0.03, 0.03];
+    const floorRgb = [0.008, 0.008, 0.009];
     const shade = (p: number[]) => (p[1] === 0 ? rimRgb : deepRgb);
     const quad = (pts: number[][], flat?: number[]) => {
       const [p, q, r, t] = pts;
@@ -1508,7 +1552,7 @@ export class BoardScene {
     );
     const clips = new THREE.InstancedMesh(
       this.track(new THREE.BoxGeometry(0.2, 0.08, 0.13)),
-      this.mat(0xb4add6, { metalness: 0.4, roughness: 0.3 }),
+      this.mat(0xc4c6ca, { metalness: 0.4, roughness: 0.3 }),
       positions.length,
     );
     const m = new THREE.Matrix4();
