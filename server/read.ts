@@ -4,6 +4,9 @@
 // someone chooses to give comes another way: keep.ts.)
 
 import Anthropic from '@anthropic-ai/sdk';
+import { PlanFailed, jsonIn, tokensOf } from './ai.ts';
+import type { Effort, Model, Size } from './ai.ts';
+import { claude } from './ai-claude.ts';
 import { READING_PROMPT, READING_SCHEMA, TURN_PROMPT, TURN_SCHEMA } from '../core/src/reading-prompt.ts';
 import type { ClaudeCodeState, Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
 
@@ -31,7 +34,6 @@ export interface ReadOptions {
   log?: (line: string) => void;
 }
 
-type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 const EFFORTS: readonly string[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 const effort = (text: string | undefined, or: Effort): Effort => (EFFORTS.includes(text ?? '') ? (text as Effort) : or);
 
@@ -45,6 +47,12 @@ export function looksFrom(env: ReadEnv): Record<Look, { model: string; effort: E
   // Which way a page lies needs little thought.
   return { 0: { model: cheap.model, effort: 'low' }, 1: cheap, 2: cheap, 3: { model: env.CLOSER_MODEL || CLOSER_MODEL, effort: effort(env.CLOSER_EFFORT, 'high') } };
 }
+
+// The site's own models by size. Those that design a circuit are named where that is done (plan.ts).
+export const siteModels = (env: ReadEnv): Record<Size, string> => {
+  const looks = looksFrom(env);
+  return { small: looks[1].model, medium: looks[3].model, large: looks[3].model };
+};
 
 // The second look is asked in other words, so that it goes about it another way.
 export const ASK: Record<Look, string> = {
@@ -74,7 +82,7 @@ function plain(schema: unknown): unknown {
 export const ANSWER_SHAPE = plain(READING_SCHEMA) as Record<string, unknown>;
 export const TURN_SHAPE = TURN_SCHEMA as unknown as Record<string, unknown>;
 
-const STATUS: Record<ReadError, number> = { off: 503, limit: 429, busy: 503, unreadable: 422, 'bad-request': 400, failed: 502 };
+const STATUS: Record<ReadError, number> = { off: 503, key: 502, limit: 429, busy: 503, unreadable: 422, 'bad-request': 400, failed: 502 };
 
 const answer = (body: ReadAnswer | ReadStatus, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const fail = (error: ReadError) => answer({ error }, STATUS[error]);
@@ -109,54 +117,36 @@ async function pictureIn(request: Request): Promise<{ image: string; look: Look 
 
 // Why the provider said no, in the few ways the student can do something about.
 function reason(e: unknown): ReadError {
-  if (e instanceof Anthropic.APIError) {
-    if (e.status === 429 || e.status === 529 || e.status === 503) return 'busy';
-    // No credit, a wrong key, or a model the key can't use.
-    if (e.status === 401 || e.status === 402 || e.status === 403 || e.status === 404) return 'off';
-    if (e.status === 400) return /credit balance/i.test(e.message) ? 'off' : 'failed';
-  }
-  return 'failed';
+  const why = e instanceof PlanFailed ? e.why : 'failed';
+  if (why === 'busy') return 'busy';
+  // No credit, a wrong key, or a model the key can't use.
+  return why === 'key' || why === 'credit' || why === 'model' ? 'off' : 'failed';
 }
 
 // One look at a picture. Used here with the site's key, and in the browser by someone with a key of
 // their own (web/src/read/reader.ts).
 export async function lookAt(
-  client: Anthropic,
+  ai: Model,
   { image, look }: { image: string; look: Look },
   { env = {}, signal, log }: { env?: ReadEnv; signal?: AbortSignal; log?: (line: string) => void } = {},
 ): Promise<ReadAnswer> {
-  const { model, effort } = looksFrom(env)[look];
+  const { effort } = looksFrom(env)[look];
   const quick = look === 0;
   const started = Date.now();
   try {
-    const message = await client.messages.create(
-      {
-        model,
-        max_tokens: quick ? MAX_TOKENS_TURN : MAX_TOKENS,
-        system: quick ? TURN_PROMPT : [{ type: 'text', text: READING_PROMPT, cache_control: { type: 'ephemeral' } }],
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
-              { type: 'text', text: quick ? ASK[0] : `${ASK[look]} If the picture is not a schematic, give empty lists.` },
-            ],
-          },
-        ],
-        output_config: { effort, format: { type: 'json_schema', schema: quick ? TURN_SHAPE : ANSWER_SHAPE } },
-      },
-      { signal },
-    );
-    const { usage } = message;
-    const cached = (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0);
-    log?.(`read by ${model} (${effort}): ${usage.input_tokens} in, ${cached} cached, ${usage.output_tokens} out, ${((Date.now() - started) / 1000).toFixed(1)} s, ${message.stop_reason}`);
-    if (message.stop_reason !== 'end_turn') return { error: 'unreadable' };
-    const text = message.content.find((b) => b.type === 'text')?.text ?? '';
-    try {
-      return { reading: JSON.parse(text) };
-    } catch {
-      return { error: 'unreadable' };
-    }
+    const chat = ai.start({
+      system: quick ? TURN_PROMPT : READING_PROMPT,
+      text: quick ? ASK[0] : `${ASK[look]} If the picture is not a schematic, give empty lists.`,
+      images: [image],
+      shape: quick ? TURN_SHAPE : ANSWER_SHAPE,
+      size: look === 3 ? 'medium' : 'small',
+      effort,
+      maxTokens: quick ? MAX_TOKENS_TURN : MAX_TOKENS,
+    });
+    const turn = await chat.next(undefined, signal);
+    log?.(`read ${tokensOf(turn)}, ${effort}, ${((Date.now() - started) / 1000).toFixed(1)} s, ${turn.stop}`);
+    const reading = turn.stop === 'done' ? jsonIn(turn.text) : undefined;
+    return reading === undefined ? { error: 'unreadable' } : { reading };
   } catch (e) {
     const why = reason(e);
     // For whoever runs the site. The provider's message names neither the key nor the picture.
@@ -178,6 +168,6 @@ export async function handleRead(request: Request, env: ReadEnv, options: ReadOp
   const how = { env, signal: request.signal, log: options.log };
   // The address and the key are named here, so that nothing else set on the machine can stand in for them.
   const client = () => new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch: options.fetch, maxRetries: 1, timeout: TIMEOUT });
-  const read = await (options.instead ? options.instead(picture, how) : lookAt(client(), picture, how));
+  const read = await (options.instead ? options.instead(picture, how) : lookAt(claude(client(), siteModels(env)), picture, how));
   return 'error' in read ? fail(read.error) : answer(read);
 }

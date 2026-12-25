@@ -1,8 +1,9 @@
 // Gets a plan for what someone wants to make: with their own key straight from this browser, or from
 // the site's server where the site has a key.
 
-import type { Plan, PlanError, PlanLine, PlanRequest, PlanStep, ReadStatus } from '../../../server/protocol.ts';
-import { ownClient, ownKey } from '../key.ts';
+import type { Plan, PlanError, PlanLine, PlanRequest, PlanStep } from '../../../server/protocol.ts';
+import type { Model } from '../../../server/ai.ts';
+import { ownModel } from '../keys/own.ts';
 
 export class NoPlan extends Error {
   readonly why: PlanError;
@@ -14,22 +15,10 @@ export class NoPlan extends Error {
 
 const stopped = () => new DOMException('Planning was cancelled.', 'AbortError');
 
-// Whether the site can plan without the visitor's key: with one of its own, or, on one's own computer,
-// with Claude Code.
-export async function askSite(): Promise<ReadStatus> {
+async function withOwnKey(ai: Model, asked: PlanRequest, signal: AbortSignal, onStep: (step: PlanStep) => void): Promise<Plan> {
+  const [{ makePlan, whyFailed }, { catalog, basics }] = await Promise.all([import('../../../server/plan.ts'), import('../data.ts')]);
   try {
-    const response = await fetch('/api/read', { signal: AbortSignal.timeout(6000) });
-    if (response.ok) return (await response.json()) as ReadStatus;
-  } catch {
-    // No server, or no connection just now.
-  }
-  return { ready: false };
-}
-
-async function withOwnKey(key: string, asked: PlanRequest, signal: AbortSignal, onStep: (step: PlanStep) => void): Promise<Plan> {
-  const [{ makePlan, whyFailed }, { catalog, basics }, client] = await Promise.all([import('../../../server/plan.ts'), import('../data.ts'), ownClient(key, 300_000)]);
-  try {
-    return await makePlan(client, asked, { library: { catalog, basics }, signal, onStep });
+    return await makePlan(ai, asked, { library: { catalog, basics }, signal, onStep });
   } catch (e) {
     if (signal.aborted) throw stopped();
     throw new NoPlan(whyFailed(e));
@@ -69,7 +58,7 @@ async function fromSite(asked: PlanRequest, signal: AbortSignal, onStep: (step: 
   throw new NoPlan('failed');
 }
 
-export function plan(asked: PlanRequest, signal: AbortSignal, onStep: (step: PlanStep) => void): Promise<Plan> {
-  const key = ownKey();
-  return key ? withOwnKey(key, asked, signal, onStep) : fromSite(asked, signal, onStep);
+export async function plan(asked: PlanRequest, signal: AbortSignal, onStep: (step: PlanStep) => void): Promise<Plan> {
+  const ai = await ownModel();
+  return ai ? withOwnKey(ai, asked, signal, onStep) : fromSite(asked, signal, onStep);
 }
