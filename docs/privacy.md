@@ -10,6 +10,19 @@ press Read; our server keeps nothing, and Anthropic normally deletes it within 3
 If you tick "Keep my photo to improve CircuitPlan", we keep that photo and its circuit for a year, with nothing
 that says whose it is.
 
+## Describing a project
+
+What you type on the Describe screen and the photos you add are sent to Claude (Anthropic) when you press Plan my
+circuit. Our server keeps nothing. What you typed and the plan you got stay in your browser until you close the
+tab.
+
+If you add your own Anthropic API key, your browser sends the key, your words and your photos straight to
+Anthropic, and photos of schematics too. None of it goes through our server. The key is kept in your browser until you close the tab, or until
+you remove it if you tick "Remember it on this device". Anthropic's terms for your own account apply.
+
+If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
+Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.
+
 ## Shared links and community posts
 
 When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it
@@ -29,11 +42,11 @@ a day per network, kept under the same kind of keyed hash and deleted a day late
 ## How much it is used
 
 To know how much CircuitPlan is used, and to show people who might support it, the server counts for each day
-and country how many times each thing was done: the app opened, a photo read, a file opened, a build started or
+and country how many times each thing was done: the app opened, a photo read, a project planned, a file opened, a build started or
 finished, a circuit shared, posted or said to work, a tool of the MCP server called. It also counts how many
 networks used the app that day, each once, under the same keyed hash as the daily limits, deleted a day later.
 The country comes from Cloudflare. The page tells the server only which thing was done, and for a build what
-it was made from (a photo, a file, an example, a shared link or a drawing) and for a file which kind it was;
+it was made from (a photo, a file, an example, a shared link, a drawing or a described project) and for a file which kind it was;
 the counts keep no address, no circuit, no photo and nothing that says who did what.
 
 ## The MCP server

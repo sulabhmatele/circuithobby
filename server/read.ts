@@ -5,7 +5,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { READING_PROMPT, READING_SCHEMA, TURN_PROMPT, TURN_SCHEMA } from '../core/src/reading-prompt.ts';
-import type { Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
+import type { ClaudeCodeState, Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
 
 export interface ReadEnv {
   ANTHROPIC_API_KEY?: string;
@@ -23,6 +23,10 @@ export interface ReadOptions {
   take: (look: Look) => Promise<boolean>;
   // There is a place for photos that people choose to give.
   keep?: boolean;
+  // Looks another way than with a key: with Claude Code, on one's own computer (dev.ts).
+  instead?: (picture: { image: string; look: Look }, options: { env: ReadEnv; signal: AbortSignal; log?: (line: string) => void }) => Promise<ReadAnswer>;
+  // How Claude Code stands on this computer. Only there.
+  claudeCode?: ClaudeCodeState;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -55,7 +59,7 @@ const MAX_TOKENS = 16_000;
 const MAX_TOKENS_TURN = 4_000;
 // The site sends a JPEG of at most 2000 pixels a side, which is well under this.
 const MAX_IMAGE = 3_000_000;
-const TIMEOUT = 110_000;
+export const TIMEOUT = 110_000;
 
 // The shape the answer must have. The provider doesn't take limits on numbers; checkReading() has them.
 function plain(schema: unknown): unknown {
@@ -114,22 +118,17 @@ function reason(e: unknown): ReadError {
   return 'failed';
 }
 
-export async function handleRead(request: Request, env: ReadEnv, options: ReadOptions): Promise<Response> {
-  const key = env.ANTHROPIC_API_KEY?.trim();
-  if (request.method === 'GET') return answer({ ready: !!key, keep: !!options.keep });
-  if (request.method !== 'POST') return answer({ error: 'bad-request' }, 405);
-  if (!fromHere(request)) return answer({ error: 'bad-request' }, 403);
-  if (!key) return fail('off');
-  const picture = await pictureIn(request);
-  if (!picture) return fail('bad-request');
-  if (!(await options.take(picture.look))) return fail('limit');
-
-  const { model, effort } = looksFrom(env)[picture.look];
-  const quick = picture.look === 0;
+// One look at a picture. Used here with the site's key, and in the browser by someone with a key of
+// their own (web/src/read/reader.ts).
+export async function lookAt(
+  client: Anthropic,
+  { image, look }: { image: string; look: Look },
+  { env = {}, signal, log }: { env?: ReadEnv; signal?: AbortSignal; log?: (line: string) => void } = {},
+): Promise<ReadAnswer> {
+  const { model, effort } = looksFrom(env)[look];
+  const quick = look === 0;
   const started = Date.now();
   try {
-    // The address and the key are named here, so that nothing else set on the machine can stand in for them.
-    const client = new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch: options.fetch, maxRetries: 1, timeout: TIMEOUT });
     const message = await client.messages.create(
       {
         model,
@@ -139,29 +138,46 @@ export async function handleRead(request: Request, env: ReadEnv, options: ReadOp
           {
             role: 'user',
             content: [
-              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: picture.image } },
-              { type: 'text', text: quick ? ASK[0] : `${ASK[picture.look]} If the picture is not a schematic, give empty lists.` },
+              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
+              { type: 'text', text: quick ? ASK[0] : `${ASK[look]} If the picture is not a schematic, give empty lists.` },
             ],
           },
         ],
         output_config: { effort, format: { type: 'json_schema', schema: quick ? TURN_SHAPE : ANSWER_SHAPE } },
       },
-      { signal: request.signal },
+      { signal },
     );
     const { usage } = message;
     const cached = (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0);
-    options.log?.(`read by ${model} (${effort}): ${usage.input_tokens} in, ${cached} cached, ${usage.output_tokens} out, ${((Date.now() - started) / 1000).toFixed(1)} s, ${message.stop_reason}`);
-    if (message.stop_reason !== 'end_turn') return fail('unreadable');
+    log?.(`read by ${model} (${effort}): ${usage.input_tokens} in, ${cached} cached, ${usage.output_tokens} out, ${((Date.now() - started) / 1000).toFixed(1)} s, ${message.stop_reason}`);
+    if (message.stop_reason !== 'end_turn') return { error: 'unreadable' };
     const text = message.content.find((b) => b.type === 'text')?.text ?? '';
     try {
-      return answer({ reading: JSON.parse(text) });
+      return { reading: JSON.parse(text) };
     } catch {
-      return fail('unreadable');
+      return { error: 'unreadable' };
     }
   } catch (e) {
     const why = reason(e);
     // For whoever runs the site. The provider's message names neither the key nor the picture.
-    options.log?.(`read failed (${why}): ${e instanceof Error ? e.message : 'unknown'}`);
-    return fail(why);
+    log?.(`read failed (${why}): ${e instanceof Error ? e.message : 'unknown'}`);
+    return { error: why };
   }
+}
+
+export async function handleRead(request: Request, env: ReadEnv, options: ReadOptions): Promise<Response> {
+  const key = env.ANTHROPIC_API_KEY?.trim();
+  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, keep: !!options.keep, ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}) });
+  if (request.method !== 'POST') return answer({ error: 'bad-request' }, 405);
+  if (!fromHere(request)) return answer({ error: 'bad-request' }, 403);
+  if (!key && !options.instead) return fail('off');
+  const picture = await pictureIn(request);
+  if (!picture) return fail('bad-request');
+  if (!(await options.take(picture.look))) return fail('limit');
+
+  const how = { env, signal: request.signal, log: options.log };
+  // The address and the key are named here, so that nothing else set on the machine can stand in for them.
+  const client = () => new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch: options.fetch, maxRetries: 1, timeout: TIMEOUT });
+  const read = await (options.instead ? options.instead(picture, how) : lookAt(client(), picture, how));
+  return 'error' in read ? fail(read.error) : answer(read);
 }

@@ -1,4 +1,4 @@
-// The site on Cloudflare: the built pages, the reader at /api/read, the photos people choose to
+// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, the photos people choose to
 // give at /api/keep, short links at /api/links and /s/, the circuits people posted at /api/community
 // (and marked at /api/community/mark), the MCP server for AI clients at /mcp, and the day's
 // counts of what is used at /api/usage (usage.ts). The app's own files are answered here too, so
@@ -8,19 +8,20 @@ import { DurableObject } from 'cloudflare:workers';
 import { keptIfFound } from './assets.ts';
 import { deleteOld, handleKeep, KEEP_CAPS } from './keep.ts';
 import type { Bucket } from './keep.ts';
-import { capsFrom, giveBack, nameFor, PRICE, spend } from './limits.ts';
+import { capsFrom, giveBack, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, LINK_CAPS, MARK_CAPS, openLink } from './links.ts';
 import type { Database } from './links.ts';
 import type { Caps } from './limits.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
+import { handlePlan } from './plan.ts';
+import type { PlanEnv } from './plan.ts';
 import { fromHere, handleRead } from './read.ts';
-import type { ReadEnv } from './read.ts';
 import { CATALOG_FILE, libraryFrom } from './tools.ts';
 import type { CatalogFiles, Library } from './tools.ts';
 import { count, countryOf, eventsOf, handleUsage, USAGE_CAPS } from './usage.ts';
 import type { UsageEvent } from './usage.ts';
 
-interface Env extends ReadEnv {
+interface Env extends PlanEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   READS: {
     getByName(name: string): {
@@ -103,7 +104,7 @@ export default {
       return opened;
     }
     if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
-    if (!['/api/read', '/api/keep', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+    if (!['/api/read', '/api/plan', '/api/keep', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
     // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
     // thing for the network apart, such as one post it marked.
     const networkName = async () => {
@@ -165,6 +166,13 @@ export default {
     if (pathname === '/api/keep') {
       if (!fromHere(request)) return Response.json({ kept: false }, { status: 403 });
       return handleKeep(request, { bucket: env.PHOTOS, take: () => takeAndCount('keep', `keep ${day}`, KEEP_CAPS, 1) });
+    }
+    if (pathname === '/api/plan') {
+      return handlePlan(request, env, {
+        library: () => libraryOf(env, request.url),
+        take: () => takeAndCount('plan', day, capsFrom(env), PLAN_PRICE),
+        log: (line) => console.log(line),
+      });
     }
     return handleRead(request, env, {
       // The first look is one photo read; the closer look is the costly one.
