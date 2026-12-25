@@ -40,7 +40,7 @@
     { "number": 29, "name": "GND", "type": "ground" },
     { "number": 30, "name": "VIN", "type": "supply" }
   ],
-  "limits": { "supplyVolts": { "min": 7, "max": 12 }, "outputMilliamps": 20 },
+  "limits": { "supplyVolts": { "min": 7, "max": 12 }, "outputMilliamps": 20, "pinMaxVolts": 5.5 },
   "source": {
     "title": "Arduino Nano Full Pinout",
     "document": "A000005-full-pinout",
@@ -50,7 +50,7 @@
     "pinoutView": "TOP_VIEW",
     "pinoutReference": "Top view, USB socket at the top. Left row from the USB end: D13, +3V3, AREF, A0 to A7, +5V, RESET, GND, VIN. Right row from the USB end: D12 to D2, GND, RESET, D0/RX, D1/TX. Numbered 1 (D1/TX) to 30 (VIN) like a DIP seen from the top: the user manual A000005 gives pin 27 for the 5 V supply and pin 30 for VIN (page 2)",
     "limitsPage": 1,
-    "limitsReference": "Maximum current per I/O pin 20 mA, per +3.3V pin 50 mA. VIN: 7-12 V input to the board (the user manual says 7-15 V on page 2; the lower range is kept)",
+    "limitsReference": "Maximum current per I/O pin 20 mA, per +3.3V pin 50 mA. VIN: 7-12 V input to the board (the user manual says 7-15 V on page 2; the lower range is kept). A signal pin takes at most its supply plus 0.5 V, so 5.5 V: ATmega328P datasheet, absolute maximum ratings",
     "packageReference": "User manual A000005, page 11, mechanical dimensions: 43.2 x 18 mm, the two rows of pins 15.24 mm apart, pins 2.54 mm apart, the Mini-B USB socket at the end with D12 and D13"
   },
   "reviews": [

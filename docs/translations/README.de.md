@@ -45,7 +45,7 @@ anfängst, vergleichst du jedes Bauteil mit deinem Foto.
 
 ## Was drin ist
 
-- **466 Bauteile.** Jede Pinbelegung stammt aus dem Datenblatt des Herstellers und ist mindestens zweimal
+- **470 Bauteile.** Jede Pinbelegung stammt aus dem Datenblatt des Herstellers und ist mindestens zweimal
   geprüft. Die Liste liegt in [`catalog/`](../../catalog/).
 - **Mikrocontroller-Boards:** Arduino Uno und Nano, Raspberry Pi Pico und zwei ESP32-Boards.
 - **Jumperkabel oder Drahtbrücken.** Bei Drahtbrücken steht in jedem Schritt, auf wie viele Millimeter du den

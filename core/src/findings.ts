@@ -56,7 +56,8 @@ export const CHECK_RULES: Record<CheckResult['code'], Rule> = {
   BOARD_NO_GROUND: { group: 'look', title: "A board's ground not joined to the circuit's ground" },
   BOARD_VIN: { group: 'look', title: "A board's VIN given the wrong voltage" },
   BOARD_RESERVED_PIN: { group: 'fix', title: 'A wire on a pin the board uses itself' },
-  BOARD_PIN_VOLTAGE: { group: 'fix', title: 'Too much voltage on a pin of a 3.3 V board' },
+  BOARD_PIN_VOLTAGE: { group: 'fix', title: "Too much voltage on a board's signal pin" },
+  BOARD_PIN_WEAK: { group: 'fix', title: "An LED or a transistor on a board's pin that is too weak for it" },
   // As with the buzzer: the relay may be one the app picked.
   RELAY_COIL_VOLTAGE: { group: 'look', title: 'A relay coil given the wrong voltage' },
   RELAY_NO_DIODE: { group: 'look', title: 'A relay coil with no diode across it' },

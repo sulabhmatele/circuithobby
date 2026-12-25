@@ -67,6 +67,21 @@ export function PartIcon({ item, size = 56 }: { item: Pick<KitItem, 'kind' | 'ba
             </>
           );
         }
+        // The 40-pin header of a Raspberry Pi or a Jetson: a green board, two rows of pins.
+        if (item.pack === 'HAT40') {
+          return (
+            <>
+              <rect x={4} y={9} width={52} height={26} rx={1.5} fill="#1c5b45" />
+              <rect x={7} y={12} width={46} height={10} fill="#111214" />
+              {[10, 15, 20, 25, 30, 35, 40, 45, 50].map((x) => (
+                <g key={x} fill="#e0c278">
+                  <circle cx={x} cy={14.5} r={1.3} />
+                  <circle cx={x} cy={19.5} r={1.3} />
+                </g>
+              ))}
+            </>
+          );
+        }
         // A Raspberry Pi Pico: green, gold pads along both long edges, its chip square, the BOOTSEL
         // button white, and the micro USB socket past the right end. It and the Nano below are turned
         // half round: in the breadboard their USB socket is on the left.

@@ -1,3 +1,8 @@
+> [!NOTE]
+> This is a changed version of [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks, changed by
+> [Sulabh](https://github.com/sulabhmatele) from 25 December 2026 on. It isn't connected with the original site,
+> and circuitplan.com doesn't have these changes. License and credits: [NOTICE.md](NOTICE.md).
+
 <div align="center">
 
 <picture>
@@ -45,9 +50,11 @@ photo before you build.
 
 ## What it knows
 
-- **466 parts**, every pin from the maker's datasheet and read at least twice. The list is in
+- **470 parts**, every pin from the maker's datasheet and read at least twice. The list is in
   [`catalog/`](catalog/).
 - **Microcontroller boards:** Arduino Uno and Nano, Raspberry Pi Pico and two ESP32 boards.
+- **Single-board computers:** Raspberry Pi 3B, 4B and 5 and the Jetson Orin Nano developer kit, wired from their
+  40-pin header, with a guide to connecting Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
 - **Sharing.** A short link opens the whole circuit, and on the

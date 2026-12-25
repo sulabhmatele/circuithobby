@@ -18,6 +18,7 @@ import { ModelKit } from './kit.ts';
 import { LegPaint } from './legs.ts';
 import { buildPart } from './part.ts';
 import { buildEsp32, ESP32_LIFT, ESP32_TOP } from './esp32.ts';
+import { buildHeader40 } from './header40.ts';
 import { buildUno, UNO_SOCKET_TOP, UNO_TOP } from './uno.ts';
 
 export type PartView = 'top' | 'tilted';
@@ -180,7 +181,7 @@ function buildBoardView(kit: ModelKit, model: Extract<Model, { type: 'board' }>,
   const { length, width } = OUTLINE[type];
   const pins = model.names.map((name, i) => ({ number: i + 1, name }));
   const esp = type !== 'UNO';
-  const board = esp ? buildEsp32(kit, type, pins, [], paint.material, undefined, paint.housing) : buildUno(kit, pins, [], paint.material, undefined, paint.housing);
+  const board = type === 'HAT40' ? buildHeader40(kit, pins, [], paint.material, undefined, paint.housing) : type !== 'UNO' ? buildEsp32(kit, type, pins, [], paint.material, undefined, paint.housing) : buildUno(kit, pins, [], paint.material, undefined, paint.housing);
   board.position.set(-length / 2, esp ? -ESP32_LIFT : 0, -width / 2);
   group.add(board);
   const high = esp ? ESP32_TOP - ESP32_LIFT : UNO_SOCKET_TOP;
@@ -191,7 +192,7 @@ function buildBoardView(kit: ModelKit, model: Extract<Model, { type: 'board' }>,
     legs.set(p.number, { label: at.low, middle: at.low, edge: at });
   }
   const height = esp ? ESP32_TOP - ESP32_LIFT : UNO_TOP;
-  return { group, legs, paint, height, centre: (height - (esp ? ESP32_LIFT : 0)) / 2, front: true, wide: length / 2 + 6, reach: width / 2 + 7, snug: width / 2 + 3 };
+  return { group, legs, paint, height, centre: (height - (esp ? ESP32_LIFT : 0)) / 2, front: true, wide: length / 2 + (type === 'HAT40' ? 0.6 : 6), reach: width / 2 + 7, snug: width / 2 + 3 };
 }
 
 // How far the camera zooms out at most.

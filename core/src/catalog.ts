@@ -47,6 +47,7 @@ const VIEWS: Record<PackageType, string> = {
   UNO: 'TOP_VIEW',
   DEVKITC: 'TOP_VIEW',
   'DEVKIT-V1': 'TOP_VIEW',
+  HAT40: 'TOP_VIEW',
 };
 
 // What each piece of a chip is, for chips drawn one symbol at a time.
@@ -129,6 +130,9 @@ export interface CatalogEntry {
   outputVolts?: number;
   // Controllers: the USB socket it is powered and programmed through ("Mini-B").
   usb?: string;
+  // Controllers that are computers of their own, such as a Raspberry Pi: the power supply that runs
+  // them. They have this in place of `usb`, and are shut down before any wire is touched.
+  ownSupply?: string;
   package: Package;
   pins: CatalogPin[];
   limits?: {
@@ -187,7 +191,10 @@ export function checkEntry(raw: unknown): CatalogEntry {
   if ((e.family === 'mosfet' || e.family === 'jfet') && e.polarity !== 'n' && e.polarity !== 'p') fail(id, 'a FET has an n or p channel');
   if (e.outputVolts !== undefined && (e.family !== 'regulator' || !Number.isFinite(e.outputVolts))) fail(id, 'only a regulator has outputVolts');
   if (e.family === 'display' && e.common !== 'anode' && e.common !== 'cathode') fail(id, 'a display has a common anode or cathode');
-  if ((e.family === 'controller') !== (typeof e.usb === 'string' && e.usb !== '')) fail(id, 'a controller, and only a controller, says which USB socket it has');
+  const powered = [e.usb, e.ownSupply].filter((x) => x !== undefined);
+  if (powered.length !== Number(e.family === 'controller') || powered.some((x) => typeof x !== 'string' || !x)) {
+    fail(id, 'a controller, and only a controller, says which USB socket it has or which supply of its own');
+  }
   if (!Array.isArray(e.pins) || e.pins.length !== count) {
     fail(id, `package has ${count} pins but ${e.pins?.length ?? 0} are listed`);
   }
