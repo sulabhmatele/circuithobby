@@ -1,12 +1,12 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readCatalogFiles } from '../catalog-files.ts';
-import { claudeCodeState, lookWithClaudeCode, planWithClaudeCode } from '../claude-code.ts';
+import { claudeCodeState, lookWithClaudeCode, planWithClaudeCode, startOf } from '../claude-code.ts';
 import { onThisComputer } from '../dev.ts';
 import { handlePlan, PlanFailed } from '../plan.ts';
 import type { PlanStep } from '../protocol.ts';
@@ -59,6 +59,21 @@ test('it says whether Claude Code is there and signed in', async () => {
   assert.equal(await claudeCodeState(claude([{ loggedIn: false }]).program), 'signed-out');
   assert.equal(await claudeCodeState(claude(['what?']).program), 'signed-out');
   assert.equal(await claudeCodeState(join(dir, 'not-there')), 'missing');
+});
+
+test('on Windows it is found where npm or its installer puts it, and started without a shell', () => {
+  const [npm, own, none] = ['npm', 'own', 'none'].map((name) => join(dir, name));
+  for (const folder of [npm, own, none]) mkdirSync(folder);
+  const on = (...folders: string[]) => startOf('claude', { windows: true, path: folders.join(';'), separator: ';' });
+  // As npm writes them, for a script and for a program.
+  writeFileSync(join(npm, 'claude.cmd'), '@ECHO off\r\nIF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n)\r\nendLocal & "%_prog%"  "%dp0%\\node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n');
+  assert.deepEqual(on(none, npm), [process.execPath, join(npm, 'node_modules', '@anthropic-ai', 'claude-code', 'cli.js')]);
+  writeFileSync(join(npm, 'claude.cmd'), '@ECHO off\r\n"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe"   %*\r\n');
+  assert.deepEqual(on(npm), [join(npm, 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe')]);
+  writeFileSync(join(own, 'claude.exe'), '');
+  assert.deepEqual(on(own, npm), [join(own, 'claude.exe')]);
+  assert.deepEqual(on(none), ['claude']);
+  assert.deepEqual(startOf('claude', { windows: false }), ['claude']);
 });
 
 test('the plan that its tools took reaches the user, and the program is stopped', async () => {
