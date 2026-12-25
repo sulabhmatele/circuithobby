@@ -115,6 +115,7 @@ function supplyLine(item: LibraryItem): string | undefined {
   const volts = chip?.limits?.supplyVolts;
   if (chip?.family === 'controller') {
     const pin = chip.pins.find((p) => p.type === 'supply' && p.volts === undefined)?.name ?? 'VIN';
+    if (chip.ownSupply) return `<strong>${esc(chip.ownSupply)}</strong>`;
     return `<strong>USB</strong>, ${esc(chip.usb ?? '')}${volts ? `, or <strong>${volts.min} to ${volts.max} V</strong> on ${esc(pin)}` : ''}`;
   }
   if (!chip || !volts) return undefined;

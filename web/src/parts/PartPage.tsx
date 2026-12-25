@@ -3,6 +3,7 @@
 // only AI so far.
 
 import { useState } from 'react';
+import { cameraGuide } from '../../../core/src/cameras.ts';
 import { No3D } from '../No3D.tsx';
 import { isUpright } from '../phone.ts';
 import { has3D } from '../scene/has3d.ts';
@@ -62,6 +63,45 @@ function Sources({ item }: { item: LibraryItem }) {
           : {basic.reference}.
         </p>
       )}
+    </details>
+  );
+}
+
+// Which cameras go on the board, with which cable and what to set, folded away until asked for.
+function Cameras({ id }: { id: string }) {
+  const guide = cameraGuide(id);
+  if (!guide) return null;
+  return (
+    <details className="fold">
+      <summary>Connect a Raspberry Pi camera</summary>
+      <p>
+        {guide.connector}. {guide.cable}
+      </p>
+      <ul>
+        {guide.cameras.map((c) => (
+          <li key={c.camera}>
+            <strong>{c.camera}</strong> ({c.sensor}): {c.works === 'yes' ? 'works.' : 'needs another driver.'}
+            {c.note && ` ${c.note}`}
+          </li>
+        ))}
+      </ul>
+      <ol>
+        {guide.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <p>
+        From{' '}
+        {guide.sources.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && ', '}
+            <a href={s.url} target="_blank" rel="noreferrer">
+              {s.title}
+            </a>
+          </span>
+        ))}
+        .
+      </p>
     </details>
   );
 }
@@ -132,7 +172,7 @@ export function PartPage({ item, onBack, onReview }: { item: LibraryItem; onBack
         </div>
         {chip?.family === 'controller' ? (
           <p className="part-volts">
-            <strong>USB</strong>, {chip.usb}
+            {chip.ownSupply ? <strong>{chip.ownSupply}</strong> : <><strong>USB</strong>, {chip.usb}</>}
             {volts && (
               <>
                 , or <strong>{`${volts.min} to ${volts.max} V`}</strong> on {chip.pins.find((p) => p.type === 'supply' && p.volts === undefined)?.name ?? 'VIN'}
@@ -176,6 +216,7 @@ export function PartPage({ item, onBack, onReview }: { item: LibraryItem; onBack
         ) : (
           legList
         )}
+        {chip && <Cameras id={chip.id} />}
         <Sources item={item} />
         {reporting ? (
           <ReportForm item={item} leg={chosen} onClose={() => setReporting(false)} />

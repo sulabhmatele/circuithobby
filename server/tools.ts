@@ -7,7 +7,7 @@ import { askGround } from '../core/src/ask-ground.ts';
 import { askPower } from '../core/src/ask-power.ts';
 import type { PowerAsk, PowerChoice } from '../core/src/ask-power.ts';
 import { groundToMinus } from '../core/src/battery.ts';
-import { malePins } from '../core/src/beside.ts';
+import { headerOnly, malePins } from '../core/src/beside.ts';
 import { printedHole, printedRow } from '../core/src/board.ts';
 import type { Hole, Lettering, Point, RowLetter } from '../core/src/board.ts';
 import { checkedBy, createCatalog } from '../core/src/catalog.ts';
@@ -746,7 +746,7 @@ async function planBreadboard(args: Obj, { library: { catalog }, site, check = v
     ...(flat ? { lengths: LENGTHS } : {}),
     supplies: placement.supplies.map((s) => {
       const rail = railOf(s, placement);
-      return { net: s.net, volts: s.volts, ...(rail ? { rail } : {}), ...(s.by ? { from: `${s.by}, over USB` } : {}) };
+      return { net: s.net, volts: s.volts, ...(rail ? { rail } : {}), ...(s.by ? { from: placement.beside.some((b) => b.ref === s.by && headerOnly(b.package.type)) ? s.by : `${s.by}, over USB` } : {}) };
     }),
     chips: placement.ics.map((ic) => ({ ref: ic.ref, part: ic.part, pins: ic.pins.map((p) => ({ number: p.number, name: p.name, hole: hole(p.hole) })) })),
     parts: placement.parts.map((p) => ({ ref: p.ref, kind: p.kind, ...(p.value ? { value: p.value } : {}), legs: p.legs.map((l) => ({ pin: l.pin, hole: hole(l.hole) })) })),

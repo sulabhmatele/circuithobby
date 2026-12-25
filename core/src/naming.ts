@@ -74,8 +74,8 @@ const ESP32_ALSO: Record<number, string[]> = {
   39: ['VN', 'SVN', 'SENSORVN'],
 };
 
-// The GPIOs a Raspberry Pi Pico brings out to its pins.
-const PICO_GPS = [...Array.from({ length: 23 }, (_, n) => n), 26, 27, 28];
+// The GPIOs a Raspberry Pi Pico or a Raspberry Pi brings out to its pins (23 to 25 only on a Pi).
+const PICO_GPS = Array.from({ length: 29 }, (_, n) => n);
 
 // Other names that schematics and simulators print for a pin. On a chip they tell that the label
 // agrees with the pin number printed beside it; without a number they only propose a pin, which

@@ -31,6 +31,7 @@ import { plainLegs } from './legs.ts';
 import { arch, archPoints, closest, springPath, springPoints, wire } from './metal.ts';
 import { buildPart, capacitanceText, LED_HEX } from './part.ts';
 import { buildEsp32, ESP32_HEADER } from './esp32.ts';
+import { buildHeader40 } from './header40.ts';
 import { buildUno, UNO_SOCKET_TOP, UNO_TOP } from './uno.ts';
 import { FINISH_MS } from './finish.ts';
 import { nearSpan } from './follow.ts';
@@ -1615,7 +1616,7 @@ export class BoardScene {
       return g;
     }
     // The right way up, standing on its pins.
-    const board = buildEsp32(this.kit, type, b.pins, materials, plainLegs(this.kit, materials), tip);
+    const board = type === 'HAT40' ? buildHeader40(this.kit, b.pins, materials, plainLegs(this.kit, materials), tip) : buildEsp32(this.kit, type, b.pins, materials, plainLegs(this.kit, materials), tip);
     board.position.set(BESIDE[type].left, TABLE, BESIDE[type].top);
     g.add(board);
     return g;

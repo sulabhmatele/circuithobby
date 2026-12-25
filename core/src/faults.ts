@@ -43,12 +43,14 @@ export interface FaultInput {
   supply: string[];
   // The microcontroller boards.
   boards: string[];
+  // Those of them that are computers with a supply of their own, such as a Raspberry Pi.
+  computers?: string[];
 }
 
 // The first of these that is short enough, or the last: a name can be of any length.
 const fit = (...said: string[]): string => said.find((s) => s.length <= LONGEST_CHECK) ?? said.at(-1)!;
 
-export function faultChecks({ placement, catalog, steps, name, faces, first, supply, boards }: FaultInput): FaultCheck[] {
+export function faultChecks({ placement, catalog, steps, name, faces, first, supply, boards, computers = [] }: FaultInput): FaultCheck[] {
   const stepOf = (type: 'ic' | 'part' | 'jumper', id: string): number | undefined => {
     const i = steps.findIndex((s) => s.item?.type === type && s.item.id === id);
     return i < 0 ? undefined : i;
@@ -116,7 +118,7 @@ export function faultChecks({ placement, catalog, steps, name, faces, first, sup
         }),
       all: 'Each rail with a gap in the middle has a wire across it.',
     },
-    { lines: boards.map((ref) => ({ text: fit(`${ref}: your program is uploaded.`, 'Your program is uploaded.'), step: powerOn })), all: 'Your program is uploaded to each board.' },
+    { lines: boards.map((ref) => ({ text: computers.includes(ref) ? fit(`${ref}: your program is running, with the right pin numbers.`, 'Your program is running.') : fit(`${ref}: your program is uploaded.`, 'Your program is uploaded.'), step: powerOn })), all: computers.length ? 'Your program is running on each board.' : 'Your program is uploaded to each board.' },
     // The parts that work one way round only.
     twoLegged(['led'], 'LEDs', 'each long leg is in the hole its step says', (at) => `long leg in ${at('A')}, short leg in ${at('K')}`),
     twoLegged(['capacitor-polarized'], 'Tall capacitors', 'each stripe (minus) is in the hole its step says', (at) => `stripe (minus) in ${at('-')}, plus in ${at('+')}`),

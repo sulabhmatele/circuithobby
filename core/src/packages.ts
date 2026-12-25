@@ -74,6 +74,11 @@ export const PACKAGES = {
   // A DOIT ESP32 DevKit V1, 51 x 28 mm, beside the breadboard too: two rows of fifteen pins,
   // 25.4 mm apart, J1 1-15 as 1-15 and J2 1-15 as 16-30, numbered as its schematic numbers them.
   'DEVKIT-V1': { pins: 30 },
+  // The 40-pin header of a single-board computer such as a Raspberry Pi or a Jetson: two rows of
+  // twenty pins that point up, 2.54 mm apart both ways, odd numbers in one row and even ones in the
+  // other. Only the header is drawn, beside the breadboard: the boards round it differ, and what
+  // the wires need is the number of the pin.
+  HAT40: { pins: 40 },
 } as const;
 
 export type PackageType = keyof typeof PACKAGES;
@@ -102,8 +107,8 @@ const MIDDLE = (rowY('e') + rowY('f')) / 2;
 export const isChip = (p: Package): boolean => p.type === 'DIP' || p.type === 'SOIC';
 
 // Boards that don't go on the breadboard at all, but beside it.
-export type BesidePackage = 'UNO' | 'DEVKITC' | 'DEVKIT-V1';
-export const isBeside = (type: PackageType): type is BesidePackage => type === 'UNO' || type === 'DEVKITC' || type === 'DEVKIT-V1';
+export type BesidePackage = 'UNO' | 'DEVKITC' | 'DEVKIT-V1' | 'HAT40';
+export const isBeside = (type: PackageType): type is BesidePackage => type === 'UNO' || type === 'DEVKITC' || type === 'DEVKIT-V1' || type === 'HAT40';
 
 // The others, each with a body of its own on the breadboard.
 export type DevicePackage = Exclude<PackageType, 'DIP' | 'SOIC' | BesidePackage>;
