@@ -786,6 +786,8 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .make-go:disabled { opacity: 0.5; }
 .key-panel { border-top: 1px solid var(--line); padding-top: 14px; font-size: 15px; }
 .key-panel[data-has] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.claude-code-steps { margin: 8px 0 10px; padding-left: 22px; line-height: 1.6; }
+.claude-code-steps code { white-space: nowrap; padding: 2px 6px; border-radius: 6px; background: var(--bg); font-family: var(--mono); font-size: 14px; }
 .key-panel summary { font-weight: 600; cursor: pointer; }
 .key-panel form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .key-row { display: flex; gap: 8px; }

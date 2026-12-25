@@ -20,6 +20,9 @@ If you add your own Anthropic API key, your browser sends the key, your words an
 Anthropic, and photos of schematics too. None of it goes through our server. The key is kept in your browser until you close the tab, or until
 you remove it if you tick "Remember it on this device". Anthropic's terms for your own account apply.
 
+If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
+Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.
+
 ## Shared links and community posts
 
 When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it

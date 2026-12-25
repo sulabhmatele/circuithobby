@@ -9,7 +9,12 @@ export interface ReadStatus {
   ready: boolean;
   // There is a place for photos that people choose to give.
   keep?: boolean;
+  // Only on a site that someone runs on their own computer, and only for them: whether the Claude Code
+  // there can be used. With 'ready' it is used, and no key is.
+  claudeCode?: ClaudeCodeState;
 }
+
+export type ClaudeCodeState = 'ready' | 'signed-out' | 'missing';
 
 export interface ReadRequest {
   // A JPEG, in base64.
@@ -38,8 +43,9 @@ export interface PlanRequest {
 export type PlanStep = 'thinking' | 'parts' | 'checking' | 'mending';
 
 // key, credit: the provider won't take the key, or it has no credit left. refused: the model declined.
-// stuck: it found no circuit that passes the checks.
-export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'failed';
+// stuck: it found no circuit that passes the checks. signed-out, plan-limit: Claude Code on one's own
+// computer isn't signed in, or its plan is used up for now.
+export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'failed';
 
 export interface Finding {
   severity: string;

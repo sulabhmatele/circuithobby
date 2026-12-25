@@ -108,6 +108,8 @@ async function find(): Promise<Readers> {
   try {
     const response = await fetch(API, { signal: AbortSignal.timeout(5000) });
     const status: ReadStatus = await response.json();
+    // They may sign in to Claude Code meanwhile: ask again next time.
+    if (status.claudeCode && !status.ready) found = undefined;
     return response.ok && status.ready === true ? { ...BUILT_IN, keep: status.keep === true } : DEMO;
   } catch {
     // No server, or no connection just now: ask again next time.

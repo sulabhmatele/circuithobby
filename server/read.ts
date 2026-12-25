@@ -5,7 +5,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { READING_PROMPT, READING_SCHEMA, TURN_PROMPT, TURN_SCHEMA } from '../core/src/reading-prompt.ts';
-import type { Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
+import type { ClaudeCodeState, Look, ReadAnswer, ReadError, ReadStatus } from './protocol.ts';
 
 export interface ReadEnv {
   ANTHROPIC_API_KEY?: string;
@@ -23,6 +23,10 @@ export interface ReadOptions {
   take: (look: Look) => Promise<boolean>;
   // There is a place for photos that people choose to give.
   keep?: boolean;
+  // Looks another way than with a key: with Claude Code, on one's own computer (dev.ts).
+  instead?: (picture: { image: string; look: Look }, options: { env: ReadEnv; signal: AbortSignal; log?: (line: string) => void }) => Promise<ReadAnswer>;
+  // How Claude Code stands on this computer. Only there.
+  claudeCode?: ClaudeCodeState;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -163,16 +167,17 @@ export async function lookAt(
 
 export async function handleRead(request: Request, env: ReadEnv, options: ReadOptions): Promise<Response> {
   const key = env.ANTHROPIC_API_KEY?.trim();
-  if (request.method === 'GET') return answer({ ready: !!key, keep: !!options.keep });
+  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, keep: !!options.keep, ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}) });
   if (request.method !== 'POST') return answer({ error: 'bad-request' }, 405);
   if (!fromHere(request)) return answer({ error: 'bad-request' }, 403);
-  if (!key) return fail('off');
+  if (!key && !options.instead) return fail('off');
   const picture = await pictureIn(request);
   if (!picture) return fail('bad-request');
   if (!(await options.take(picture.look))) return fail('limit');
 
+  const how = { env, signal: request.signal, log: options.log };
   // The address and the key are named here, so that nothing else set on the machine can stand in for them.
-  const client = new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch: options.fetch, maxRetries: 1, timeout: TIMEOUT });
-  const read = await lookAt(client, picture, { env, signal: request.signal, log: options.log });
+  const client = () => new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch: options.fetch, maxRetries: 1, timeout: TIMEOUT });
+  const read = await (options.instead ? options.instead(picture, how) : lookAt(client(), picture, how));
   return 'error' in read ? fail(read.error) : answer(read);
 }
