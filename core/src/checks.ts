@@ -62,7 +62,16 @@ export interface CheckResult {
     | 'SWITCH_INPUT_FLOATING'
     // It runs from the wall socket, or from a voltage too high to touch (mains.ts).
     | 'MAINS'
-    | 'HIGH_VOLTAGE';
+    | 'HIGH_VOLTAGE'
+    // Found by working out the voltages and currents (simulate.ts).
+    | 'SHORT'
+    | 'PIN_OVERLOADED'
+    | 'PIN_OVERVOLTAGE'
+    | 'TRANSISTOR_OVERLOADED'
+    | 'TRANSISTOR_HOT'
+    | 'TRANSISTOR_HALF_ON'
+    | 'GATE_VOLTAGE_LOW'
+    | 'REGULATOR_HOT';
   // What is wrong, then what to do, in the fewest plain words: 60 characters or so, never over 90.
   // Why it is wrong is said here beside each check, not to the student.
   message: string;
@@ -79,7 +88,7 @@ const THROUGH = new Set<Family>(['switch', 'button', 'dipswitch', 'potentiometer
 const SWITCHES = new Set<Family>(['switch', 'button', 'dipswitch']);
 
 // The size of resistor found in lab kits, and the bigger ones sold for a breadboard.
-const LAB_RESISTOR_WATTS = 0.25;
+export const LAB_RESISTOR_WATTS = 0.25;
 const BIGGER_RESISTOR_WATTS = [0.5, 1, 2, 3, 5];
 
 // The voltage across a standard 5 mm LED of each colour: `low` the least it has, at a fraction of
@@ -89,7 +98,7 @@ const BIGGER_RESISTOR_WATTS = [0.5, 1, 2, 3, 5];
 // datasheets, maximum forward voltage at 20 mA: super-bright red 2.5 V (WP7113SRD), true green
 // 4.1 V (WP7113ZGC), blue 4.0 V with 3.3 V typical (WP7113QBC); white and UV LEDs are the same
 // kind of chip as blue.
-interface Drop {
+export interface Drop {
   low: number;
   typ: number;
   high: number;
@@ -126,14 +135,14 @@ function colourOf(value: string | undefined): string | undefined {
   const words = [...text.matchAll(COLOUR_WORDS)].map((m) => m[1]);
   return words.length && words.every((w) => LED_DROPS[w] === LED_DROPS[words[0]]) ? words[0] : undefined;
 }
-const ledDrop = (value: string | undefined): Drop => LED_DROPS[colourOf(value) ?? ''] ?? ANY_LED;
+export const ledDrop = (value: string | undefined): Drop => LED_DROPS[colourOf(value) ?? ''] ?? ANY_LED;
 
 // A standard 5 mm LED is made for about 20 mA, and its datasheet allows 25 to 30 mA at most for a
 // steady current (absolute maximum rating). Below about 0.1 mA it looks off in a lit room, or
 // glows only very faintly.
 const LED_MILLIAMPS = 20;
-const LED_MOST_MILLIAMPS = 30;
-const LED_LEAST_MILLIAMPS = 0.1;
+export const LED_MOST_MILLIAMPS = 30;
+export const LED_LEAST_MILLIAMPS = 0.1;
 // For the least current an LED can get: resistors up to 5 % above their value, and the LED's own
 // resistance, which at high currents adds up to about 20 ohms for a 5 mm LED. Above the 20 mA its
 // voltage is given for, that resistance is what makes the voltage grow with the current.
@@ -148,7 +157,7 @@ const BRIGHT_MILLIAMPS = 10;
 // The most a controller board's pin gives way under load, as a resistance in series: an ATmega328P's
 // pin falls at most 0.8 V short of 5 V giving 20 mA, and at most 0.9 V above ground taking 20 mA
 // (40 and 45 Ω; Microchip ATmega328P datasheet, DC characteristics); an ESP32's falls less.
-const BOARD_PIN_OHMS = 50;
+export const BOARD_PIN_OHMS = 50;
 
 // The resistor values sold in every kit (the E12 series), in one decade.
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10];
@@ -190,13 +199,13 @@ const timersOf = (entry: CatalogEntry): string[] =>
 // Bipolar 555s. At the 100 to 200 mA their output can give, its voltage falls up to about 2.5 V
 // short of the supply or of ground (TI NE555 and NE556 datasheets, high- and low-level output
 // voltage); 3 V leaves room. A CMOS 555's output gives much less current, which can't be told.
-const BIPOLAR_TIMERS = new Set(['NE555P', 'NE556N']);
+export const BIPOLAR_TIMERS = new Set(['NE555P', 'NE556N']);
 const TIMER_DROP = 3;
 // Typically, high, at the tens of milliamps an LED takes, it gives about 1.5 V less than its supply;
 // low, next to nothing above ground. The TI NE555 datasheet's high-level output voltage table gives
 // only a typical 1.7 V less at 100 mA (13.3 V on 15 V); that it is a little less at tens of
 // milliamps is read off its typical curve (figure 5-4), not a table value.
-const TIMER_HIGH_DROP = 1.5;
+export const TIMER_HIGH_DROP = 1.5;
 
 // Logic chips, 74 and 4000 series, whose outputs drive their wire high and low. Not those whose
 // outputs can be switched off (3-state) or only pull down, which their description says, nor these,

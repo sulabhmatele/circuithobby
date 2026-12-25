@@ -1,0 +1,47 @@
+{
+  "name": "Raspberry Pi reaction game",
+  "about": "The LED goes out after a while. Who presses first wins.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from random import uniform",
+      "from time import sleep",
+      "from gpiozero import LED, Button",
+      "",
+      "led = LED(17)",
+      "left = Button(27)",
+      "right = Button(22)",
+      "",
+      "led.on()",
+      "sleep(uniform(3, 8))",
+      "led.off()",
+      "while True:",
+      "    if left.is_pressed:",
+      "        print(\"Left wins\")",
+      "        break",
+      "    if right.is_pressed:",
+      "        print(\"Right wins\")",
+      "        break"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Raspberry Pi reaction game",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "S2", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "green" }
+    ],
+    "nets": [
+      { "name": "B1", "pins": ["U1.GP27", "S1.1"] },
+      { "name": "B2", "pins": ["U1.GP22", "S2.1"] },
+      { "name": "PIN", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "S2.3", "D1.K"] }
+    ]
+  }
+}

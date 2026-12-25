@@ -1,0 +1,29 @@
+{
+  "name": "Night light",
+  "about": "The LED comes on by itself when it gets dark. A transistor does the work, so it needs no program.",
+  "notes": [
+    "A smaller R1 makes it come on in brighter light, a bigger one only when it is darker."
+  ],
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Night light",
+    "supplies": [
+      { "net": "VCC", "volts": 9 },
+      { "net": "GND", "volts": 0 }
+    ],
+    "parts": [
+      { "ref": "R1", "kind": "resistor", "value": "47k" },
+      { "ref": "R2", "kind": "photoresistor" },
+      { "ref": "R3", "kind": "resistor", "value": "470" },
+      { "ref": "D1", "kind": "led", "value": "white" },
+      { "ref": "Q1", "kind": "ic", "part": "BC547" }
+    ],
+    "nets": [
+      { "name": "VCC", "pins": ["R1.1", "R3.1"] },
+      { "name": "BASE", "pins": ["R1.2", "R2.1", "Q1.B"] },
+      { "name": "LED", "pins": ["R3.2", "D1.A"] },
+      { "name": "COLLECTOR", "pins": ["D1.K", "Q1.C"] },
+      { "name": "GND", "pins": ["R2.2", "Q1.E"] }
+    ]
+  }
+}

@@ -4,7 +4,6 @@ import type { Circuit } from '../../../core/src/circuit.ts';
 import { askGround, markGround } from '../../../core/src/ask-ground.ts';
 import { askPower, givePower } from '../../../core/src/ask-power.ts';
 import type { PowerAsk, PowerChoice } from '../../../core/src/ask-power.ts';
-import { electricalChecks } from '../../../core/src/checks.ts';
 import type { CheckResult } from '../../../core/src/checks.ts';
 import { wireNamed } from '../../../core/src/compare.ts';
 import { pinsInWords } from '../../../core/src/describe.ts';
@@ -13,6 +12,7 @@ import { isMainsNote } from '../../../core/src/files.ts';
 import { notChecked } from '../../../core/src/findings.ts';
 import type { FileKind } from '../../../core/src/import.ts';
 import { listed } from '../../../core/src/naming.ts';
+import { allChecks } from '../../../core/src/simulate.ts';
 import { circuitsIn, only } from '../../../core/src/split.ts';
 import { buildWith, describeChoice, missingChips, needsAdapter, swapChip } from '../../../core/src/stand-in.ts';
 import { supplyIssues, validateCircuit } from '../../../core/src/validate.ts';
@@ -39,6 +39,7 @@ import type { PartGeo } from './schematic.ts';
 import { Schematic } from './Schematic.tsx';
 import { inPhotoOrder, seenAll, seenAt, seenNear, stackedBetter } from './seen.ts';
 import type { Spot } from './seen.ts';
+import { TryIt } from './TryIt.tsx';
 import { UndoRedo } from './UndoRedo.tsx';
 import { useEditor } from './useEditor.ts';
 import type { Unsure } from '../work.ts';
@@ -156,7 +157,7 @@ export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, e
   // Mains is said by the checks. A file opened before the circuit itself kept it has it in its notes.
   const mains = (notes ?? []).find(isMainsNote);
   const checks = useMemo((): CheckResult[] => {
-    const found = electricalChecks(circuit, catalog);
+    const found = allChecks(circuit, catalog);
     return dangersFirst(!mains || found.some((x) => x.code === 'MAINS') ? found : [{ severity: 'danger', code: 'MAINS', message: mains, refs: [] }, ...found]);
   }, [circuit, mains]);
   const [askKey, setAskKey] = useState<string>();
@@ -736,6 +737,8 @@ export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, e
             <FindingList unchecked={said.unchecked} onPick={pickFound} />
           </div>
         )}
+
+        {!editing && end && !waiting && !issues.length && <TryIt circuit={circuit} />}
 
         {!editing && (
           <div className="actions check-actions">
