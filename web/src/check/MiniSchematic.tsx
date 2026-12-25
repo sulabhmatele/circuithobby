@@ -16,13 +16,21 @@ export const SCAN_MS = 2600;
 export interface Lit {
   ref?: string;
   net?: string;
+  // Every wire of these nets, and the parts that are not there yet, drawn faint.
+  nets?: ReadonlySet<string>;
+  later?: ReadonlySet<string>;
 }
 
 export function MiniSchematic({ circuit, scan = false, lit, least, power = true }: { circuit: Circuit; scan?: boolean; lit?: Lit; least?: { w: number; h: number }; power?: boolean }) {
   // Doubts are a question for the Check screen; a preview shows the plain circuit.
   const drawing = useMemo(() => drawSchematic({ ...circuit, doubts: undefined }, catalog, false, { power }), [circuit, power]);
   const netOf = useMemo(() => new Map(circuit.nets.flatMap((n) => n.pins.map((p) => [p, n.name] as const))), [circuit]);
-  const glows = (pin: string) => (lit?.net !== undefined && netOf.get(pin) === lit.net ? 'lit' : undefined);
+  const glows = (pin: string) => {
+    const net = netOf.get(pin);
+    if (net === undefined || !lit) return undefined;
+    if (net === lit.net || lit.nets?.has(net)) return 'lit';
+    return undefined;
+  };
   // The picture ends where the drawing does, so it is as big as its place allows.
   const all = useRef<SVGGElement>(null);
   const [v, setView] = useState(drawing.view);
@@ -39,7 +47,7 @@ export function MiniSchematic({ circuit, scan = false, lit, least, power = true 
     <svg className="sch mini" viewBox={`${v.minX} ${v.minY} ${w} ${h}`} role="img" aria-label={`Schematic: ${circuit.title}`}>
       <g ref={all}>
         {drawing.wires.map((wire, i) => (
-          <polyline key={i} className={glows(wire.pins[0])} points={wire.points.map((p) => `${p.x},${p.y}`).join(' ')} />
+          <polyline key={i} className={glows(wire.pins[0]) ?? (wire.pins.some((p) => lit?.later?.has(p.slice(0, p.indexOf('.')))) ? 'later' : undefined)} points={wire.points.map((p) => `${p.x},${p.y}`).join(' ')} />
         ))}
         {drawing.dots.map((d, i) => (
           <circle key={i} cx={d.x} cy={d.y} r={3} className="sch-dot" />
@@ -55,7 +63,7 @@ export function MiniSchematic({ circuit, scan = false, lit, least, power = true 
         {drawing.parts.map((g) => {
           const middle = ((g.box.minY + g.box.maxY) / 2 - v.minY) / h;
           return (
-            <g key={g.key} className={lit?.ref === g.part.ref ? 'lit' : undefined}>
+            <g key={g.key} className={lit?.ref === g.part.ref ? 'lit' : lit?.later?.has(g.part.ref) ? 'later' : undefined}>
               <PartSymbol g={g} drawing={drawing} />
               {scan && (
                 <rect

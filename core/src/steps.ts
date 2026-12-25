@@ -8,7 +8,7 @@ import { fromUsb, headerOnly, malePins, whereOn } from './beside.ts';
 import { batteryPower, batteryVolts } from './battery.ts';
 import { withBoardPower } from './boards.ts';
 import { leftOpen } from './circuit.ts';
-import type { Circuit, PartKind } from './circuit.ts';
+import type { Circuit, Part, PartKind } from './circuit.ts';
 import { checkedBy } from './catalog.ts';
 import type { Catalog, CatalogEntry, Family } from './catalog.ts';
 import { BOTTOM_ROWS, DEFAULT_RAIL_ORDER, flatLine, halfOf, hole, pointKey, printedHole, printedRow, railHalf, rowY, TOP_ROWS } from './board.ts';
@@ -877,6 +877,10 @@ function icItem(entry: CatalogEntry, value?: string): KitItem {
   const label = entry.family === 'potentiometer' && value ? `${ohms !== undefined ? formatOhms(ohms) : value} potentiometer` : entry.family === 'button' ? 'Push button' : entry.family === 'switch' ? 'Slide switch' : entry.family === 'dipswitch' ? `DIP switch, ${entry.pins.length / 2} ways (${entry.partNumber})` : entry.family === 'buzzer' ? 'Buzzer' : entry.family === 'speaker' ? 'Speaker' : entry.partNumber;
   return { kind: entry.family ?? 'ic', ...(entry.family ? { pack: entry.package.type } : {}), label, count: 1 };
 }
+
+// Any part of a circuit as it is on the parts list, before it is laid out.
+export const listItem = (p: Part, catalog: Catalog): KitItem =>
+  p.kind === 'ic' ? icItem(catalog.entry(p.part ?? '')!, p.value) : p.kind === 'battery' ? batteryItem(p.value) : partItem(p.kind, p.value);
 
 // A hole nothing is in, on the same strip as this pin: the one nearest the edge of the board.
 function freeHole(pin: string, placement: Placement, given = new Set<string>()): Hole | undefined {

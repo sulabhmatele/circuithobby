@@ -22,7 +22,7 @@ function Away({ href, children }: { href: string; children: string }) {
 
 // Brand and links on top, then who made it, what it is based on and its license. The license asks for
 // these last lines (NOTICE.md): a changed version keeps them and adds its own.
-export function Footer({ onExample, onDraw, onHow, onParts }: { onExample: () => void; onDraw: () => void; onHow: () => void; onParts: () => void }) {
+export function Footer({ onProjects, onDraw, onParts }: { onProjects: () => void; onDraw: () => void; onParts: () => void }) {
   return (
     <footer className="site-footer">
       <div className="foot-card">
@@ -32,15 +32,14 @@ export function Footer({ onExample, onDraw, onHow, onParts }: { onExample: () =>
               <Logo size={42} />
               <span className="wordmark">CircuitHobbyHub</span>
             </div>
-            <p>From the parts you have to a working circuit: pick, describe or draw it, check it, try it, build it step by step. Free and open source.</p>
+            <p>From an idea to a working circuit: say it, shop for it, build it step by step. Free and open source.</p>
           </div>
           <nav className="foot-cols" aria-label="Footer">
             <div>
               <div className="foot-h">Build</div>
-              <button onClick={onExample}>Try the example</button>
+              <button onClick={onProjects}>Ready projects</button>
               <button onClick={onDraw}>Draw a circuit</button>
               <a href="/schematic-checker">Schematic check</a>
-              <button onClick={onHow}>How it works</button>
               <button onClick={onParts}>Parts</button>
             </div>
             <div>

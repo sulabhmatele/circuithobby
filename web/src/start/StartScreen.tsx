@@ -1,58 +1,57 @@
-import type { Circuit } from '../../../core/src/circuit.ts';
-import { examples } from '../samples.ts';
+import type { Plan } from '../../../server/protocol.ts';
 import { Footer } from '../Footer.tsx';
-import { GitHubStar } from '../GitHubStar.tsx';
-import { Boards } from './Boards.tsx';
-import { HowItWorks } from './HowItWorks.tsx';
-import { LedProject } from './LedProject.tsx';
-import { Modes } from './Modes.tsx';
+import { MakeScreen } from '../make/MakeScreen.tsx';
+import { projects } from '../projects/all.ts';
+import { ProjectCard } from '../projects/ProjectCard.tsx';
+import type { Project } from '../projects/projects.ts';
 import { SchematicDrop } from './SchematicDrop.tsx';
 
 interface Props {
-  onExample: (circuit: Circuit) => void;
-  // Goes straight to the 3D build.
-  onBuildExample: (circuit: Circuit) => void;
+  onPlan: (plan: Plan) => void;
+  onProject: (project: Project) => void;
+  onProjects: () => void;
   onFiles: (files: File[]) => void;
   onDraw: () => void;
-  onMake: () => void;
-  onProjects: () => void;
-  onHow: () => void;
   onParts: () => void;
   imageError: string;
 }
 
-// The first screen: what it is for, beside the simplest project there is, played step by step. Under it,
-// everything someone can start from: their parts and board, their words, or a schematic they have.
-export function StartScreen({ onExample, onBuildExample, onFiles, onDraw, onMake, onProjects, onHow, onParts, imageError }: Props) {
-  const first = examples[0].circuit;
+// Shown here, one of each kind; the rest are a page further.
+const SHOWN = ['first-light', 'pi-traffic-light', 'night-light', 'arduino-thermometer', 'pico-dimmer', 'pi-reaction-game'];
+
+// The first screen: say what you want to make. Under it, projects that need no AI, and a way in for a
+// circuit someone already has.
+export function StartScreen({ onPlan, onProject, onProjects, onFiles, onDraw, onParts, imageError }: Props) {
+  const shown = SHOWN.flatMap((id) => projects.find((p) => p.id === id) ?? []);
   return (
-    <main className="start">
-      <section className="hero">
-        <div className="hero-say">
-          <h1>
-            <span>Got parts?</span> <span>Make something.</span>
-          </h1>
-          <p>Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked, tried out and built with you, step by step.</p>
-          <div className="hero-go">
-            <button className="btn next" onClick={onProjects}>
-              Find a project
-            </button>
-            <GitHubStar />
-          </div>
-          <Boards onProjects={onProjects} />
+    <main className="home">
+      <section className="home-top">
+        <div className="home-say">
+          <h1>Say it. Shop for it. Build it.</h1>
+          <p>Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire goes.</p>
         </div>
-        <LedProject onBuild={() => onBuildExample(first)} />
+        <MakeScreen onPlan={onPlan} />
       </section>
-      <section className="start-ways" aria-labelledby="ways-title">
-        <div className="how-head">
-          <h2 id="ways-title">Start your way</h2>
-          <p>With AI or without. Both go through the same checks.</p>
+      <section className="home-part" aria-labelledby="ready-title">
+        <div className="home-head">
+          <h2 id="ready-title">Or build one of these</h2>
+          <button onClick={onProjects}>All {projects.length} projects</button>
         </div>
-        <Modes onFiles={onFiles} onDraw={onDraw} onMake={onMake} onProjects={onProjects} />
+        <ul className="project-grid">
+          {shown.map((p) => (
+            <li key={p.id}>
+              <ProjectCard project={p} onOpen={() => onProject(p)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="home-part" aria-labelledby="own-title">
+        <div className="home-head">
+          <h2 id="own-title">Already have a circuit?</h2>
+        </div>
         <SchematicDrop onFiles={onFiles} onDraw={onDraw} error={imageError} />
       </section>
-      <HowItWorks />
-      <Footer onExample={() => onExample(first)} onDraw={onDraw} onHow={onHow} onParts={onParts} />
+      <Footer onProjects={onProjects} onDraw={onDraw} onParts={onParts} />
     </main>
   );
 }
