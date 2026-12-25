@@ -10,7 +10,9 @@
 
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { READING_PROMPT, TURN_PROMPT } from '../core/src/reading-prompt.ts';
@@ -36,11 +38,30 @@ function surroundings(): NodeJS.ProcessEnv {
   return env;
 }
 
+// How to start a program by its name. On Windows, npm installs it as a .cmd file, which only a shell can
+// start, and a shell would read what is in the arguments. So the program that file starts is
+// looked up in it and started itself.
+export function startOf(program: string, { windows = process.platform === 'win32', path = process.env.PATH ?? process.env.Path ?? '', separator = delimiter } = {}): [string, ...string[]] {
+  if (!windows || /[\\/]/.test(program)) return [program];
+  for (const folder of path.split(separator).filter(Boolean)) {
+    const exe = join(folder, `${program}.exe`);
+    if (existsSync(exe)) return [exe];
+    const cmd = join(folder, `${program}.cmd`);
+    if (!existsSync(cmd)) continue;
+    const inside = [...readFileSync(cmd, 'utf8').matchAll(/"%(?:~dp0|dp0%)\\?([^"%]+\.(?:exe|[cm]?js))"/gi)].map((m) => m[1]).filter((x) => !/^node\.exe$/i.test(x)).at(-1);
+    if (!inside) continue;
+    const file = join(folder, ...inside.split('\\'));
+    return /js$/i.test(file) ? [process.execPath, file] : [file];
+  }
+  return [program];
+}
+
 // Whether it is installed and signed in. Asks the program itself.
 export function claudeCodeState(program = 'claude'): Promise<ClaudeCodeState> {
   return new Promise((resolve) => {
     let said = '';
-    const child = spawn(program, ['auth', 'status'], { env: surroundings(), stdio: ['ignore', 'pipe', 'ignore'], timeout: 4000, windowsHide: true });
+    const [command, ...first] = startOf(program);
+    const child = spawn(command, [...first, 'auth', 'status'], { env: surroundings(), stdio: ['ignore', 'pipe', 'ignore'], timeout: 4000, windowsHide: true });
     child.stdout.on('data', (data) => (said += data));
     child.on('error', () => resolve('missing'));
     child.on('close', () => {
@@ -69,9 +90,10 @@ interface Run {
 async function* run({ program, args, images, text, time, signal }: Run): AsyncGenerator<Event> {
   let child: ChildProcess | undefined;
   try {
+    const [command, ...first] = startOf(program);
     child = spawn(
-      program,
-      ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence', ...args],
+      command,
+      [...first, '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence', ...args],
       { cwd: tmpdir(), env: surroundings(), stdio: ['pipe', 'pipe', 'ignore'], signal: AbortSignal.any([AbortSignal.timeout(time), ...(signal ? [signal] : [])]), windowsHide: true },
     );
     let missing = false;

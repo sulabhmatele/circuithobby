@@ -4,8 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node ../server/node-version.cjs",
     "dev": "vite",
+    "prebuild": "node ../server/node-version.cjs",
     "build": "tsc --noEmit && vite build && node build-pages.ts",
+    "prepreview": "node ../server/node-version.cjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -19,6 +22,6 @@
     "@types/three": "0.177.0",
     "@vitejs/plugin-react": "4.5.2",
     "typescript": "5.8.3",
-    "vite": "6.3.5"
+    "vite": "6.4.6"
   }
 }
