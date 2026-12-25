@@ -49,6 +49,12 @@ export const DrawIcon = () => (
   </svg>
 );
 
+export const MakeIcon = () => (
+  <svg {...icon} strokeWidth="1.6">
+    <path d="M2 2.8h10v6.6H7l-2.8 2.4V9.4H2zM4.6 5.2h4.8M4.6 7.2h3" />
+  </svg>
+);
+
 const BackIcon = () => (
   <svg {...icon} strokeWidth="1.8">
     <path d="M11.5 7h-9m3.7-3.7L2.5 7l3.7 3.7" />
@@ -57,7 +63,7 @@ const BackIcon = () => (
 
 interface Props {
   // The page on screen, if it is one of these.
-  at?: 'start' | 'draw' | 'parts' | 'community';
+  at?: 'start' | 'make' | 'draw' | 'parts' | 'community';
   // The circuit being worked on, while another page is open.
   circuit?: string;
   // The circuit on screen, while it is checked or built and can be shared; and whether it can be posted
@@ -65,13 +71,14 @@ interface Props {
   sharing?: { circuit: Circuit; community: boolean };
   onCircuit: () => void;
   onNew: () => void;
+  onMake: () => void;
   onDraw: () => void;
   onHow: () => void;
   onParts: () => void;
   onCommunity: () => void;
 }
 
-export function Menu({ at, circuit, sharing, onCircuit, onNew, onDraw, onHow, onParts, onCommunity }: Props) {
+export function Menu({ at, circuit, sharing, onCircuit, onNew, onMake, onDraw, onHow, onParts, onCommunity }: Props) {
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
   const item = (mark: ReactNode, text: ReactNode, open: () => void, current = false) => (
@@ -122,6 +129,7 @@ export function Menu({ at, circuit, sharing, onCircuit, onNew, onDraw, onHow, on
               </Suspense>
             )}
             {item(<NewIcon />, 'New schematic', onNew, at === 'start')}
+            {item(<MakeIcon />, 'Describe a project', onMake, at === 'make')}
             {item(<DrawIcon />, 'Draw a circuit', onDraw, at === 'draw')}
             {item(<HowIcon />, 'How it works', onHow)}
             {item(<PartsIcon />, 'Parts', onParts, at === 'parts')}

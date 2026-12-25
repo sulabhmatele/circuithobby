@@ -16,6 +16,9 @@ export const CAPS: Caps = { network: 40, everyone: 200 };
 // The quick look at which way the page lies thinks little and says one number.
 export const PRICE: Record<Look, number> = { 0: 0.1, 1: 0.6, 2: 0.6, 3: 10 };
 
+// A plan (plan.ts) takes several turns of the strongest model.
+export const PLAN_PRICE = 30;
+
 // A number from the settings. Anything that isn't one leaves the limit as it is.
 export function capsFrom(env: { CENTS_PER_NETWORK?: string; CENTS_PER_DAY?: string }): Caps {
   const number = (text: string | undefined, or: number) => (text !== undefined && /^\d{1,6}$/.test(text.trim()) ? Number(text) : or);

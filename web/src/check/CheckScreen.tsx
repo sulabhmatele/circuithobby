@@ -62,6 +62,8 @@ interface Props {
   demo?: boolean;
   // It came from someone else's link.
   shared?: boolean;
+  // The helper designed it (make/): there is no schematic to compare it with.
+  planned?: boolean;
   // It was read from an LTspice or KiCad file, or a SPICE netlist, rather than a photo.
   file?: FileKind;
   // What the file had that couldn't be brought in, until the student adds it or builds without it.
@@ -103,8 +105,8 @@ const VIEWS: { id: Views; label: string }[] = [
   { id: 'photo', label: 'Photo' },
 ];
 
-export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, example, notes, demo, shared, file, left, unsure, onReading, aiRead = false, onSharable }: Props) {
-  const compare = toCompare({ example, shared });
+export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, example, notes, demo, shared, planned, file, left, unsure, onReading, aiRead = false, onSharable }: Props) {
+  const compare = toCompare({ example, shared: shared || planned });
   const [views, setViews] = useState<Views>('both');
   const [dangerOk, setDangerOk] = useState(false);
   const [blocked, setBlocked] = useState('');
@@ -569,7 +571,7 @@ export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, e
       </section>
       <section className="panel step-panel">
         <div className="check-head">
-          <h1 className="title">{example ? 'Check the circuit' : shared ? 'Check what you were sent' : file ? `Check what we read from your ${file === 'SPICE' ? 'netlist' : `${file} file`}` : 'Check what we read'}</h1>
+          <h1 className="title">{example ? 'Check the circuit' : shared ? 'Check what you were sent' : planned ? 'Your circuit' : file ? `Check what we read from your ${file === 'SPICE' ? 'netlist' : `${file} file`}` : 'Check what we read'}</h1>
           <div className="detail">
             {circuit.parts.length} {circuit.parts.length === 1 ? 'part' : 'parts'}, {connections} {connections === 1 ? 'connection' : 'connections'}
           </div>

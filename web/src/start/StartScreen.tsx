@@ -10,6 +10,7 @@ interface Props {
   onExample: (circuit: Circuit) => void;
   onFiles: (files: File[]) => void;
   onDraw: () => void;
+  onMake: () => void;
   onHow: () => void;
   onParts: () => void;
   imageError: string;
@@ -22,7 +23,7 @@ const Heart = () => (
 );
 
 // The first screen is the whole idea: the paper and the board. How it works comes under it.
-export function StartScreen({ onExample, onFiles, onDraw, onHow, onParts, imageError }: Props) {
+export function StartScreen({ onExample, onFiles, onDraw, onMake, onHow, onParts, imageError }: Props) {
   return (
     <main className="start">
       <section className="start-screen">
@@ -42,6 +43,12 @@ export function StartScreen({ onExample, onFiles, onDraw, onHow, onParts, imageE
           </p>
         </div>
         <PaperToBoard onFiles={onFiles} onDraw={onDraw} error={imageError} />
+        <div className="start-make">
+          <span>No schematic? Say what you want to make and which parts you have.</span>
+          <button className="btn" onClick={onMake}>
+            Describe a project
+          </button>
+        </div>
         <div className="try">
           <span>Or try</span>
           {examples.map((e) => (
