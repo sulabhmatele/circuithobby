@@ -12,7 +12,6 @@ import { printedHole, printedRow } from '../core/src/board.ts';
 import type { Hole, Lettering, Point, RowLetter } from '../core/src/board.ts';
 import { checkedBy, createCatalog } from '../core/src/catalog.ts';
 import type { Catalog, CatalogEntry } from '../core/src/catalog.ts';
-import { electricalChecks } from '../core/src/checks.ts';
 import type { CheckResult } from '../core/src/checks.ts';
 import { CIRCUIT_FORMAT, mayStayOpen, PART_KINDS } from '../core/src/circuit.ts';
 import type { Circuit, Doubt, PartKind, Power } from '../core/src/circuit.ts';
@@ -29,6 +28,7 @@ import { READING_PROMPT, READING_SCHEMA } from '../core/src/reading-prompt.ts';
 import { checkReading, ReadingError } from '../core/src/reading.ts';
 import type { ReadingResult } from '../core/src/reading.ts';
 import { toShareCode } from '../core/src/share.ts';
+import { allChecks } from '../core/src/simulate.ts';
 import { buildSteps, sheetName } from '../core/src/steps.ts';
 import type { BuildStep, KitItem } from '../core/src/steps.ts';
 import { supplyIssues, validateCircuit } from '../core/src/validate.ts';
@@ -575,7 +575,7 @@ function whereItCan<T>(look: () => T, none: T): T {
 }
 
 // What the Check screen lists, dangers first.
-const checksOf = (circuit: Circuit, catalog: Catalog): CheckResult[] => whereItCan(() => electricalChecks(circuit, catalog), []);
+const checksOf = (circuit: Circuit, catalog: Catalog): CheckResult[] => whereItCan(() => allChecks(circuit, catalog), []);
 
 // And under "Not checked". A part that has an issue is not said to be unchecked as well, and that the
 // circuit as a whole is, only once there are no issues, as on the site (saidNow in says.ts).

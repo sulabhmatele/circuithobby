@@ -1,0 +1,23 @@
+{
+  "name": "Button light",
+  "about": "Hold the button and the LED lights. A first circuit with no board and no program.",
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Button light",
+    "supplies": [
+      { "net": "VCC", "volts": 9 },
+      { "net": "GND", "volts": 0 }
+    ],
+    "parts": [
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "470" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "VCC", "pins": ["S1.1"] },
+      { "name": "A", "pins": ["S1.3", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["D1.K"] }
+    ]
+  }
+}

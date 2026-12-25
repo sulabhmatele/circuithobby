@@ -14,7 +14,7 @@ import { ThemeButton } from './ThemeButton.tsx';
 import { ToTop, useScrolledPast } from './ToTop.tsx';
 import { StartScreen } from './start/StartScreen.tsx';
 import { Logo } from './Logo.tsx';
-import { CommunityIcon, DrawIcon, HowIcon, MakeIcon, Menu, PartsIcon } from './Menu.tsx';
+import { CommunityIcon, DrawIcon, HowIcon, MakeIcon, Menu, PartsIcon, ProjectsIcon } from './Menu.tsx';
 import { ALL } from './parts/KindIcon.tsx';
 import { has3D } from './scene/has3d.ts';
 import { Stages } from './Stages.tsx';
@@ -30,12 +30,13 @@ const CheckScreen = lazily(() => import('./check/CheckScreen.tsx').then((m) => m
 const DrawScreen = lazily(() => import('./check/DrawScreen.tsx').then((m) => m.DrawScreen));
 const SnapScreen = lazily(() => import('./read/SnapScreen.tsx').then((m) => m.SnapScreen));
 const MakeScreen = lazily(() => import('./make/MakeScreen.tsx').then((m) => m.MakeScreen));
+const ProjectsScreen = lazily(() => import('./projects/ProjectsScreen.tsx').then((m) => m.ProjectsScreen));
 const BuildScreen = lazily(() => import('./build/BuildScreen.tsx').then((m) => m.BuildScreen));
 const PartRoute = lazily(() => import('./parts/PartRoute.tsx').then((m) => m.PartRoute));
 const PartsCatalog = lazily(() => import('./parts/PartsCatalog.tsx').then((m) => m.PartsCatalog));
 const CommunityPage = lazily(() => import('./community/CommunityPage.tsx').then((m) => m.CommunityPage));
 const ReviewScreen = lazily(() => import('./ReviewScreen.tsx').then((m) => m.ReviewScreen));
-const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, MakeScreen, PartsCatalog, PartRoute, CommunityPage];
+const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, MakeScreen, ProjectsScreen, PartsCatalog, PartRoute, CommunityPage];
 
 // Once the page and its board have loaded (the catalog, and the 3D where there is 3D), while the
 // browser has nothing else to do: on a slow network, nothing fetched ahead holds the board up.
@@ -54,7 +55,7 @@ const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ defaul
 const START_TITLE = 'CircuitPlan: Schematic to Breadboard, Step by Step';
 
 // The pages around a build; the other screens are its stages.
-const PAGES = new Set<Screen>(['start', 'make', 'parts', 'part', 'review', 'community']);
+const PAGES = new Set<Screen>(['start', 'make', 'projects', 'parts', 'part', 'review', 'community']);
 
 // The review page used to be opened with ?review, and links to it still are.
 if (new URLSearchParams(window.location.search).has('review')) window.history.replaceState(null, '', `${window.location.pathname}#/review`);
@@ -179,7 +180,7 @@ export function App({ saved }: { saved: Work | null }) {
   // A part's page names itself.
   useEffect(() => {
     if (screen === 'part') return;
-    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
+    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
     document.title = on ? `${on} · CircuitPlan` : screen === 'start' ? START_TITLE : 'CircuitPlan';
   }, [screen, circuit?.title]);
 
@@ -195,6 +196,7 @@ export function App({ saved }: { saved: Work | null }) {
     go({ screen: 'start' });
   };
   const openDrawing = () => go({ screen: 'draw' });
+  const openProjects = () => go({ screen: 'projects' });
   const openMake = () => go({ screen: 'make' });
   const openParts = () => go({ screen: 'parts' });
   const openCommunity = () => go({ screen: 'community' });
@@ -328,11 +330,12 @@ export function App({ saved }: { saved: Work | null }) {
     <div className="app" data-page={PAGES.has(screen) ? '' : undefined}>
       <header className="topbar" data-scrolled={scrolled || undefined}>
         <Menu
-          at={screen === 'start' || screen === 'make' || screen === 'draw' || screen === 'community' ? screen : screen === 'parts' || screen === 'part' ? 'parts' : undefined}
+          at={screen === 'start' || screen === 'projects' || screen === 'make' || screen === 'draw' || screen === 'community' ? screen : screen === 'parts' || screen === 'part' ? 'parts' : undefined}
           circuit={circuit?.parts.length && screen !== 'check' && screen !== 'draw' && screen !== 'build' ? circuit.title : undefined}
           sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? { circuit, community: screen === 'build' } : undefined}
           onCircuit={() => go({ screen: ready ? 'build' : before })}
           onNew={openStart}
+          onProjects={openProjects}
           onMake={openMake}
           onDraw={openDrawing}
           onHow={openHow}
@@ -350,6 +353,12 @@ export function App({ saved }: { saved: Work | null }) {
                 <HowIcon />
               </span>
               How it works
+            </button>
+            <button className="nav-link" aria-current={screen === 'projects' ? 'page' : undefined} onClick={openProjects}>
+              <span className="nav-dot">
+                <ProjectsIcon />
+              </span>
+              Projects
             </button>
             <button className="nav-link" aria-current={screen === 'make' ? 'page' : undefined} onClick={openMake}>
               <span className="nav-dot">
@@ -413,6 +422,8 @@ export function App({ saved }: { saved: Work | null }) {
           <PartRoute key={route.part} id={route.part ?? ''} onMissing={() => go({ screen: 'parts' }, true)} onBack={() => goBack({ screen: 'parts' })} onReview={() => go({ screen: 'review' })} />
         ) : screen === 'make' ? (
           <MakeScreen onCircuit={openPlanned} />
+        ) : screen === 'projects' ? (
+          <ProjectsScreen onCircuit={openExample} />
         ) : screen === 'community' ? (
           <CommunityPage onOpen={(code) => go({ screen: 'shared', code })} />
         ) : screen === 'parts' ? (
@@ -434,6 +445,7 @@ export function App({ saved }: { saved: Work | null }) {
             onFiles={openFiles}
             onDraw={openDrawing}
             onMake={openMake}
+            onProjects={openProjects}
             onHow={openHow}
             onParts={openParts}
             imageError={imageError}

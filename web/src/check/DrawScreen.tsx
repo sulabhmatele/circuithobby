@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { electricalChecks } from '../../../core/src/checks.ts';
 import { isPowered, notChecked } from '../../../core/src/findings.ts';
 import { emptyCircuit } from '../../../core/src/circuit.ts';
 import type { Circuit } from '../../../core/src/circuit.ts';
@@ -7,6 +6,7 @@ import { stillToDo, withoutIdleSupplies } from '../../../core/src/draw.ts';
 import type { ToDo } from '../../../core/src/draw.ts';
 import { addPart, disconnectPin, movePart, nameWire, removePart, splitNet, turnPart } from '../../../core/src/edit.ts';
 import { listed } from '../../../core/src/naming.ts';
+import { allChecks } from '../../../core/src/simulate.ts';
 import { NEEDS_VALUE } from '../../../core/src/validate.ts';
 import { catalog } from '../data.ts';
 import { isPhone, useUpright } from '../phone.ts';
@@ -22,6 +22,7 @@ import { cardSays, flaggedBy, wholeSays } from './says.ts';
 import { drawSchematic } from './schematic.ts';
 import type { Pt } from './schematic.ts';
 import { Schematic } from './Schematic.tsx';
+import { TryIt } from './TryIt.tsx';
 import { UndoRedo } from './UndoRedo.tsx';
 import { useEditor } from './useEditor.ts';
 
@@ -87,7 +88,7 @@ export function DrawScreen({ circuit, onChange, onBuild }: Props) {
   const [clearing, setClearing] = useState(false);
   const todo = useMemo(() => stillToDo(circuit, catalog), [circuit]);
   // Half of a circuit always looks wrong. What could burn a part is said at once.
-  const every = useMemo(() => electricalChecks(circuit, catalog).sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'danger' ? -1 : 1)), [circuit]);
+  const every = useMemo(() => allChecks(circuit, catalog).sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'danger' ? -1 : 1)), [circuit]);
   const checks = every.filter((x) => x.severity === 'danger' || todo.length === 0);
   // What they could not look at is said once the drawing is whole, as on the Check screen's last card.
   const unchecked = useMemo(() => (todo.length === 0 ? notChecked(circuit, catalog, []) : []), [circuit, todo]);
@@ -389,6 +390,7 @@ export function DrawScreen({ circuit, onChange, onBuild }: Props) {
         )}
 
         {!editing && anything && <FindingList checks={checks} unchecked={unchecked} onPick={(ref) => select({ kind: 'part', ref })} />}
+        {!editing && ready && <TryIt circuit={circuit} />}
         {!editing && !empty && (
           <div className="todo" data-ready={ready ? '' : undefined} data-found={ready && anything ? says.tone : undefined} role="group" aria-label="Still to do">
             {ready && anything ? (

@@ -1,8 +1,9 @@
 import type { Circuit } from '../../../core/src/circuit.ts';
-import { examples, sampleCircuit } from '../samples.ts';
+import { sampleCircuit } from '../samples.ts';
 import { Footer } from '../Footer.tsx';
 import { GitHubStar } from '../GitHubStar.tsx';
 import { HowItWorks } from './HowItWorks.tsx';
+import { Modes } from './Modes.tsx';
 import { PaperToBoard } from './PaperToBoard.tsx';
 import { SPONSOR_PAGE } from '../sponsors.ts';
 
@@ -11,6 +12,7 @@ interface Props {
   onFiles: (files: File[]) => void;
   onDraw: () => void;
   onMake: () => void;
+  onProjects: () => void;
   onHow: () => void;
   onParts: () => void;
   imageError: string;
@@ -23,7 +25,7 @@ const Heart = () => (
 );
 
 // The first screen is the whole idea: the paper and the board. How it works comes under it.
-export function StartScreen({ onExample, onFiles, onDraw, onMake, onHow, onParts, imageError }: Props) {
+export function StartScreen({ onExample, onFiles, onDraw, onMake, onProjects, onHow, onParts, imageError }: Props) {
   return (
     <main className="start">
       <section className="start-screen">
@@ -42,21 +44,8 @@ export function StartScreen({ onExample, onFiles, onDraw, onMake, onHow, onParts
             Your lab schematic becomes a <span className="nowrap">step-by-step</span> breadboard guide that never guesses a pin.
           </p>
         </div>
+        <Modes onFiles={onFiles} onDraw={onDraw} onMake={onMake} onProjects={onProjects} />
         <PaperToBoard onFiles={onFiles} onDraw={onDraw} error={imageError} />
-        <div className="start-make">
-          <span>No schematic? Say what you want to make and which parts you have.</span>
-          <button className="btn" onClick={onMake}>
-            Describe a project
-          </button>
-        </div>
-        <div className="try">
-          <span>Or try</span>
-          {examples.map((e) => (
-            <button key={e.name} onClick={() => onExample(e.circuit)}>
-              {e.name}
-            </button>
-          ))}
-        </div>
         <div className="start-sponsor">
           <span>CircuitPlan is free and has no ads. Sponsors keep it that way.</span>
           <a className="btn small" href={SPONSOR_PAGE}>

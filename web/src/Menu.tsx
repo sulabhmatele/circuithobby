@@ -49,6 +49,12 @@ export const DrawIcon = () => (
   </svg>
 );
 
+export const ProjectsIcon = () => (
+  <svg {...icon} strokeWidth="1.6">
+    <path d="M2.2 3.4l1 1 1.6-2M2.2 9.6l1 1 1.6-2M7.4 3.6h4.4M7.4 9.8h4.4" />
+  </svg>
+);
+
 export const MakeIcon = () => (
   <svg {...icon} strokeWidth="1.6">
     <path d="M2 2.8h10v6.6H7l-2.8 2.4V9.4H2zM4.6 5.2h4.8M4.6 7.2h3" />
@@ -63,7 +69,7 @@ const BackIcon = () => (
 
 interface Props {
   // The page on screen, if it is one of these.
-  at?: 'start' | 'make' | 'draw' | 'parts' | 'community';
+  at?: 'start' | 'projects' | 'make' | 'draw' | 'parts' | 'community';
   // The circuit being worked on, while another page is open.
   circuit?: string;
   // The circuit on screen, while it is checked or built and can be shared; and whether it can be posted
@@ -71,6 +77,7 @@ interface Props {
   sharing?: { circuit: Circuit; community: boolean };
   onCircuit: () => void;
   onNew: () => void;
+  onProjects: () => void;
   onMake: () => void;
   onDraw: () => void;
   onHow: () => void;
@@ -78,7 +85,7 @@ interface Props {
   onCommunity: () => void;
 }
 
-export function Menu({ at, circuit, sharing, onCircuit, onNew, onMake, onDraw, onHow, onParts, onCommunity }: Props) {
+export function Menu({ at, circuit, sharing, onCircuit, onNew, onProjects, onMake, onDraw, onHow, onParts, onCommunity }: Props) {
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
   const item = (mark: ReactNode, text: ReactNode, open: () => void, current = false) => (
@@ -129,7 +136,8 @@ export function Menu({ at, circuit, sharing, onCircuit, onNew, onMake, onDraw, o
               </Suspense>
             )}
             {item(<NewIcon />, 'New schematic', onNew, at === 'start')}
-            {item(<MakeIcon />, 'Describe a project', onMake, at === 'make')}
+            {item(<ProjectsIcon />, 'Ready projects', onProjects, at === 'projects')}
+            {item(<MakeIcon />, 'Describe a project (AI)', onMake, at === 'make')}
             {item(<DrawIcon />, 'Draw a circuit', onDraw, at === 'draw')}
             {item(<HowIcon />, 'How it works', onHow)}
             {item(<PartsIcon />, 'Parts', onParts, at === 'parts')}

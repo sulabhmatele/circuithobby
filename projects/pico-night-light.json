@@ -1,0 +1,41 @@
+{
+  "name": "Pico night light",
+  "about": "The Pico measures the light and turns the LED on when it gets dark.",
+  "program": {
+    "language": "MicroPython",
+    "code": [
+      "from machine import ADC, Pin",
+      "from time import sleep",
+      "",
+      "DARK = 20000  # raise it to light the LED earlier",
+      "",
+      "light = ADC(26)",
+      "led = Pin(15, Pin.OUT)",
+      "",
+      "while True:",
+      "    level = light.read_u16()",
+      "    led.value(level < DARK)",
+      "    print(level)",
+      "    sleep(0.2)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Pico night light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-PICO" },
+      { "ref": "R2", "kind": "photoresistor" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R3", "kind": "resistor", "value": "10k" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "3V3", "pins": ["U1.3V3", "R2.1"] },
+      { "name": "LIGHT", "pins": ["R2.2", "R3.1", "U1.GP26"] },
+      { "name": "PIN", "pins": ["U1.GP15", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "R3.2", "D1.K"] }
+    ]
+  }
+}

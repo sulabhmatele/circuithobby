@@ -1,0 +1,49 @@
+{
+  "name": "Raspberry Pi camera button",
+  "about": "Press the button to take a photo. The LED is lit while the camera works.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "notes": [
+    "You also need a Raspberry Pi camera. Its flat cable goes in the CAMERA connector of the Pi, not on the breadboard. A Pi 5 needs the narrower 22-pin cable.",
+    "If picamera2 is missing: sudo apt install python3-picamera2"
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from datetime import datetime",
+      "from signal import pause",
+      "from gpiozero import LED, Button",
+      "from picamera2 import Picamera2",
+      "",
+      "led = LED(17)",
+      "button = Button(27)",
+      "camera = Picamera2()",
+      "camera.configure(camera.create_still_configuration())",
+      "camera.start()",
+      "",
+      "def take_photo():",
+      "    led.on()",
+      "    camera.capture_file(datetime.now().strftime(\"photo-%Y%m%d-%H%M%S.jpg\"))",
+      "    led.off()",
+      "",
+      "button.when_pressed = take_photo",
+      "pause()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Raspberry Pi camera button",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "BUTTON", "pins": ["U1.GP27", "S1.1"] },
+      { "name": "PIN", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "D1.K"] }
+    ]
+  }
+}
