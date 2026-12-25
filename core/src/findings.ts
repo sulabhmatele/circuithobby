@@ -74,6 +74,14 @@ export const CHECK_RULES: Record<CheckResult['code'], Rule> = {
   SWITCH_INPUT_FLOATING: { group: 'look', title: 'A switch that leaves a chip input with no wire' },
   MAINS: { group: 'fix', title: 'A circuit that runs from mains' },
   HIGH_VOLTAGE: { group: 'fix', title: 'A supply of more than 60 V' },
+  SHORT: { group: 'fix', title: 'A button, a switch or a transistor that shorts the supply' },
+  PIN_OVERLOADED: { group: 'fix', title: "A board's pin that has to give too much current" },
+  PIN_OVERVOLTAGE: { group: 'fix', title: "A divider that gives a board's pin too much voltage" },
+  TRANSISTOR_OVERLOADED: { group: 'fix', title: 'A transistor that passes more current than it can take' },
+  TRANSISTOR_HOT: { group: 'fix', title: 'A transistor that gets too hot' },
+  TRANSISTOR_HALF_ON: { group: 'look', title: 'A transistor that does not turn on fully' },
+  GATE_VOLTAGE_LOW: { group: 'look', title: 'A MOSFET whose gate gets too little voltage' },
+  REGULATOR_HOT: { group: 'look', title: 'A regulator that gets too hot' },
 };
 
 export const ISSUE_RULES: Record<IssueCode, Rule> = {

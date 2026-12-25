@@ -1,0 +1,40 @@
+{
+  "name": "Pico dimmer",
+  "about": "Turn the knob to dim the LED.",
+  "notes": [
+    "Any knob (potentiometer) of about 10k will do."
+  ],
+  "program": {
+    "language": "MicroPython",
+    "code": [
+      "from machine import ADC, PWM, Pin",
+      "from time import sleep",
+      "",
+      "knob = ADC(26)",
+      "led = PWM(Pin(15))",
+      "led.freq(1000)",
+      "",
+      "while True:",
+      "    led.duty_u16(knob.read_u16())",
+      "    sleep(0.02)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Pico dimmer",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-PICO" },
+      { "ref": "RV1", "kind": "ic", "part": "3296W", "value": "10k" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "3V3", "pins": ["U1.3V3", "RV1.3"] },
+      { "name": "KNOB", "pins": ["RV1.W", "U1.GP26"] },
+      { "name": "PIN", "pins": ["U1.GP15", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "RV1.1", "D1.K"] }
+    ]
+  }
+}

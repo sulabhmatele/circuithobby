@@ -1,0 +1,54 @@
+{
+  "name": "Jetson Orin Nano button light",
+  "about": "Press the button and the Jetson lights the LED. Swap the LED for whatever your AI program should do.",
+  "notes": [
+    "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If the LED stays dark, start with this."
+  ],
+  "links": [
+    { "title": "NVIDIA forum: GPIO output on JetPack 6", "url": "https://forums.developer.nvidia.com/t/failed-to-setup-jetson-orin-nano-gpio-output-in-jetpack-6-x/313701" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import time",
+      "import Jetson.GPIO as GPIO",
+      "",
+      "LED = 7      # the numbers of the pins on the header",
+      "BUTTON = 15",
+      "",
+      "GPIO.setmode(GPIO.BOARD)",
+      "GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)",
+      "GPIO.setup(BUTTON, GPIO.IN)",
+      "try:",
+      "    while True:",
+      "        pressed = GPIO.input(BUTTON) == GPIO.LOW",
+      "        GPIO.output(LED, GPIO.HIGH if pressed else GPIO.LOW)",
+      "        time.sleep(0.02)",
+      "finally:",
+      "    GPIO.cleanup()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Jetson Orin Nano button light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "100k" },
+      { "ref": "R3", "kind": "resistor", "value": "10k" },
+      { "ref": "D1", "kind": "led", "value": "green" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "DRAIN", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GATE", "pins": ["U1.GPIO09", "Q1.G", "R2.1"] },
+      { "name": "3V3", "pins": ["U1.3V3", "R3.1"] },
+      { "name": "BUTTON", "pins": ["R3.2", "S1.1", "U1.GPIO12"] },
+      { "name": "GND", "pins": ["U1.GND", "Q1.S", "R2.2", "S1.3"] }
+    ]
+  }
+}

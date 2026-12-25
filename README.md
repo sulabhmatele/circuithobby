@@ -86,6 +86,25 @@ schematics the reader had never seen.
 
 </details>
 
+## With AI, or without
+
+The start page offers both. Only reading a photo and describing a project in words use AI. Everything below works
+without it: no key, no account, all in your browser.
+
+- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
+  circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
+  program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
+  board yet.
+- **Draw a circuit**, or open an LTspice, KiCad or netlist file.
+- **Try it before you build it.** Press the buttons, set the pins, turn the knob, and read the voltage of every
+  wire and the current and heat of every part, as a meter would.
+- **More checks from it:** a resistor, transistor, regulator or board pin that takes too much, a transistor that is
+  only half on, a divider that gives a pin too much voltage, a button that shorts the supply.
+
+The simulation ([`core/src/simulate.ts`](core/src/simulate.ts)) works out the steady state with typical parts. It
+doesn't run a board's program or show anything over time. It knows the common parts, not all: one it has no model
+of is named, and wires that depend on it read "Not known".
+
 ## Describe a project
 
 No schematic? Press **Describe a project**, say what you want to make and which parts you have, and add photos of

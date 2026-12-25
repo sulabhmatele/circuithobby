@@ -1,0 +1,49 @@
+{
+  "name": "Jetson Orin Nano blink",
+  "about": "The Jetson blinks an LED. Its pins are too weak for an LED, so a small MOSFET switches it.",
+  "notes": [
+    "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If the LED stays dark, start with this."
+  ],
+  "links": [
+    { "title": "NVIDIA forum: GPIO output on JetPack 6", "url": "https://forums.developer.nvidia.com/t/failed-to-setup-jetson-orin-nano-gpio-output-in-jetpack-6-x/313701" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import time",
+      "import Jetson.GPIO as GPIO",
+      "",
+      "LED = 7  # the number of the pin on the header",
+      "",
+      "GPIO.setmode(GPIO.BOARD)",
+      "GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)",
+      "try:",
+      "    while True:",
+      "        GPIO.output(LED, GPIO.HIGH)",
+      "        time.sleep(0.5)",
+      "        GPIO.output(LED, GPIO.LOW)",
+      "        time.sleep(0.5)",
+      "finally:",
+      "    GPIO.cleanup()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Jetson Orin Nano blink",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "100k" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "DRAIN", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GATE", "pins": ["U1.GPIO09", "Q1.G", "R2.1"] },
+      { "name": "GND", "pins": ["U1.GND", "Q1.S", "R2.2"] }
+    ]
+  }
+}

@@ -10,6 +10,11 @@ press Read; our server keeps nothing, and Anthropic normally deletes it within 3
 If you tick "Keep my photo to improve CircuitPlan", we keep that photo and its circuit for a year, with nothing
 that says whose it is.
 
+## Ready projects and the simulation
+
+Both work in your browser and use no AI. The parts you tick are kept in your browser until you clear them, and are
+never sent anywhere.
+
 ## Describing a project
 
 What you type on the Describe screen and the photos you add are sent to Claude (Anthropic) when you press Plan my
