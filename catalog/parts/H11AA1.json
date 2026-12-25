@@ -30,12 +30,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on pages 2 and 3, and the package on page 8 of the PDF. Pins 1 and 2 have no names in the schematic, so they are AC1 and AC2 here; EMITTER, COLLECTOR and BASE are E, C and B, and pin 3, which has no label, is NC."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers were the same."
     }

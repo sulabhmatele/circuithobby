@@ -43,12 +43,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 3, and the package on page 6 of the PDF. Every output Y0 to Y9 carries an overbar in the pinout and in the functional diagram (outputs are low on select), so they are written Y0' to Y9'. The inputs are A0 (pin 15, least significant) to A3 (pin 12)."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

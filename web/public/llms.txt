@@ -1,15 +1,15 @@
-# CircuitHobby
+# CircuitHobbyHub
 
-> CircuitHobby is a free, open-source web app by Sulabh that helps people make something with the electronic parts they have. Pick a ready project, describe one, draw a circuit or open a schematic, and it is checked, simulated and laid out on a breadboard one step at a time in 3D. No account is needed. It is based on CircuitPlan by boraiks.
+> CircuitHobbyHub is a free, open-source web app by Sulabh that helps people make something with the electronic parts they have. Pick a ready project, describe one, draw a circuit or open a schematic, and it is checked and laid out on a breadboard one step at a time in 3D. No account is needed. It is based on CircuitPlan by boraiks.
 
-How it works: Start (a ready project for the parts someone has, a description in words, a drawing, a photo of a schematic, or an LTspice .asc, KiCad .kicad_sch or SPICE netlist file), Check (common mistakes, and a simulation of the steady voltages and currents), Build (every leg gets a hole, the parts go in one by one in 3D, and a checklist comes before the power goes on). Only photos and descriptions use AI (Claude, or the visitor's own key from OpenRouter, Google Gemini, OpenAI, Anthropic or another provider, kept in their browser); everything else runs in the browser without it.
+How it works: Start (a ready project for the parts someone has, a description in words, a drawing, a photo of a schematic, or an LTspice .asc, KiCad .kicad_sch or SPICE netlist file), Check (common mistakes that burn parts or leave a circuit dead), Build (every leg gets a hole, the parts go in one by one in 3D, and a checklist comes before the power goes on). Only photos and descriptions use AI (Claude, or the visitor's own key from OpenRouter, Google Gemini, OpenAI, Anthropic or another provider, kept in their browser); everything else runs in the browser without it.
 
-It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice. It wires the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano and two ESP32 boards. The simulation does not run a board's program or show anything over time, and it uses full-size (830-hole) breadboards only for now.
+It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice. It wires the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano and two ESP32 boards. It uses full-size (830-hole) breadboards only for now.
 
 ## Pages
 
-- [CircuitHobby](/): the app
-- [About CircuitHobby](/about): what it does, its limits, privacy and common questions
+- [CircuitHobbyHub](/): the app
+- [About CircuitHobbyHub](/about): what it does, its limits, privacy and common questions
 - [Parts](/parts): every part it knows, each on a page of its own with its pins, from the maker's datasheet
 - [First light](/examples/first-light): an LED and a resistor, step by step on a breadboard
 - [LED blinker](/examples/led-blinker): a 555 timer that blinks an LED, step by step
@@ -21,4 +21,4 @@ It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MO
 - [Source code](https://github.com/sulabhmatele/circuithobby): AGPL-3.0, by Sulabh, based on [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
 - [README](https://github.com/sulabhmatele/circuithobby/blob/main/README.md)
 - [Parts catalog](https://github.com/sulabhmatele/circuithobby/tree/main/catalog): every part with its pins and the datasheet they come from
-- [How CircuitHobby draws schematics](https://github.com/sulabhmatele/circuithobby/blob/main/docs/schematic-standard.md)
+- [How CircuitHobbyHub draws schematics](https://github.com/sulabhmatele/circuithobby/blob/main/docs/schematic-standard.md)

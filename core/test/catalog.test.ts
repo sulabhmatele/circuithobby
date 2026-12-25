@@ -40,18 +40,18 @@ test('one person counts once, however often they look; every reading by AI count
   };
   assert.equal(usable('ada', 'ada'), false);
   assert.equal(usable('ada', 'grace'), true);
-  assert.equal(usable('claude'), false);
-  assert.equal(usable('claude', 'claude'), true);
-  assert.equal(usable('claude', 'ada'), true);
+  assert.equal(usable('ai'), false);
+  assert.equal(usable('ai', 'ai'), true);
+  assert.equal(usable('ai', 'ada'), true);
 });
 
 test('a part read only by AI is never said to be checked by a person', () => {
   const e = ne555();
   assert.equal(checkedBy(e), 'person');
-  e.reviews = e.reviews.filter((r) => r.by === 'claude');
+  e.reviews = e.reviews.filter((r) => r.by === 'ai');
   assert.equal(checkedBy(e), 'ai');
   for (const x of createCatalog(entries, { minReviews: 2 }).entries()) {
-    assert.equal(checkedBy(x) === 'person', x.reviews.some((r) => r.by !== 'claude'), x.id);
+    assert.equal(checkedBy(x) === 'person', x.reviews.some((r) => r.by !== 'ai'), x.id);
   }
 });
 

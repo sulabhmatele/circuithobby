@@ -43,12 +43,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-04",
       "method": "Read the pins on page 1, the limits on page 7, and the package on page 14 of the PDF. The inputs 0 to 7 are I0 to I7 here."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-04",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin numbers and the supply range were the same. Pin 15 was read as E0; the function table on page 3 calls it EO."
     }

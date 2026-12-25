@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on pages 1 and 2, and the package on page 5 of the PDF. Pin 10 is the clock input, printed as φ (the functional diagram calls it INPUT PULSES); pin 11 is printed RESET for the CD4020B (R only on the CD4040B)."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. It had Q8 on pin 12 and Q9 on pin 13; the terminal assignment and the functional diagram on page 1 both have Q9 on pin 12 and Q8 on pin 13, as this file and the CD4040BE from the same sheet have them. Every other pin and the supply range were the same."
     }

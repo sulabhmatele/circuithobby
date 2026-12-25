@@ -7,7 +7,6 @@ import type { ReadingResult } from '../../core/src/reading.ts';
 import { KeyButton } from './keys/KeyButton.tsx';
 import { lazily } from './lazily.ts';
 import { useImagePaste } from './read/drop.ts';
-import { giveBuilt } from './read/give.ts';
 import { counted } from './usage.ts';
 import { ImageError, prepareImage } from './read/image.ts';
 import type { PreparedImage } from './read/image.ts';
@@ -22,7 +21,7 @@ import { Stages } from './Stages.tsx';
 import { currentRoute, scrolledTo, useRoute } from './route.ts';
 import type { Screen } from './route.ts';
 import { asExample, forPartCards } from './check/cards.ts';
-import { keepAnswer, keepDrawing, keepGiven, keepPhoto, keepWires, keepWork, keptPhoto } from './work.ts';
+import { keepAnswer, keepDrawing, keepPhoto, keepWires, keepWork, keptPhoto } from './work.ts';
 import type { Work } from './work.ts';
 
 // Every screen but the start page loads when it is first opened, so that the start page waits for
@@ -53,7 +52,7 @@ const loading = <main className="main" aria-busy="true" />;
 const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ default: m.DebugScreen })));
 
 // The start page's title, as in index.html: search engines may read either.
-const START_TITLE = 'CircuitHobby: Make Something with the Parts You Have';
+const START_TITLE = 'CircuitHobbyHub: Make Something with the Parts You Have';
 
 // The pages around a build; the other screens are its stages.
 const PAGES = new Set<Screen>(['start', 'make', 'projects', 'parts', 'part', 'review', 'community']);
@@ -182,7 +181,7 @@ export function App({ saved }: { saved: Work | null }) {
   useEffect(() => {
     if (screen === 'part') return;
     const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
-    document.title = on ? `${on} · CircuitHobby` : screen === 'start' ? START_TITLE : 'CircuitHobby';
+    document.title = on ? `${on} · CircuitHobbyHub` : screen === 'start' ? START_TITLE : 'CircuitHobbyHub';
   }, [screen, circuit?.title]);
 
   useEffect(() => whenIdle(() => SCREENS.forEach((s) => void s.preload().catch(() => {}))), []);
@@ -246,7 +245,6 @@ export function App({ saved }: { saved: Work | null }) {
   const openBuild = () => {
     // A circuit that was changed starts its build from the first step.
     if (circuit && !passed) forgetStep(circuit);
-    if (circuit && reading && !reading.demo && !reading.shared && !reading.drawn && !reading.planned && !reading.file) giveBuilt(circuit);
     counted('build', !reading ? 'example' : reading.shared ? 'link' : reading.drawn ? 'draw' : reading.planned ? 'plan' : reading.file ? 'file' : reading.demo ? 'example' : 'photo');
     setPassed(true);
     go({ screen: 'build' });
@@ -265,7 +263,6 @@ export function App({ saved }: { saved: Work | null }) {
       });
       keepPhoto(prepared);
       keepAnswer(null);
-      keepGiven(null);
       if (currentRoute().screen !== 'paste') go({ screen: 'snap' });
     } catch (e) {
       if (ticket === opening.current) setImageError(e instanceof ImageError ? e.message : "That image couldn't be opened. Try a JPG or PNG.");
@@ -351,9 +348,9 @@ export function App({ saved }: { saved: Work | null }) {
           onParts={openParts}
           onCommunity={openCommunity}
         />
-        <button className="brand" onClick={openStart} aria-label="CircuitHobby, back to start">
+        <button className="brand" onClick={openStart} aria-label="CircuitHobbyHub, back to start">
           <Logo />
-          <span className="wordmark">CircuitHobby</span>
+          <span className="wordmark">CircuitHobbyHub</span>
         </button>
         {PAGES.has(screen) && (
           <nav className="pages" aria-label="Pages">

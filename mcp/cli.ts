@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `node mcp/cli.ts mcp`: CircuitHobby's MCP server on this computer, for an AI client that starts it
+// `node mcp/cli.ts mcp`: CircuitHobbyHub's MCP server on this computer, for an AI client that starts it
 // (Claude Desktop, Claude Code, Cursor). The same four tools as at /mcp on the site, on standard input
 // and output, with nothing sent over the network. Not published (see README.md).
 //
@@ -13,13 +13,13 @@ import { libraryFrom } from '../server/tools.ts';
 import type { CatalogFiles, Library } from '../server/tools.ts';
 import pkg from './package.json' with { type: 'json' };
 
-const USAGE = `CircuitHobby ${pkg.version}: a schematic, laid out on a breadboard step by step.
+const USAGE = `CircuitHobbyHub ${pkg.version}: a schematic, laid out on a breadboard step by step.
 
 Usage:
-  circuithobby mcp    Serve CircuitHobby's MCP tools on standard input and output, for an AI client.
+  circuithobbyhub mcp    Serve CircuitHobbyHub's MCP tools on standard input and output, for an AI client.
                      find_part, check_circuit, plan_breadboard, import_schematic.
 
-Add it to Claude Code:  claude mcp add circuithobby-local -- node /path/to/circuithobby/mcp/cli.ts mcp
+Add it to Claude Code:  claude mcp add circuithobbyhub-local -- node /path/to/circuithobby/mcp/cli.ts mcp
 Or use the server at /mcp on a running site: https://github.com/sulabhmatele/circuithobby#use-it-from-an-ai-chat-mcp`;
 
 function catalogFiles(): CatalogFiles {

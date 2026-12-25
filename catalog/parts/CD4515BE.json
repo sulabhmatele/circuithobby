@@ -52,12 +52,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 4, the limits on page 1, and the package on page 14 of the PDF. The scanned terminal assignment and the functional diagram on page 1 agree on every pin; the outputs are printed S0 to S15 without an overbar on both parts."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }
