@@ -24,7 +24,7 @@ function databaseOf(): Database & { sqlite: DatabaseSync; rows: () => Map<string
 }
 
 const now = new Date('2026-12-10T10:00:00Z');
-const post = (body: string) => new Request('https://circuithobby.example/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+const post = (body: string) => new Request('https://circuithobbyhub.example/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
 const link = (db: Database | undefined, body: string, take = async () => true) => handleLink(post(body), { db, catalog: async () => catalog, take, now });
 const share = async (db: Database, code: string) => (await (await link(db, JSON.stringify({ code }))).json()) as { name?: string; error?: string };
 
@@ -78,7 +78,7 @@ test('anything that is not a circuit that opens is turned away, and nothing of i
   assert.equal((await link(db, 'not json')).status, 400);
   assert.equal((await link(db, JSON.stringify({ code: 5 }))).status, 400);
   assert.equal((await link(db, JSON.stringify({ code: code + 'x'.repeat(MAX_REQUEST) }))).status, 413);
-  assert.equal((await handleLink(new Request('https://circuithobby.example/api/links'), { db, catalog: async () => catalog, take: async () => true })).status, 405);
+  assert.equal((await handleLink(new Request('https://circuithobbyhub.example/api/links'), { db, catalog: async () => catalog, take: async () => true })).status, 405);
   // Today's links are used up.
   const limited = await link(db, JSON.stringify({ code }), async () => false);
   assert.equal(limited.status, 429);
@@ -96,7 +96,7 @@ test('a broken link is not counted against the day', async () => {
 
 const posting = async (db: Database, code: string, title: string, topics: string[] = [], at = now) =>
   (await (await handleLink(post(JSON.stringify({ code, post: { title, topics } })), { db, catalog: async () => catalog, take: async () => true, now: at })).json()) as { name?: string; posted?: boolean; error?: string };
-const community = async (db: Database, query = '') => (await (await handleCommunity(new URL(`https://circuithobby.example/api/community${query}`), db)).json()) as { circuits: Posted[]; more: boolean; counts?: Counts };
+const community = async (db: Database, query = '') => (await (await handleCommunity(new URL(`https://circuithobbyhub.example/api/community${query}`), db)).json()) as { circuits: Posted[]; more: boolean; counts?: Counts };
 
 test('a posted circuit is on the community page at once, the newest first', async () => {
   const db = databaseOf();
@@ -172,14 +172,14 @@ test('the community comes a page at a time', async () => {
   assert.equal(next.more, false);
   // Counted once, on the first page.
   assert.deepEqual([first.counts?.all, next.counts], [PAGE + 3, undefined]);
-  const off = (await (await handleCommunity(new URL('https://circuithobby.example/api/community'), undefined)).json()) as CommunityAnswer;
+  const off = (await (await handleCommunity(new URL('https://circuithobbyhub.example/api/community'), undefined)).json()) as CommunityAnswer;
   assert.deepEqual(off, { error: 'off' });
 });
 
 const mark = async (db: Database, code: string, kind: string, more: { take?: MarkOptions['take']; giveBack?: MarkOptions['giveBack']; undo?: unknown } = {}) => {
   const { take = async () => true, giveBack = async () => true, undo } = more;
   const body = JSON.stringify({ code, mark: kind, ...(undo !== undefined ? { undo } : {}) });
-  const r = await handleMark(new Request('https://circuithobby.example/api/community/mark', { method: 'POST', body }), { db, catalog: async () => catalog, take, giveBack });
+  const r = await handleMark(new Request('https://circuithobbyhub.example/api/community/mark', { method: 'POST', body }), { db, catalog: async () => catalog, take, giveBack });
   return { status: r.status, body: (await r.json()) as MarkAnswer };
 };
 

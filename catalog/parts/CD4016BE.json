@@ -41,12 +41,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 2, the limits on page 4, and the package on page 14 of the PDF. Names are those of the Terminal Assignment; each switch is bilateral, so both of its ends are input-output whatever they are called. Switch A is unit 1 to D unit 4, as in CD4066BE."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. It put every pin in the same place and wrote the switch ends as IN_A, OUT_A and so on. The terminal assignment prints IN or OUT on each pin, with SIG A to SIG D as group labels, so this file writes SIG A IN, as CD4066BE writes SIG A IN/OUT. The supply range was the same."
     }

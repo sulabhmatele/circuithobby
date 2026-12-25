@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on pages 3 and 4, the limits on pages 1 and 5, and the package on page 24 of the PDF. The names are those of Table 4-3; the drawing prints the same pins as by, bx, cy, ax, ay and \"OUT/IN CX OR CY\". Pieces 1 to 3 are the switches a, b and c, each with its select input A, B or C; INH is shared."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. It found the same pins and the same 3 to 20 V supply from the features on page 1, but took the names from Figure 4-3, which prints them in lower case and in another word order (by, OUT/IN CX OR CY). The names here are Table 4-3's, for the same pins."
     }

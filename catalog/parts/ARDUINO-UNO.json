@@ -59,12 +59,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read the connector tables on page 10 of the user manual, and checked where each pin sits against the top view on page 1 of the full pinout and the pinout image on page 9. Names are shortened like the Nano's: +3V3 is 3V3, +5V is 5V, the second and third GND are GND2 and GND3, and the digital header's SDA and SCL keep those names, joined to A4 and A5."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read again by another AI model from the same pages, without seeing this file: the same 32 pins in the same order, the same 0.16 inch gap between D7 and D8 and 0.2 inch between VIN and A0, and the same distances from the USB end (D0 and A5 2.50, D7 and VIN 1.80, D8 1.64, SCL 0.74, NC 1.10, A0 2.00 inch). It noted that page 10 misprints SDA and SCL as SD4 and SD5, and that the full pinout gives VIN as 6-20 V where the user manual recommends 7-12 V."
     }

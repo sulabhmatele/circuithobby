@@ -172,9 +172,9 @@ test('only a browser on the same computer may use it', () => {
 
 test('a site without it is as it was, and the published one never has it', async () => {
   const status = async (options: object) => (await handleRead(new Request('http://localhost/api/read'), {}, { take: async () => true, ...options })).json();
-  assert.deepEqual(await status({}), { ready: false, keep: false });
-  assert.deepEqual(await status({ claudeCode: 'signed-out' }), { ready: false, keep: false, claudeCode: 'signed-out' });
-  assert.deepEqual(await status({ claudeCode: 'ready', instead: lookWithClaudeCode }), { ready: true, keep: false, claudeCode: 'ready' });
+  assert.deepEqual(await status({}), { ready: false });
+  assert.deepEqual(await status({ claudeCode: 'signed-out' }), { ready: false, claudeCode: 'signed-out' });
+  assert.deepEqual(await status({ claudeCode: 'ready', instead: lookWithClaudeCode }), { ready: true, claudeCode: 'ready' });
   assert.doesNotMatch(readFileSync(new URL('../worker.ts', import.meta.url), 'utf8'), /claude-?code|instead/i);
   const request = new Request('http://localhost/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ASKED) });
   const answer = await handlePlan(request, {}, { library: async () => library, take: async () => true, instead: async () => Promise.reject(new PlanFailed('signed-out')) });

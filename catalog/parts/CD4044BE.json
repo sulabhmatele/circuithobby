@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 1, and the package on page 17 of the PDF. The PDF also holds an older addendum on page 6 that lists CD4044BE as an active PDIP (N) too. Pin 2 is NC. S and R carry no bar in the drawings; the CD4044B truth table shows them active low. The four latches share ENABLE, so no pin has a unit, as in CD4043BE."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

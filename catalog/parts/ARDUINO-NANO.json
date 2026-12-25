@@ -55,12 +55,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read the top view on page 1 of the full pinout, with each label's position in the PDF, and checked it against the pinout image (page 9) and the Power section (page 2, pins 27 and 30) of the user manual. Names are shortened here: D0/RX is D0, D1/TX is D1, +5V is 5V and +3V3 is 3V3. The second GND (pin 4) is GND2 and the second RESET (pin 3) RESET2."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All 30 pin names and numbers were the same."
     }

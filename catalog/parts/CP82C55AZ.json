@@ -67,12 +67,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on pages 2 and 3, the limits on page 18, and the package on pages 1 and 26 of the PDF."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin numbers and names were the same, except that it wrote the supply pin as Vcc: the drawing prints a capital V with a small CC beside it, kept here as VCC. The supply range was the same too."
     }

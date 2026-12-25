@@ -1,14 +1,11 @@
 // The site on Cloudflare Workers, built there from this repository.
 // Build command: npm run build, with SITE_URL set to the site's address. Deploy command: npx wrangler deploy.
-// The key is a secret set on Cloudflare (ANTHROPIC_API_KEY), never a line in here.
+// Everything here is in Cloudflare's free plan: no R2 storage and no paid limits.
+// A key for the site is optional: a secret set on Cloudflare (ANTHROPIC_API_KEY), never a line in here.
 {
-  "name": "circuithobby",
+  "name": "circuithobbyhub",
   "main": "server/worker.ts",
   "compatibility_date": "2026-12-04",
-  // CPU time per request. A breadboard layout for the MCP server takes 15-500 ms with jumper wires and
-  // two to three times that with flat ones; this is room to spare without letting a runaway request
-  // burn on (Workers Paid). The MCP server's 500 calls a day per network bound what it can cost.
-  "limits": { "cpu_ms": 5000 },
   // Only what is on the main branch is ever online.
   "preview_urls": false,
   "assets": {
@@ -21,16 +18,18 @@
     "run_worker_first": ["/api/*", "/mcp", "/s/*", "/assets/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "READS", "class_name": "Reads" }]
+    "bindings": [
+      { "name": "READS", "class_name": "Reads" },
+      { "name": "HEAVY", "class_name": "Heavy" }
+    ]
   },
   "exports": {
-    "Reads": { "type": "durable-object", "storage": "sqlite" }
+    "Reads": { "type": "durable-object", "storage": "sqlite" },
+    "Heavy": { "type": "durable-object", "storage": "sqlite" }
   },
-  // Photos people choose to give (server/keep.ts). Old ones are deleted every night.
-  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "circuithobby-photos" }],
-  // Shared links. Make your own with `npx wrangler d1 create circuithobby-links` and add its database_id here.
-  "d1_databases": [{ "binding": "LINKS", "database_name": "circuithobby-links" }],
-  "triggers": { "crons": ["17 3 * * *"] },
+  // Shared links and the community page. Cloudflare makes the database itself the first time the site is
+  // deployed, and later deploys find it again: no id is needed here.
+  "d1_databases": [{ "binding": "LINKS", "database_name": "circuithobbyhub-links" }],
   // Keeps the log lines (one per reading, never the key or the picture) to look back on.
   "observability": { "enabled": true }
 }

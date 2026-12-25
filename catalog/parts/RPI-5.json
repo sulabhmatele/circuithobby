@@ -66,12 +66,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-25",
       "method": "Read the GPIO section of Raspberry Pi's hardware documentation as extracted text: the header's layout, which pins are power, the reserved pins and the limits. Names are GP and the number, as that page gives them, so that a bare number on a schematic is never taken for a GPIO; the second 3.3 V, 5 V and ground pins are numbered, joined inside."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-25",
       "method": "Compared all 40 pins with gpiozero's table for this board (gpiozero/pins/data.py, PI4_J8, which it uses for the 5 too): the same 40 pins in the same order."
     }

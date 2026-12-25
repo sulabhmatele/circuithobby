@@ -64,12 +64,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read the J2 and J3 tables and their footnotes in the user guide, checked where each pin is on the pin layout image and on the back of the board in the older guide's dimensions photo (ESP-IDF v4.4), and read the sizes off Espressif's dimension drawing. Named by GPIO: IO23 is GPIO23, VP GPIO36, VN GPIO39, TX GPIO1, RX GPIO3, and the flash pins D0 to D3, CMD and CLK are GPIO7 to GPIO10, GPIO11 and GPIO6, as the Function column gives them. The second and third GND are GND2 and GND3. The board prints the names beside the pins as the Name column does (23, TX, D0); the steps use those."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-05",
       "method": "Read again by another AI model from the same user guide page and images, without seeing this file: the same 19 pins of J2 and of J3 in the same order with the same GPIO numbers, J2 on the left and J3 on the right with pin 1 of both at the antenna end, the same footnotes on the flash pins and on GPIO16 and GPIO17. It found no disagreement."
     }
