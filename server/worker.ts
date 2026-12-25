@@ -1,14 +1,17 @@
-// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, the photos people choose to
+// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan and /api/help, the photos people choose to
 // give at /api/keep, short links at /api/links and /s/, the circuits people posted at /api/community
 // (and marked at /api/community/mark), the MCP server for AI clients at /mcp, and the day's
 // counts of what is used at /api/usage (usage.ts). The app's own files are answered here too, so
 // that only one that was found is kept by browsers (assets.ts).
 
+import Anthropic from '@anthropic-ai/sdk';
 import { DurableObject } from 'cloudflare:workers';
+import { askModel } from './ask.ts';
 import { keptIfFound } from './assets.ts';
 import { deleteOld, handleKeep, KEEP_CAPS } from './keep.ts';
 import type { Bucket } from './keep.ts';
-import { capsFrom, giveBack, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
+import { handleHelp } from './help.ts';
+import { capsFrom, giveBack, HELP_PRICE, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, LINK_CAPS, MARK_CAPS, openLink } from './links.ts';
 import type { Database } from './links.ts';
 import type { Caps } from './limits.ts';
@@ -104,7 +107,7 @@ export default {
       return opened;
     }
     if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
-    if (!['/api/read', '/api/plan', '/api/keep', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+    if (!['/api/read', '/api/plan', '/api/help', '/api/keep', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
     // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
     // thing for the network apart, such as one post it marked.
     const networkName = async () => {
@@ -171,6 +174,15 @@ export default {
       return handlePlan(request, env, {
         library: () => libraryOf(env, request.url),
         take: () => takeAndCount('plan', day, capsFrom(env), PLAN_PRICE),
+        log: (line) => console.log(line),
+      });
+    }
+    if (pathname === '/api/help') {
+      const key = env.ANTHROPIC_API_KEY?.trim();
+      return handleHelp(request, {
+        library: () => libraryOf(env, request.url),
+        ask: key ? askModel(new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, maxRetries: 1 })) : undefined,
+        take: (about) => take(day, capsFrom(env), HELP_PRICE[about]),
         log: (line) => console.log(line),
       });
     }

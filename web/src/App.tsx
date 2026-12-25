@@ -322,10 +322,10 @@ export function App({ saved }: { saved: Work | null }) {
   };
 
   // A circuit the helper designed. It passed the checks already, and Check shows it before it is built.
-  const openPlanned = async (planned: Circuit) => {
+  const openPlanned = async (planned: Circuit, program?: { language: string; code: string }) => {
     const [{ catalog }, { layOut }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts')]);
     forgetStep(planned);
-    openCircuit(layOut(planned, catalog), { notes: [], demo: false, planned: true });
+    openCircuit(layOut(planned, catalog), { notes: [], demo: false, planned: true, ...(program ? { program } : {}) });
     go({ screen: 'check' });
   };
 
@@ -482,7 +482,7 @@ export function App({ saved }: { saved: Work | null }) {
         ) : screen === 'draw' ? (
           <DrawScreen circuit={circuit} onChange={changeCircuit} onBuild={openBuild} />
         ) : (
-          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : 'Check'} shared={!!reading?.shared} onBack={() => goBack({ screen: before })} onNew={() => go({ screen: 'start' })} />
+          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : 'Check'} shared={!!reading?.shared} program={reading?.program} onBack={() => goBack({ screen: before })} onNew={() => go({ screen: 'start' })} />
         )}
       </Suspense>
       {PAGES.has(screen) && <ToTop />}

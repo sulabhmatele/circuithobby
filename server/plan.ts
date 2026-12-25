@@ -51,7 +51,10 @@ How to work
 Coming close with what they have
 - Use what they have first. Where a part is missing, look for a stand-in among their parts (two resistors in series for a value they lack, a transistor for a
   MOSFET where the current allows it) and list it in swaps with what changes.
-- What nothing they have can do goes in missing, with the most common part to buy and why it is needed. Put it in the circuit too, so that the wiring is complete.
+- What nothing they have can do goes in missing with need "must", with the most common part to buy and why it is needed. Put it in the circuit too, so that the wiring is
+  complete. Look for a way with what they have before you ask them to buy anything.
+- A part that would make it clearly better or safer, and that it works without, goes in missing with need "nice": three at most, and not in the circuit. A part they have is
+  never in missing, nor a part you are unsure they have: say that in notes.
 - If the whole project can't be built this way, design the largest useful part of it, and say in leftOut what it doesn't do. Leave the circuit out only if no part
   of the project can be wired on a breadboard.
 
@@ -92,8 +95,8 @@ export const GIVE_PLAN = {
         description: 'Parts in the plan that the user does not have. Empty if they have everything. Jumper wires and the breadboard are taken for granted.',
         items: {
           type: 'object',
-          required: ['part', 'why'],
-          properties: { part: { type: 'string', description: 'What to buy, with its value or part number.' }, why: { type: 'string', description: 'What it is needed for, in a few words.' } },
+          required: ['part', 'why', 'need'],
+          properties: { need: { type: 'string', enum: ['must', 'nice'], description: '"must": it does not work without it. "nice": worth having, and it works without.' }, part: { type: 'string', description: 'What to buy, with its value or part number.' }, why: { type: 'string', description: 'What it is needed for, in a few words.' } },
         },
       },
       swaps: {
@@ -176,7 +179,8 @@ async function judge(given: Record<string, unknown>, library: Library, told: Set
       summary,
       ...(circuit ? { circuit } : {}),
       findings,
-      missing: rows(given.missing, ['part', 'why']),
+      // Needed, unless it says it isn't: a part left out by mistake costs more than one bought.
+      missing: rows(given.missing, ['part', 'why', 'need']).map((m) => ({ ...m, need: m.need === 'nice' ? ('nice' as const) : ('must' as const) })),
       swaps: rows(given.swaps, ['usual', 'used', 'effect']),
       leftOut: texts(given.leftOut),
       offBoard: texts(given.offBoard),

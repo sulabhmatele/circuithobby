@@ -1,0 +1,46 @@
+.not-working { display: flex; flex-direction: column; gap: 12px; align-self: stretch; min-width: 0; color: var(--text); font-size: 15px; line-height: 1.45; }
+.not-working p, .not-working ul, .not-working ol { margin: 0; }
+.not-working p { overflow-wrap: anywhere; white-space: pre-line; }
+.not-working ul, .not-working ol { padding-left: 20px; }
+.not-working .nw-small, .not-working small { color: var(--text-2); font-size: 13px; }
+.not-working .nw-safe { padding: 10px 12px; border-radius: 10px; background: var(--soft); font-weight: 600; }
+.not-working .nw-safe[role='alert'] { background: none; border: 1px solid var(--error); color: var(--error); }
+.nw-ask { display: flex; flex-direction: column; gap: 12px; }
+.nw-ask label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.nw-ask textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-size: 16px; font-weight: 400; resize: vertical; }
+.nw-ask textarea:focus, .nw-volts input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.nw-ask > .btn.next { flex: none; min-height: 48px; }
+.nw-signs, .nw-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.nw-signs button, .nw-pick button { min-height: 40px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+.nw-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.nw-photos { display: flex; flex-wrap: wrap; gap: 14px; }
+.nw-photos > div { position: relative; }
+.nw-photos img { display: block; width: 84px; height: 84px; border-radius: 10px; object-fit: cover; }
+.nw-photos button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); font-size: 18px; line-height: 1; }
+.nw-wait { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.nw-round { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.nw-said { align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 12px 12px 2px 12px; background: var(--accent-soft); }
+.nw-causes { display: flex; flex-direction: column; gap: 12px; }
+.nw-causes li p { margin-top: 4px; }
+
+.not-working details { border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.not-working details > :not(summary) { margin: 0 14px 12px; }
+.not-working details > ul, .not-working details > ol { padding-left: 18px; }
+.not-working summary { margin: 0 !important; padding: 13px 14px; color: var(--text); font-weight: 600; cursor: pointer; }
+.not-working summary small { margin-left: 8px; font-weight: 400; }
+.nw-points, .nw-tests { display: flex; flex-direction: column; gap: 14px; }
+.not-working details > .nw-tests { padding: 0; list-style: none; }
+.nw-tests li { display: flex; flex-direction: column; gap: 5px; padding-top: 12px; border-top: 1px solid var(--line); }
+.nw-tests strong span { color: var(--text-2); font-weight: 400; }
+.nw-points small { display: block; }
+.nw-read { margin-top: 6px; }
+.nw-read label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nw-volts { display: flex; flex: none; align-items: center; gap: 6px; }
+.nw-volts input { width: 72px; min-height: 40px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; text-align: right; }
+.nw-read p[data-verdict] { margin-top: 4px; font-size: 14px; }
+.nw-read p[data-verdict='right'] { color: var(--accent); }
+.nw-read p[data-verdict='wrong'] { color: var(--error); }
+.nw-code { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.nw-code > div { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 13px; }
+.nw-code pre { max-height: 320px; margin: 0; padding: 12px; overflow: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+@media (pointer: coarse) { .nw-signs button, .nw-pick button, .nw-volts input { min-height: 44px; } }

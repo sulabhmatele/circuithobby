@@ -153,7 +153,7 @@ function useAside(circuit: Circuit, wires: WireStyle, wanted: boolean, keep: (ma
 // Laying the circuit out can take many seconds on a crowded board, and it can still fail for a
 // circuit the Check screen let through (a board too small, say). Meanwhile Build says it is on
 // it, and the student can go back; if it fails, Build says so instead of breaking.
-export function BuildScreen({ circuit, from, shared, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; onBack: () => void; onNew: () => void }) {
+export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; program?: { language: string; code: string }; onBack: () => void; onNew: () => void }) {
   // The wires the student has, jumper wires unless they have said so: the board is laid out
   // again when they change them.
   const [wires, setWires] = useState<WireStyle>(keptWires);
@@ -176,7 +176,7 @@ export function BuildScreen({ circuit, from, shared, onBack, onNew }: { circuit:
   const laid = shown === 'flat' ? fit : shown === 'jumper' ? jumper : undefined;
   if (!laid || laid.kind === 'checking') return <Waiting from={from} onBack={onBack} />;
   if (laid.kind === 'no') return <NoBoard laid={laid} from={from} onBack={onBack} />;
-  return <BuildBoard circuit={circuit} shared={shared} placement={laid.prepared.placement} steps={laid.prepared.steps} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} onNew={onNew} />;
+  return <BuildBoard circuit={circuit} shared={shared} program={program} placement={laid.prepared.placement} steps={laid.prepared.steps} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} onNew={onNew} />;
 }
 
 // Why there is no board, told by whose it is (prepare.ts). A circuit that does not go on the
@@ -250,7 +250,7 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
   );
 }
 
-function BuildBoard({ circuit, shared, placement, steps: laid, wires, onWires, flat, onNew }: { circuit: Circuit; shared: boolean; placement: Placement; steps: BuildStep[]; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; onNew: () => void }) {
+function BuildBoard({ circuit, shared, program, placement, steps: laid, wires, onWires, flat, onNew }: { circuit: Circuit; shared: boolean; program?: { language: string; code: string }; placement: Placement; steps: BuildStep[]; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; onNew: () => void }) {
   const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, laid.length);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
   const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
@@ -307,7 +307,7 @@ function BuildBoard({ circuit, shared, placement, steps: laid, wires, onWires, f
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === 'ArrowRight') onNext();
       if (e.key === 'ArrowLeft') onBack();
     };
@@ -351,7 +351,7 @@ function BuildBoard({ circuit, shared, placement, steps: laid, wires, onWires, f
         pointed={pointed}
         onPoint={has3D ? setPointed : undefined}
         onPicture={has3D ? () => savePicture(shot.current, circuit.title) : undefined}
-        feedback={<BuildFeedback circuit={circuit} shared={shared} lettering={lettering} />}
+        feedback={<BuildFeedback circuit={circuit} shared={shared} program={program} lettering={lettering} />}
         onNew={startOver}
       />
     </main>

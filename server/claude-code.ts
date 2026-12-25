@@ -17,6 +17,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { READING_PROMPT, TURN_PROMPT } from '../core/src/reading-prompt.ts';
 import { askedInWords, isObj, MAX_TURNS, PLAN_MODEL, PLAN_PROMPT, PlanFailed, planTools } from './plan.ts';
+import type { Ask } from './ask.ts';
 import type { PlanOptions } from './plan.ts';
 import type { ClaudeCodeState, Look, Plan, PlanError, PlanRequest, ReadAnswer } from './protocol.ts';
 import { ANSWER_SHAPE, ASK, looksFrom, TURN_SHAPE } from './read.ts';
@@ -214,3 +215,21 @@ export async function lookWithClaudeCode(
   }
   return { error: 'failed' };
 }
+
+// One short question (help.ts), as askModel() in ask.ts asks it with a key.
+const HELP_TIME = 300_000;
+const HELP_MODELS = { small: 'haiku', medium: 'sonnet', large: 'opus' };
+export const askWithClaudeCode =
+  ({ program = 'claude' }: ClaudeCode = {}): Ask =>
+  async ({ system, text, images, shape, size, effort }, { signal, log } = {}) => {
+    const args = ['--model', HELP_MODELS[size], '--effort', effort, '--system-prompt', system, '--json-schema', JSON.stringify(shape)];
+    let kind: unknown;
+    for await (const event of run({ program, args, images, text, time: HELP_TIME, signal })) {
+      if (event.type === 'assistant') kind = event.error ?? kind;
+      if (event.type !== 'result') continue;
+      if (event.structured_output !== undefined && !event.is_error) return event.structured_output;
+      log?.(`Claude Code: ${String(event.result ?? event.subtype).slice(0, 300)}`);
+      throw new PlanFailed(event.stop_reason === 'refusal' ? 'refused' : event.is_error ? whyNot(kind, event.result) : 'failed');
+    }
+    throw new PlanFailed('failed');
+  };
