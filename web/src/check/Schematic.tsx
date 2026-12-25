@@ -73,6 +73,9 @@ function around(g: PartGeo, room: number): { x: number; y: number; width: number
   return { x, y, width: Math.max(...xs) + room - x, height: Math.max(...ys) + room - y };
 }
 
+// A resistor, from lead to lead: three teeth up and three down.
+const ZIGZAG = 'M-30 0H-20L-16.7 -7L-10 7L-3.3 -7L3.3 7L10 -7L16.7 7L20 0H30';
+
 // Symbols are drawn along +x around (0, 0) and rotated into place, in the style of
 // docs/schematic-standard.md.
 export function Symbol({ g }: { g: PartGeo }) {
@@ -80,23 +83,20 @@ export function Symbol({ g }: { g: PartGeo }) {
     case 'resistor':
       return (
         <>
-          <path d="M-30 0H-20M20 0H30" />
-          <rect x={-20} y={-7} width={40} height={14} className="sch-fill" />
+          <path d={ZIGZAG} />
         </>
       );
     case 'photoresistor':
       return (
         <>
-          <path d="M-30 0H-20M20 0H30" />
-          <rect x={-20} y={-7} width={40} height={14} className="sch-fill" />
+          <path d={ZIGZAG} />
           <path d="M-15 -18l7 7m-3 0h3v-3M-5 -18l7 7m-3 0h3v-3" />
         </>
       );
     case 'thermistor':
       return (
         <>
-          <path d="M-30 0H-20M20 0H30" />
-          <rect x={-20} y={-7} width={40} height={14} className="sch-fill" />
+          <path d={ZIGZAG} />
           <path d="M-18 13H-11L12 -13" />
         </>
       );
@@ -375,8 +375,7 @@ export function DeviceDrawing({ g }: { g: PartGeo }) {
     case 'potentiometer':
       return (
         <>
-          <path d="M-30 0H-20M20 0H30" />
-          <rect x={-20} y={-7} width={40} height={14} className="sch-fill" />
+          <path d={ZIGZAG} />
           <path d="M0 30V9M-4 15L0 8L4 15" />
         </>
       );

@@ -3,8 +3,10 @@
 // and z = 8 (rows c and g).
 
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { ModelKit } from './kit.ts';
 import type { LegMaterial } from './legs.ts';
+import { PLASTIC, PRINT, PURPLE } from './look.ts';
 import { strip, stripTurn } from './metal.ts';
 
 export interface ChipLeg {
@@ -27,28 +29,34 @@ export function buildChip(
   const zs = chip.legs.map((l) => l.z);
   const [top, bottom] = [Math.min(...zs), Math.max(...zs)];
   const mid = (top + bottom) / 2;
-  const bodyMat = kit.mat(0x2b2d30, { roughness: 0.75 });
-  const markMat = kit.mat(0x6b6e72);
+  const bodyMat = kit.mat(PLASTIC, { roughness: 0.6 });
+  const markMat = kit.mat(0xb9a9f7);
   materials.push(bodyMat, markMat);
 
-  const body = new THREE.Mesh(kit.track(new THREE.BoxGeometry(x1 - x0 + 0.9, 0.85, bottom - top - 0.7)), bodyMat);
+  const body = new THREE.Mesh(kit.track(new RoundedBoxGeometry(x1 - x0 + 0.9, 0.85, bottom - top - 0.7, 3, 0.12)), bodyMat);
   body.position.set((x0 + x1) / 2, 0.88, mid);
   g.add(body);
 
-  // Notch at the pin-1 end, dot next to pin 1.
-  const notch = new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.32, 20, -Math.PI / 2, Math.PI)), markMat);
+  // A stripe across the pin-1 end with the notch in it, and a triangle that points at pin 1.
+  const stripeMat = kit.mat(PURPLE, { roughness: 0.6 });
+  materials.push(stripeMat);
+  const stripe = new THREE.Mesh(kit.track(new THREE.PlaneGeometry(0.42, bottom - top - 0.94)), stripeMat);
+  stripe.rotation.x = -Math.PI / 2;
+  stripe.position.set(x0 - 0.12, 1.306, mid);
+  g.add(stripe);
+  const notch = new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.3, 24, -Math.PI / 2, Math.PI)), markMat);
   notch.rotation.x = -Math.PI / 2;
-  notch.position.set(x0 - 0.45, 1.307, mid);
+  notch.position.set(x0 - 0.33, 1.308, mid);
   g.add(notch);
-  const dot = new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.15, 16)), markMat);
+  const dot = new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.2, 3, -Math.PI / 2)), markMat);
   dot.rotation.x = -Math.PI / 2;
-  dot.position.set(x0, 1.307, bottom - 0.7);
+  dot.position.set(x0 + 0.36, 1.308, bottom - 0.7);
   g.add(dot);
 
   // Part number printed on top, reading left to right with the notch on the left.
-  const marking = kit.printedLabel(chip.marking, x1 - x0 + 0.1, 0.62, '#c9ccd0', materials);
+  const marking = kit.printedLabel(chip.marking, x1 - x0 - 0.1, 0.72, PRINT, materials);
   marking.rotation.x = -Math.PI / 2;
-  marking.position.set((x0 + x1) / 2 + 0.15, 1.31, mid - 0.15);
+  marking.position.set((x0 + x1) / 2 + 0.25, 1.31, mid - 0.15);
   g.add(marking);
 
   // Out of the side of the body and down into the hole.

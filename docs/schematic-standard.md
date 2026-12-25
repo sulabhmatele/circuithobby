@@ -9,7 +9,7 @@ follows the rules below.
 
 Parts follow IEC 60617, the standard in most of the world:
 
-- **Resistor:** a box. A potentiometer adds an arrow for the wiper; a photoresistor adds two arrows of
+- **Resistor:** a zigzag of three teeth each way. A potentiometer adds an arrow for the wiper; a photoresistor adds two arrows of
   light coming in; a thermistor adds a slanted line with a foot.
 - **Capacitor:** two straight plates. An electrolytic capacitor has a + by its positive plate; both
   plates stay straight.
