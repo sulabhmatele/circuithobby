@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
+import { claude } from '../ai-claude.ts';
 import { readCatalogFiles } from '../catalog-files.ts';
 import { GIVE_PLAN, handlePlan, makePlan, MAX_TURNS, PLAN_MODEL, PLAN_PROMPT, PlanFailed, planRequest, whyFailed } from '../plan.ts';
 import type { PlanLine, PlanStep } from '../protocol.ts';
@@ -44,7 +45,7 @@ function provider(...turns: Turn[]) {
     if ('stop' in turn) return streamed([], turn.stop);
     return streamed(turn, turn.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn');
   }) as typeof fetch;
-  return { sent, fake, client: new Anthropic({ apiKey: KEY, fetch: fake, maxRetries: 0 }) };
+  return { sent, fake, client: claude(new Anthropic({ apiKey: KEY, fetch: fake, maxRetries: 0 }), { small: 'small', medium: 'medium', large: PLAN_MODEL }) };
 }
 
 const use = (name: string, input: unknown): Block => ({ type: 'tool_use', name, input });

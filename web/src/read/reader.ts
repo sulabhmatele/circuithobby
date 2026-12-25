@@ -9,7 +9,7 @@
 import firstReading from '../../../fixtures/readings/ne555-blinker.json';
 import secondReading from '../../../fixtures/readings/ne555-blinker-second.json';
 import type { Look, ReadAnswer, ReadError, ReadRequest, ReadStatus } from '../../../server/protocol.ts';
-import { ownClient, ownKey } from '../key.ts';
+import { ownKey, ownModel } from '../keys/own.ts';
 import { forReading } from './image.ts';
 import type { PreparedImage } from './image.ts';
 
@@ -91,10 +91,11 @@ const builtIn = (look: Look): SchematicReader => ({
 const withOwnKey = (look: Look): SchematicReader => ({
   demo: false,
   async read(image, signal) {
-    const [{ lookAt, TIMEOUT }, data] = await Promise.all([import('../../../server/read.ts'), forReading(image).then(asBase64)]);
-    const answer = await lookAt(await ownClient(ownKey(), TIMEOUT), { image: data, look }, { signal });
+    const [{ lookAt }, data, ai] = await Promise.all([import('../../../server/read.ts'), forReading(image).then(asBase64), ownModel()]);
+    if (!ai) throw new ReadFailed('key');
+    const answer = await lookAt(ai, { image: data, look }, { signal });
     if (signal.aborted) throw new DOMException('Reading was cancelled.', 'AbortError');
-    if ('error' in answer) throw new ReadFailed(answer.error);
+    if ('error' in answer) throw new ReadFailed(answer.error === 'off' ? 'key' : answer.error);
     return answer.reading;
   },
 });

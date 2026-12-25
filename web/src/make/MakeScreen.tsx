@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Plan, PlanError, PlanStep, ReadStatus } from '../../../server/protocol.ts';
-import { ownKey } from '../key.ts';
+import type { Plan, PlanError, PlanStep } from '../../../server/protocol.ts';
+import { KeySetup } from '../keys/KeySetup.tsx';
+import { askSite, useAi } from '../keys/ready.ts';
 import { ImageError, prepareImage } from '../read/image.ts';
 import type { PreparedImage } from '../read/image.ts';
 import { asBase64 } from '../read/reader.ts';
 import { keepMaking, keptMaking } from '../work.ts';
-import { ClaudeCodePanel } from './ClaudeCodePanel.tsx';
-import { KeyPanel } from './KeyPanel.tsx';
-import { askSite, NoPlan, plan } from './planner.ts';
+import { NoPlan, plan } from './planner.ts';
 
 const MOST_PHOTOS = 4;
 const LONGEST = { want: 2000, have: 3000 };
@@ -23,15 +22,20 @@ const FAILED: Record<PlanError, string> = {
   off: "This site has no AI key right now. Add your own below.",
   limit: "Today's free plans are used up. Add your own API key below, or come back tomorrow.",
   'bad-request': "That couldn't be sent. Try fewer words or fewer photos.",
-  busy: 'The AI is busy. Try again in a minute.',
-  key: "Anthropic didn't accept your API key. Remove it and add it again.",
-  credit: 'Your Anthropic account has no credit left.',
+  busy: 'The AI is busy, or a free limit there is used up for now. Try again in a few minutes.',
+  key: "Your AI provider didn't accept the key. Remove it below and add it again.",
+  credit: 'Your account at the AI provider has too little credit for this. Add some there, or choose another model below.',
   refused: "The AI won't help with this one. Try describing it another way.",
   stuck: "No circuit passed the checks this time. Try a simpler version, or say more about your parts.",
   'signed-out': "Claude Code isn't signed in any more. Run claude auth login in a terminal, then try again.",
   'plan-limit': 'Your Claude plan has reached its limit for now. Try again later, or use an API key.',
+  model: "The AI model you chose can't do this: it has to see pictures and use tools. Choose another one below.",
+  unreachable: "Your AI provider couldn't be reached. Check your connection. Some providers don't take requests from a web page.",
   failed: 'Something went wrong. Check your connection and try again.',
 };
+
+// What another key or model would solve.
+const ASKS_SETUP = new Set<PlanError>(['off', 'limit', 'key', 'credit', 'signed-out', 'plan-limit', 'model']);
 
 const IDEAS = ['Light an LED when it gets dark', 'Water my plant when the soil is dry', 'Take a photo when I press a button'];
 
@@ -49,21 +53,14 @@ export function MakeScreen({ onPlan }: Props) {
   const [photos, setPhotos] = useState<PreparedImage[]>([]);
   const [step, setStep] = useState<PlanStep | null>(null);
   const [error, setError] = useState('');
-  const [hasKey, setHasKey] = useState(() => !!ownKey());
-  // Undefined while the site is being asked.
-  const [site, setSite] = useState<ReadStatus | undefined>();
+  const ai = useAi();
+  // The setup of an AI, opened by a press of the button without one, or when the AI in use is the problem.
+  const [setup, setSetup] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => keepMaking(want || have ? { want, have } : null), [want, have]);
-  useEffect(() => {
-    let gone = false;
-    void askSite().then((status) => !gone && setSite(status));
-    return () => {
-      gone = true;
-      abort.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => abort.current?.abort(), []);
   const shown = useRef(photos);
   shown.current = photos;
   useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
@@ -85,6 +82,8 @@ export function MakeScreen({ onPlan }: Props) {
   };
 
   const start = async () => {
+    if (ai.ready !== 'ready') return setSetup(true);
+    setSetup(false);
     const ctrl = new AbortController();
     abort.current = ctrl;
     setError('');
@@ -98,7 +97,8 @@ export function MakeScreen({ onPlan }: Props) {
       if (ctrl.signal.aborted) return;
       const why = e instanceof NoPlan ? e.why : 'failed';
       setError(FAILED[why]);
-      if (why === 'signed-out') setSite(await askSite());
+      if (why === 'signed-out') await askSite();
+      if (ASKS_SETUP.has(why)) setSetup(true);
     }
     setStep(null);
   };
@@ -107,7 +107,7 @@ export function MakeScreen({ onPlan }: Props) {
     setStep(null);
   };
 
-  const canStart = want.trim().length >= 3 && (hasKey || !!site?.ready);
+  const canStart = want.trim().length >= 3 && ai.ready !== 'asking';
   if (step) {
     return (
       <section className="composer composer-busy" aria-label="Planning">
@@ -180,9 +180,18 @@ export function MakeScreen({ onPlan }: Props) {
           Get my shopping list
         </button>
       </div>
-      {site?.claudeCode && !hasKey && <ClaudeCodePanel state={site.claudeCode} onAgain={async () => setSite(await askSite())} />}
-      {site && <KeyPanel key={String(site.claudeCode ?? site.ready)} optional={site.ready || !!site.claudeCode} onChange={setHasKey} />}
-      <p className="composer-small">Planned by AI. Your words and photos go to the AI service, and we don't keep them.</p>
+      {ai.to && <p className="composer-small">Planned by AI. Your words and photos go to {ai.to}, and we don't keep them.</p>}
+      {ai.ready === 'none' && !setup && (
+        <p className="composer-small">
+          An AI plans it with you. <button onClick={() => setSetup(true)}>Connect yours</button> with a key from any provider. It stays in your browser.
+        </p>
+      )}
+      {setup && (
+        <div className="composer-ai">
+          {ai.ready === 'none' && <h2>First, connect an AI</h2>}
+          <KeySetup />
+        </div>
+      )}
     </section>
   );
 }
