@@ -20,3 +20,9 @@ test('every Durable Object that is bound is made by the worker', () => {
     assert.match(worker, new RegExp(`export class ${name} extends DurableObject`));
   }
 });
+
+test("a pull request's trial copy has the same Durable Objects and not the site's database", () => {
+  // Without this block, Cloudflare's build of a pull request fails.
+  assert.deepEqual(config.previews.durable_objects, config.durable_objects);
+  assert.equal(config.previews.d1_databases, undefined);
+});
