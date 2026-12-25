@@ -1,0 +1,38 @@
+{
+  "name": "Arduino dimmer",
+  "about": "Turn the knob to dim the LED.",
+  "boards": ["ARDUINO-UNO", "ARDUINO-NANO"],
+  "notes": [
+    "Any knob (potentiometer) of about 10k will do."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "void setup() {",
+      "  pinMode(9, OUTPUT);",
+      "}",
+      "",
+      "void loop() {",
+      "  analogWrite(9, analogRead(A0) / 4);",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Arduino dimmer",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "ARDUINO-UNO" },
+      { "ref": "RV1", "kind": "ic", "part": "3296W", "value": "10k" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "white" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "RV1.3"] },
+      { "name": "KNOB", "pins": ["RV1.W", "U1.A0"] },
+      { "name": "PIN", "pins": ["U1.D9", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "RV1.1", "D1.K"] }
+    ]
+  }
+}

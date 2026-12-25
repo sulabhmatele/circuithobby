@@ -1,0 +1,36 @@
+{
+  "name": "Raspberry Pi button light",
+  "about": "Press the button and the Pi lights the LED. The start of most Pi projects.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from signal import pause",
+      "from gpiozero import LED, Button",
+      "",
+      "led = LED(17)",
+      "button = Button(27)",
+      "",
+      "button.when_pressed = led.on",
+      "button.when_released = led.off",
+      "pause()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Raspberry Pi button light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "BUTTON", "pins": ["U1.GP27", "S1.1"] },
+      { "name": "PIN", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "D1.K"] }
+    ]
+  }
+}
