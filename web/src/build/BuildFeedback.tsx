@@ -1,7 +1,7 @@
 // At the end of a build: did it work? "It works" says thanks; for a circuit opened from someone's
 // link it also asks our server to count it, which it does only if that circuit is posted on the
 // community page. Nothing else is sent from here.
-// "Something was wrong" makes a report the student copies, or opens as a ready-filled issue on
+// "It doesn't work" helps to find the fault (help/NotWorking.tsx). "The steps were wrong" makes a report the student copies, or opens as a ready-filled issue on
 // GitHub and sends it there. The report carries a link that holds the circuit, so the same build
 // can be made again and looked at, and which letters the student's board prints by its rows,
 // which the holes it names depend on.
@@ -11,6 +11,7 @@ import type { Lettering } from '../../../core/src/board.ts';
 import type { Circuit } from '../../../core/src/circuit.ts';
 import { toShareCode } from '../../../core/src/share.ts';
 import { SOURCE_URL, TO_GITHUB } from '../Footer.tsx';
+import { NotWorking } from '../help/NotWorking.tsx';
 import { GitHubStar } from '../GitHubStar.tsx';
 import { markCircuit } from '../community/community.ts';
 import { copyText } from '../read/clipboard.ts';
@@ -24,8 +25,8 @@ const LONGEST_ISSUE = 7000;
 
 // Lettering: which letters the student's board prints by its rows, which the holes they name
 // depend on.
-export function BuildFeedback({ circuit, shared = false, lettering }: { circuit: Circuit; shared?: boolean; lettering?: Lettering }) {
-  const [answer, setAnswer] = useState<'' | 'works' | 'wrong'>('');
+export function BuildFeedback({ circuit, shared = false, program, lettering }: { circuit: Circuit; shared?: boolean; program?: { language: string; code: string }; lettering?: Lettering }) {
+  const [answer, setAnswer] = useState<'' | 'works' | 'wrong' | 'report'>('');
   const [code, setCode] = useState('');
   // How many built it, once this one is counted on the community page.
   const [built, setBuilt] = useState(0);
@@ -91,6 +92,22 @@ export function BuildFeedback({ circuit, shared = false, lettering }: { circuit:
 
   if (answer === 'wrong') {
     return (
+      <div className="feedback">
+        <NotWorking circuit={circuit} program={program} />
+        <div className="snap-actions">
+          <button className="btn small" onClick={works}>
+            It works now
+          </button>
+          <button className="btn small" onClick={() => setAnswer('report')}>
+            The steps were wrong
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (answer === 'report') {
+    return (
       <div className="report feedback" role="group" aria-label="Report a wrong build">
         <div className="report-head">
           <strong>What was wrong?</strong>
@@ -147,7 +164,7 @@ export function BuildFeedback({ circuit, shared = false, lettering }: { circuit:
         It works
       </button>
       <button className="btn small" onClick={() => setAnswer('wrong')}>
-        Something was wrong
+        It doesn't work
       </button>
     </div>
   );

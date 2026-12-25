@@ -10,7 +10,8 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { keptIfFound } from './assets.ts';
-import { capsFrom, giveBack, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
+import { handleHelp, siteAsk } from './help.ts';
+import { capsFrom, giveBack, HELP_PRICE, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
 import { handleCommunity, handleLink, handleMark, LINK_CAPS, MARK_CAPS, openLink } from './links.ts';
 import type { Database } from './links.ts';
 import type { Caps } from './limits.ts';
@@ -41,7 +42,7 @@ interface Env extends PlanEnv {
 const DAY = 24 * 60 * 60 * 1000;
 
 // What needs the parts catalog, or passes pictures on.
-const HEAVY = ['/api/links', '/api/community/mark', '/api/plan', '/mcp'];
+const HEAVY = ['/api/links', '/api/community/mark', '/api/plan', '/api/help', '/mcp'];
 const isHeavy = (request: Request, pathname: string) => HEAVY.includes(pathname) || (pathname === '/api/read' && request.method === 'POST');
 // Where the request came from, told to the Durable Object. The worker always writes it itself.
 const COUNTRY = 'x-from-country';
@@ -154,7 +155,7 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
     return opened;
   }
   if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
-  if (!['/api/read', '/api/plan', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+  if (!['/api/read', '/api/plan', '/api/help', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
   // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
   // thing for the network apart, such as one post it marked.
   const networkName = async () => {
@@ -212,6 +213,14 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
         },
       }),
     );
+  }
+  if (pathname === '/api/help') {
+    return handleHelp(request, {
+      library: () => libraryOf(env, request.url),
+      ask: siteAsk(env),
+      take: (about) => take(day, capsFrom(env), HELP_PRICE[about]),
+      log: (line) => console.log(line),
+    });
   }
   if (pathname === '/api/plan') {
     return handlePlan(request, env, {

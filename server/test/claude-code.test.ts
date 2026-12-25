@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readCatalogFiles } from '../catalog-files.ts';
-import { claudeCodeState, lookWithClaudeCode, planWithClaudeCode, startOf } from '../claude-code.ts';
+import { askWithClaudeCode, claudeCodeState, lookWithClaudeCode, planWithClaudeCode, startOf } from '../claude-code.ts';
 import { onThisComputer } from '../dev.ts';
 import { handlePlan, PlanFailed } from '../plan.ts';
 import type { PlanStep } from '../protocol.ts';
@@ -179,4 +179,16 @@ test('a site without it is as it was, and the published one never has it', async
   const request = new Request('http://localhost/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ASKED) });
   const answer = await handlePlan(request, {}, { library: async () => library, take: async () => true, instead: async () => Promise.reject(new PlanFailed('signed-out')) });
   assert.match(await answer.text(), /"error":"signed-out"/);
+});
+
+test('a short question is answered in its shape, with the photo and no tools', async () => {
+  const question = { system: 'Name the parts.', text: 'Which parts?', images: [JPEG], shape: { type: 'object' }, size: 'medium' as const, effort: 'low' as const };
+  const cc = claude([ended({ structured_output: { parts: [] } })]);
+  assert.deepEqual(await askWithClaudeCode(cc)(question), { parts: [] });
+  const { args, input } = cc.started();
+  assert.equal(args[args.indexOf('--tools') + 1], '');
+  assert.ok(!args.includes('Which parts?'));
+  assert.match(input, /Which parts\?/);
+  assert.match(input, /\/9j\//);
+  await assert.rejects(askWithClaudeCode(claude([ended({ is_error: true, result: 'Not logged in' })]))(question), why('signed-out'));
 });
