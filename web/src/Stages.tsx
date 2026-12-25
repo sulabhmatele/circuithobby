@@ -25,7 +25,7 @@ export function Stages({ names, at, open, onOpen }: Props) {
                   i + 1
                 )}
               </span>
-              {name}
+              <span className="stage-name">{name}</span>
             </button>
           </li>
         ))}

@@ -22,6 +22,8 @@ interface Props {
   // Neither is there when the board can't be shown.
   onPoint?: (check: FaultCheck | undefined) => void;
   onPicture?: () => void;
+  // What the project should do now, where the checks can't tell.
+  expect?: string;
   // Asked on the last step: did it work?
   feedback?: ReactNode;
   onNew: () => void;
@@ -37,7 +39,7 @@ const kitLabel = (k: KitItem) => (k.kind !== 'wire' ? k.label : `${colourOf(k)} 
 
 // One step: what to pick up, where it goes, and as few words as possible. The list of parts comes before
 // the first one and isn't counted.
-export function StepCard({ steps, index, onBack, onNext, passing = false, onEditBoard, pointed, onPoint, onPicture, feedback, onNew }: Props) {
+export function StepCard({ steps, index, onBack, onNext, passing = false, onEditBoard, pointed, onPoint, onPicture, expect, feedback, onNew }: Props) {
   const step = steps[index];
   const groups = groupOrder(steps);
   const currentGroup = groups.indexOf(step.group);
@@ -151,7 +153,7 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, onEdit
       )}
       {step.finish && (
         <div className="finish">
-          {step.finish.see.length > 0 ? step.finish.see.map((x) => <p key={x} className="finish-see">{x}</p>) : <p className="finish-see">Compare it with what your lab sheet says.</p>}
+          {step.finish.see.length > 0 ? step.finish.see.map((x) => <p key={x} className="finish-see">{x}</p>) : <p className="finish-see">{expect ?? 'See if it does what you built it for.'}</p>}
           <FaultList
             title={step.finish.see.length > 0 ? "It doesn't do that?" : "It doesn't work?"}
             checks={step.finish.checks}

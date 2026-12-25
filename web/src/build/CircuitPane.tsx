@@ -7,6 +7,8 @@ import type { Placement } from '../../../core/src/place.ts';
 import type { BuildStep } from '../../../core/src/steps.ts';
 import { MiniSchematic } from '../check/MiniSchematic.tsx';
 import type { Lit } from '../check/MiniSchematic.tsx';
+import { catalog } from '../data.ts';
+import { compact } from './diagram.ts';
 import { joinsOf } from './joins.ts';
 
 interface Props {
@@ -20,6 +22,7 @@ interface Props {
 
 export function CircuitPane({ circuit, placement, steps, index, onClose }: Props) {
   const step = steps[index];
+  const drawn = useMemo(() => compact(circuit, catalog), [circuit]);
   const { ref, nets, says } = useMemo(() => joinsOf(circuit, placement, step), [circuit, placement, step]);
   const lit = useMemo((): Lit => {
     // Before the first part and on the finished board, the whole circuit is drawn as it is.
@@ -38,7 +41,7 @@ export function CircuitPane({ circuit, placement, steps, index, onClose }: Props
         </button>
       </header>
       <div className="circuit-sheet">
-        <MiniSchematic circuit={circuit} lit={lit} least={{ w: 260, h: 150 }} />
+        <MiniSchematic circuit={drawn.circuit} parts={drawn.catalog} lit={lit} least={{ w: 260, h: 150 }} />
       </div>
       <p className="circuit-says">{says ?? 'What each step connects lights up here.'}</p>
     </section>

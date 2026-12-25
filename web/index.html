@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F6F5FA" />
+    <meta name="theme-color" content="#EEF1F6" />
     <script>
       // Before anything is drawn: light, or dark if the visitor picked it (src/theme.ts).
       (function () {
@@ -46,12 +46,12 @@
       );
     </script>
     <style>
-      html { background: #f6f5fa; }
-      html[data-theme='dark'] { background: #121517; }
+      html { background: #eef1f6; }
+      html[data-theme='dark'] { background: #0f1222; }
       /* The page as plain text, until the app replaces it. It shows only if the app still hasn't
          started after 4 seconds, so that a first visit, which takes about a second, never sees it
          flash; and at once where JavaScript is off (below). */
-      .plain { max-width: 640px; margin: 0 auto; padding: 48px 20px; color: #16191d; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; opacity: 0; animation: plain-in 0.2s 4s forwards; }
+      .plain { max-width: 640px; margin: 0 auto; padding: 48px 20px; color: #14182b; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; opacity: 0; animation: plain-in 0.2s 4s forwards; }
       html[data-theme='dark'] .plain { color: #eceeec; }
       .plain a { color: #5b3fc4; }
       html[data-theme='dark'] .plain a { color: #ab97ff; }

@@ -29,6 +29,7 @@ export function StartScreen({ onPlan, onProject, onProjects, onFiles, onDraw, on
         <div className="home-say">
           <h1>Say it. Shop for it. Build it.</h1>
           <p>Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire goes.</p>
+          <img src="/projects/night-light.webp" alt="A finished night light on a breadboard, as the 3D guide shows it" width={960} height={640} />
         </div>
         <MakeScreen onPlan={onPlan} />
       </section>

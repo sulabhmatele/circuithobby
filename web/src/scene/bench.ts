@@ -38,8 +38,8 @@ export function room(renderer: THREE.WebGLRenderer, scene: THREE.Scene, strength
   return () => made.dispose();
 }
 
-const WOOD = '#c99a63';
-const HAZE = 0xb98a57;
+const WOOD = '#cfc3b2';
+const HAZE = 0xc6bbaa;
 // How much of the desk one picture of the wood covers, in pitches.
 const GRAIN = 72;
 
@@ -64,14 +64,14 @@ function wood(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
     g.clip();
     g.fillStyle = WOOD;
     g.fillRect(0, p * deep, size, deep);
-    g.fillStyle = next() > 0.5 ? `rgba(255, 226, 180, ${0.06 + next() * 0.1})` : `rgba(94, 52, 18, ${0.04 + next() * 0.08})`;
+    g.fillStyle = next() > 0.5 ? `rgba(255, 236, 210, ${0.06 + next() * 0.1})` : `rgba(94, 52, 18, ${0.04 + next() * 0.08})`;
     g.fillRect(0, p * deep, size, deep);
     // The grain: long lines that wave whole times over the picture, so that it repeats unseen.
     const [wave, sway, turns] = [next() * 6.28, 4 + next() * 7, 1 + Math.floor(next() * 2)];
     for (let i = 0; i < 90; i++) {
       const y = p * deep + next() * deep;
       const dark = next() > 0.35;
-      g.strokeStyle = dark ? `rgba(105, 60, 22, ${0.05 + next() * 0.13})` : `rgba(255, 232, 196, ${0.05 + next() * 0.12})`;
+      g.strokeStyle = dark ? `rgba(92, 66, 40, ${0.04 + next() * 0.09})` : `rgba(255, 232, 196, ${0.05 + next() * 0.12})`;
       g.lineWidth = 0.6 + next() * 2;
       g.beginPath();
       for (let x = 0; x <= size; x += 16) {
@@ -106,8 +106,8 @@ export function bench(renderer: THREE.WebGLRenderer, scene: THREE.Scene, top: nu
   scene.background = new THREE.Color(HAZE);
   scene.fog = new THREE.Fog(HAZE, LENS_AWAY * 1.7, LENS_AWAY * 4);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9b68c, 0.75));
-  const sun = new THREE.DirectionalLight(0xfff0db, 2.5);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9b4, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff6ea, 2.5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;

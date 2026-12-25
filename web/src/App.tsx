@@ -212,7 +212,7 @@ export function App({ saved }: { saved: Work | null }) {
   const openParts = () => go({ screen: 'parts' });
   const openPart = (id: string, picture: HTMLElement | null) => flyInto('part-stage', picture, () => go({ screen: 'part', part: id }));
   // Every screen starts at its top. Going back to one finds it where it was left.
-  useEffect(() => window.scrollTo(0, scrolledTo()), [screen, route.part]);
+  useEffect(() => void window.scrollTo(0, scrolledTo()), [screen, route.part]);
 
   // A message about a file or a link that couldn't be opened is about that try: it is gone once
   // the student has moved on to another screen, and doesn't come back with the start page.
@@ -224,10 +224,10 @@ export function App({ saved }: { saved: Work | null }) {
   // the board; one the checks found a danger in is looked at first.
   const openJob = async (next: Job) => {
     if (next.circuit) {
-      const [{ catalog }, { layOut }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts')]);
+      const [{ catalog }, { layOut }, { hasBigBoard }] = await Promise.all([import('./data.ts'), import('./check/arrange.ts'), import('./build/diagram.ts')]);
       forgetStep(next.circuit);
       if (next.from === 'plan') openCircuit(layOut(next.circuit, catalog), { notes: [], demo: false, planned: true });
-      else openCircuit(asExample(next.circuit), null);
+      else openCircuit(!next.circuit.layout && hasBigBoard(next.circuit, catalog) ? layOut(asExample(next.circuit), catalog) : asExample(next.circuit), null);
       setPassed(!next.findings.some((f) => f.severity === 'danger'));
     }
     setJob(next);
@@ -350,7 +350,7 @@ export function App({ saved }: { saved: Work | null }) {
             </button>
           )}
           {circuit && (screen === 'check' || screen === 'build') && <span className="circuit-title">{circuit.title}</span>}
-          <KeyButton />
+          {(PAGES.has(screen) || screen === 'snap') && <KeyButton />}
           <ThemeButton />
         </div>
       </header>
@@ -431,7 +431,7 @@ export function App({ saved }: { saved: Work | null }) {
         ) : screen === 'draw' ? (
           <DrawScreen circuit={circuit} onChange={changeCircuit} onBuild={openBuild} />
         ) : (
-          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : job ? 'the shopping list' : 'Check'} program={job?.program} shared={!!reading?.shared} onBack={() => goBack({ screen: job ? 'list' : before })} onNew={() => go({ screen: 'start' })} />
+          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : job ? 'the shopping list' : 'Check'} about={job?.about} program={job?.program} shared={!!reading?.shared} onBack={() => goBack({ screen: job ? 'list' : before })} onNew={() => go({ screen: 'start' })} />
         )}
       </Suspense>
       {PAGES.has(screen) && <ToTop />}

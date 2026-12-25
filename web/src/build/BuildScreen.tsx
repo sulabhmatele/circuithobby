@@ -33,7 +33,7 @@ import type { BoardSize } from '../work.ts';
 const VIEWS: { id: ViewMode; label: string }[] = [
   { id: 'top', label: 'Top' },
   { id: 'tilted', label: 'Tilted' },
-  { id: 'free', label: 'Free 3D' },
+  { id: 'free', label: '3D' },
 ];
 
 // Goes through the steps on its own, faster and faster, for a student who is further along already:
@@ -162,7 +162,7 @@ function useAside(circuit: Circuit, half: boolean, wires: WireStyle, wanted: boo
 // Laying the circuit out can take many seconds on a crowded board, and it can still fail for a
 // circuit the Check screen let through (a board too small, say). Meanwhile Build says it is on
 // it, and the student can go back; if it fails, Build says so instead of breaking.
-export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; program?: Job['program']; onBack: () => void; onNew: () => void }) {
+export function BuildScreen({ circuit, from, shared, about, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; about?: string; program?: Job['program']; onBack: () => void; onNew: () => void }) {
   // The wires the student has, jumper wires unless they have said so: the board is laid out
   // again when they change them.
   const [wires, setWires] = useState<WireStyle>(keptWires);
@@ -202,7 +202,7 @@ export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: {
   const [editing, setEditing] = useState(false);
   if (!laid || laid.kind === 'checking' || noRoom) return <Waiting from={from} onBack={onBack} />;
   if (laid.kind === 'no') return <NoBoard laid={laid} from={from} onBack={onBack} />;
-  return <BuildBoard circuit={circuit} shared={shared} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
+  return <BuildBoard circuit={circuit} shared={shared} about={about} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
 }
 
 // Why there is no board, told by whose it is (prepare.ts). A circuit that does not go on the
@@ -276,7 +276,7 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
   );
 }
 
-function BuildBoard({ circuit, shared, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
+function BuildBoard({ circuit, shared, about, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; about?: string; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
   const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, count);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
   const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
@@ -366,7 +366,9 @@ function BuildBoard({ circuit, shared, program, placement, count, wires, onWires
               <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
               <path d="M4 6.2h.01M7 6.2h.01M10 6.2h.01M12.5 6.2h.01M4 9.8h.01M7 9.8h.01M10 9.8h.01M12.5 9.8h.01" />
             </svg>
-            Edit board
+            <span>
+              Edit<span className="tool-more"> board</span>
+            </span>
           </button>
           <button aria-pressed={diagram} onClick={() => showDiagram(!diagram)}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -403,6 +405,7 @@ function BuildBoard({ circuit, shared, program, placement, count, wires, onWires
         pointed={pointed}
         onPoint={has3D ? setPointed : undefined}
         onPicture={has3D ? () => savePicture(shot.current, circuit.title) : undefined}
+        expect={about && (program ? `Put the program below on it and start it. ${about}` : about)}
         feedback={
           <>
             {program && <Program program={program} />}
