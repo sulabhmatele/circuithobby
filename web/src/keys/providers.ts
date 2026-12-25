@@ -3,7 +3,7 @@
 
 import type { Size } from '../../../server/ai.ts';
 
-export type ProviderId = 'openrouter' | 'google' | 'openai' | 'anthropic' | 'other';
+export type ProviderId = 'openrouter' | 'google' | 'openai' | 'anthropic' | 'ollama' | 'lmstudio' | 'other';
 
 export interface Provider {
   name: string;
@@ -11,7 +11,9 @@ export interface Provider {
   getKey?: string;
   // Beside the link to get a key.
   hint?: string;
-  // Asked when no other is chosen. An `other` provider has none: its model is typed in.
+  // Runs on the visitor's own computer, at `url` unless they give another address.
+  local?: boolean;
+  // Asked when no other is chosen. A local or `other` provider has none: its model is chosen first.
   models?: Record<Size, string>;
 }
 
@@ -42,7 +44,9 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     getKey: 'https://platform.claude.com/settings/keys',
     models: { small: 'claude-haiku-5-5', medium: 'claude-sonnet-5-5', large: 'claude-opus-5-6' },
   },
-  other: { name: 'Another provider', url: '' },
+  ollama: { name: 'Ollama', url: 'http://localhost:11434/v1', getKey: 'https://ollama.com/download', local: true },
+  lmstudio: { name: 'LM Studio', url: 'http://localhost:1234/v1', getKey: 'https://lmstudio.ai/download', local: true },
+  other: { name: 'Another address', url: '' },
 };
 
 // OpenRouter's own pick among the models that cost nothing.
@@ -53,9 +57,12 @@ export interface Own {
   key: string;
   // One model for everything, instead of the provider's usual three.
   model?: string;
-  // Only for `other`.
+  // Only where the provider has no models of its own here: a local one, or `other`.
   url?: string;
 }
+
+// Whether its address and model are given by the visitor.
+export const given = (provider: ProviderId): boolean => !PROVIDERS[provider].models;
 
 // Whose key this is, by how it starts. Undefined when it could be anyone's.
 export function providerOf(key: string): ProviderId | undefined {
@@ -70,9 +77,9 @@ export function providerOf(key: string): ProviderId | undefined {
 export function wrongWith(own: Own): string | undefined {
   const { provider, key } = own;
   if (/\s/.test(key)) return 'A key has no spaces in it. Copy it again.';
-  if (provider === 'other') {
-    if (!apiUrl(own.url ?? '')) return 'Give the address of its API. It starts with https://.';
-    return own.model ? undefined : 'Say which model to use.';
+  if (given(provider)) {
+    if (!apiUrl(own.url ?? '')) return 'Give the address of its API. It starts with https://, or with http:// on your own computer or home network.';
+    return own.model ? undefined : 'Pick a model.';
   }
   if (key.length < 20) return 'That is too short for a key. Copy the whole of it.';
   // An admin key can do far more than ask a model. A sign-in token is not for other sites to use.
@@ -82,11 +89,18 @@ export function wrongWith(own: Own): string | undefined {
   return undefined;
 }
 
-// An address a key may be sent to: encrypted, or on this computer.
+// Where a computer is, as browsers tell it: this one, one on the same network, or anywhere.
+export function placeOf(url: string): 'loopback' | 'local' | 'public' {
+  const host = new URL(url).hostname;
+  if (/^(localhost|127(\.\d+){3}|\[::1\])$/.test(host)) return 'loopback';
+  return /^(10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$|^[^.]+\.local$/.test(host) ? 'local' : 'public';
+}
+
+// An address a key may be sent to: encrypted, or on this computer or its own network.
 export function apiUrl(typed: string): string | undefined {
   try {
     const url = new URL(typed.trim());
-    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname))) return undefined;
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && placeOf(url.href) !== 'public')) return undefined;
     if (url.username || url.search || url.hash) return undefined;
     return url.href.replace(/\/(chat\/completions)?\/*$/, '');
   } catch {
@@ -94,7 +108,14 @@ export function apiUrl(typed: string): string | undefined {
   }
 }
 
-export const nameOf = (own: Own): string => (own.provider === 'other' ? new URL(own.url!).host : PROVIDERS[own.provider].name);
+export const nameOf = (own: Own): string => (own.provider === 'other' || (own.url && placeOf(own.url) === 'public') ? new URL(own.url!).host : `${PROVIDERS[own.provider].name}${own.url && placeOf(own.url) === 'loopback' ? ' on this device' : ''}`);
+
+// A page on the web may ask a model on the visitor's own computer or network, once they allow that in their
+// browser. It has to say so, or an http address is refused. Browsers that don't know it pass over it.
+export const askAt = (url: string, init: RequestInit): Promise<Response> => {
+  const place = placeOf(url);
+  return fetch(url, place === 'public' ? init : ({ ...init, targetAddressSpace: place } as RequestInit));
+};
 
 function get(own: Own, path: string): Promise<Response> {
   const headers: Record<string, string> =
@@ -103,9 +124,10 @@ function get(own: Own, path: string): Promise<Response> {
       : own.key
         ? { authorization: `Bearer ${own.key}` }
         : {};
-  return fetch(`${own.url ?? PROVIDERS[own.provider].url}${path}`, { headers, signal: AbortSignal.timeout(12_000) });
+  // Longer where the browser asks the visitor first.
+  return askAt(`${own.url ?? PROVIDERS[own.provider].url}${path}`, { headers, signal: AbortSignal.timeout(given(own.provider) ? 60_000 : 12_000) });
 }
-const LIST: Record<ProviderId, string> = { openrouter: '/models', google: '/models', openai: '/models', anthropic: '/v1/models?limit=100', other: '/models' };
+const LIST: Record<ProviderId, string> = { openrouter: '/models', google: '/models', openai: '/models', anthropic: '/v1/models?limit=100', ollama: '/models', lmstudio: '/models', other: '/models' };
 
 // Asks the provider whether it takes the key. This costs nothing. 'unsure' when it doesn't say.
 export async function tryKey(own: Own): Promise<'yes' | 'no' | 'unsure'> {
@@ -141,6 +163,7 @@ export function choicesIn(provider: ProviderId, said: unknown): Choice[] {
     }
     if (provider === 'google' && (!/^gemini-/.test(id) || /embedding|image|tts|live|audio|robotics|computer|omni/.test(id))) return [];
     if (provider === 'openai' && (!/^(gpt-[5-9]|o\d)/.test(id) || /audio|realtime|image|transcribe|tts|search|research|live|cyber|chat/.test(id))) return [];
+    if (given(provider) && /embed/.test(id)) return [];
     return [{ id, name: String(m.display_name ?? id) }];
   });
   return found.sort((a, b) => Number(!!b.free) - Number(!!a.free) || a.name.localeCompare(b.name));

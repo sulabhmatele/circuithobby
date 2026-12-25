@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { finishSignIn } from './keys/openrouter.ts';
 import { watchKeys } from './keys/own.ts';
+import { finishPlan } from './keys/plan.ts';
 import { findReaders } from './read/reader.ts';
 import { Rescue } from './Rescue.tsx';
 import './fonts.css';
@@ -14,6 +15,7 @@ import type { Work } from './work.ts';
 
 // First: back from signing in at OpenRouter, the address has a code in it that must not stay there.
 void finishSignIn();
+finishPlan();
 watchKeys();
 void findReaders();
 counted('visit');

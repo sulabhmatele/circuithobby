@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 import { finishSignIn, signInAt } from '../src/keys/openrouter.ts';
 import { chooseModel, DAYS, forgetKey, keepKey, ownKey, ownModel, watchKeys } from '../src/keys/own.ts';
-import { apiUrl, choicesIn, providerOf, tryKey, wrongWith } from '../src/keys/providers.ts';
+import { apiUrl, choicesFor, choicesIn, nameOf, placeOf, providerOf, tryKey, wrongWith } from '../src/keys/providers.ts';
 
 const store = () => {
   const map = new Map<string, string>();
@@ -69,11 +69,12 @@ test('whose key it is shows from how it starts, and what is none is said', () =>
   assert.equal(wrongWith({ provider: 'other', key: '', url: 'http://localhost:11434/v1', model: 'm' }), undefined);
 });
 
-test('a key is sent only to an encrypted address or this computer', () => {
+test('a key is sent only to an encrypted address, this computer or its own network', () => {
   assert.equal(apiUrl(' https://api.example.com/v1/ '), 'https://api.example.com/v1');
   assert.equal(apiUrl('https://api.example.com/v1/chat/completions'), 'https://api.example.com/v1');
   assert.equal(apiUrl('http://localhost:11434/v1'), 'http://localhost:11434/v1');
-  for (const bad of ['http://api.example.com/v1', 'http://localhost.evil.test', 'javascript:alert(1)', 'api.example.com', 'https://a:b@x.test/v1', 'https://x.test/v1?k=1']) assert.equal(apiUrl(bad), undefined, bad);
+  assert.equal(apiUrl('http://192.168.1.20:1234/v1'), 'http://192.168.1.20:1234/v1');
+  for (const bad of ['http://192.168.1.20.evil.test', 'http://172.32.0.1/v1', 'http://10.evil.test', 'http://api.example.com/v1', 'http://localhost.evil.test', 'javascript:alert(1)', 'api.example.com', 'https://a:b@x.test/v1', 'https://x.test/v1?k=1']) assert.equal(apiUrl(bad), undefined, bad);
 });
 
 test('a key is tried at its own provider only', async (t) => {
@@ -130,4 +131,21 @@ test('with an own key the request goes to that provider and nowhere else', async
   chooseModel('some/model');
   await (await ownModel())!.start({ system: 's', text: 't', size: 'large', effort: 'medium', maxTokens: 10 }).next();
   assert.deepEqual([asked.length, asked[0].url, asked[0].auth, asked[0].body.model], [1, 'https://openrouter.ai/api/v1/chat/completions', 'Bearer k1', 'some/model']);
+});
+
+test('a model on their own computer is asked there, with the address space a browser wants named', async (t) => {
+  const asked: { url: string; init: any }[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    asked.push({ url: String(url), init });
+    return Response.json(String(url).endsWith('/models') ? { data: [{ id: 'nomic-embed-text' }, { id: 'eyes:8b' }] } : { choices: [{ message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }] });
+  });
+  const url = 'http://localhost:11434/v1';
+  assert.deepEqual((await choicesFor({ provider: 'ollama', key: '', url })).map((c) => c.id), ['eyes:8b']);
+  keepKey({ provider: 'ollama', key: '', url, model: 'eyes:8b' }, true);
+  assert.equal(nameOf(ownKey()!), 'Ollama on this device');
+  await (await ownModel())!.start({ system: 's', text: 't', size: 'large', effort: 'medium', maxTokens: 10 }).next();
+  const { url: to, init } = asked.at(-1)!;
+  const body = JSON.parse(init.body);
+  assert.deepEqual([to, init.targetAddressSpace, init.headers.authorization, body.model, 'max_tokens' in body], [`${url}/chat/completions`, 'loopback', undefined, 'eyes:8b', false]);
+  assert.deepEqual(['http://127.0.0.1:1', 'http://192.168.0.2', 'http://pc.local:1234', 'https://api.example.com'].map(placeOf), ['loopback', 'local', 'local', 'public']);
 });
