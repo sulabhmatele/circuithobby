@@ -187,6 +187,22 @@ export function HavePicker({ value, onChange }: Props) {
         </p>
       )}
 
+      {value.length > 0 && (
+        <div className="have-mine">
+          <h3>You have</h3>
+          <ul aria-label="Your parts">
+            {value.map((name) => (
+              <li key={name}>
+                {name}
+                <button type="button" aria-label={`Remove ${name}`} onClick={() => onChange(without(value, name))}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <form
         className="have-type"
         onSubmit={(e) => {
@@ -215,22 +231,6 @@ export function HavePicker({ value, onChange }: Props) {
               + {name}
             </button>
           ))}
-        </div>
-      )}
-
-      {value.length > 0 && (
-        <div className="have-mine">
-          <h3>You have</h3>
-          <ul aria-label="Your parts">
-            {value.map((name) => (
-              <li key={name}>
-                {name}
-                <button type="button" aria-label={`Remove ${name}`} onClick={() => onChange(without(value, name))}>
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </div>

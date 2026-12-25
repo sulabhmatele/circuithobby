@@ -58,6 +58,7 @@ export function MakeScreen({ onCircuit }: Props) {
   useEffect(() => keepMaking(want || have.length || made ? { want, have: have.join('\n'), plan: made } : null), [want, have, made]);
   useEffect(() => () => abort.current?.abort(), []);
 
+  const wanted = useRef<HTMLTextAreaElement | null>(null);
   const start = async () => {
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -75,6 +76,11 @@ export function MakeScreen({ onCircuit }: Props) {
       if (why === 'signed-out') await askSite();
     }
     setStep(null);
+  };
+  // The idea lands in the field at the top, which may be out of sight on a phone.
+  const pick = (idea: string) => {
+    setWant(idea);
+    wanted.current?.scrollIntoView({ block: 'center' });
   };
   const cancel = () => {
     abort.current?.abort();
@@ -105,7 +111,7 @@ export function MakeScreen({ onCircuit }: Props) {
           <>
             <label className="make-field">
               <span>Your project</span>
-              <textarea className="make-input" rows={3} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
+              <textarea ref={wanted} className="make-input" rows={3} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
             </label>
             {!want && (
               <div className="make-ideas" role="group" aria-label="Ideas">
@@ -120,7 +126,7 @@ export function MakeScreen({ onCircuit }: Props) {
               <span>The parts you have</span>
               <HavePicker value={have} onChange={setHave} />
             </div>
-            <IdeasFrom have={have} onPick={setWant} />
+            <IdeasFrom have={have} onPick={pick} />
             {error && (
               <div className="field-error" role="alert">
                 {error}
