@@ -18,7 +18,7 @@ async function stars(): Promise<number | null> {
       const res = await fetch(`https://api.github.com/repos/${REPO}`, {
         headers: {
           accept: 'application/vnd.github+json',
-          'user-agent': 'circuitplan-build',
+          'user-agent': 'circuithobby-build',
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
         signal: AbortSignal.timeout(8000),

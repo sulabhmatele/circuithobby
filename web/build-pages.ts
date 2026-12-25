@@ -1,8 +1,10 @@
 // Writes the static pages (src/static-pages.ts) into dist after the app is built: one for every
 // part, one for every example circuit, the list of parts, the schematic checker and the sitemap. Run by `npm run build`.
+// Built with SITE_URL set to the site's address (https://…), every page says where it is, and there is a
+// sitemap; without it both are left out.
 // Node reads the catalog and the examples itself, as Vite's import.meta.glob is only there in Vite.
 
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCatalog } from '../core/src/catalog.ts';
@@ -14,14 +16,14 @@ import { buildSteps } from '../core/src/steps.ts';
 import type { Basic } from './src/data.ts';
 import { EXAMPLES, MISTAKES } from './src/examples.ts';
 import { groupsOf, libraryOf } from './src/parts/library.ts';
-import { checkerPage, examplePage, partPage, partsIndex, sitemap } from './src/static-pages.ts';
+import { addressed, checkerPage, examplePage, partPage, partsIndex, sitemap } from './src/static-pages.ts';
 import type { ExamplePage, Page } from './src/static-pages.ts';
 
 const root = new URL('../', import.meta.url);
 const json = (path: string): unknown => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 
-// The pages, and every address for the sitemap: the app, the About page and the pages here.
-export async function collect(): Promise<{ pages: Page[]; sitemap: string; examples: ExamplePage[] }> {
+// The pages, and every path for the sitemap: the app, the About page and the pages here.
+export async function collect(): Promise<{ pages: Page[]; paths: string[]; examples: ExamplePage[] }> {
   const files = readdirSync(new URL('catalog/parts/', root))
     .filter((f) => f.endsWith('.json'))
     .map((f) => json(`catalog/parts/${f}`));
@@ -52,19 +54,28 @@ export async function collect(): Promise<{ pages: Page[]; sitemap: string; examp
     ...examples.map(examplePage),
     checkerPage(rulesChecked(), mistakes),
   ];
-  return { pages, sitemap: sitemap(['', 'about', 'sponsor', ...pages.map((p) => p.path)]), examples };
+  return { pages, paths: ['', 'about', ...pages.map((p) => p.path)], examples };
 }
 
 async function main() {
   const dist = new URL('dist/', import.meta.url);
-  const { pages, sitemap: map } = await collect();
+  const site = process.env.SITE_URL?.trim().replace(/\/+$/, '');
+  if (site && !/^https?:\/\/[^/\s]+$/.test(site)) throw new Error(`SITE_URL is not a site's address: ${site}`);
+  const { pages, paths } = await collect();
   for (const page of pages) {
     const file = fileURLToPath(new URL(`${page.path}.html`, dist));
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, page.html);
+    writeFileSync(file, site ? addressed(page.html, page.path, site) : page.html);
   }
-  writeFileSync(new URL('sitemap.xml', dist), map);
-  console.log(`Static pages: ${pages.length}, and the sitemap.`);
+  if (site) {
+    for (const [name, path] of [['index.html', ''], ['about.html', 'about']]) {
+      const file = new URL(name, dist);
+      writeFileSync(file, addressed(readFileSync(file, 'utf8'), path, site));
+    }
+    writeFileSync(new URL('sitemap.xml', dist), sitemap(paths, site));
+    appendFileSync(new URL('robots.txt', dist), `\nSitemap: ${site}/sitemap.xml\n`);
+  }
+  console.log(`Static pages: ${pages.length}${site ? ', and the sitemap' : '. No sitemap, as SITE_URL is not set'}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

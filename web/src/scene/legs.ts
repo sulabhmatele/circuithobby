@@ -1,5 +1,5 @@
 // The legs of every 3D model. A model asks here for the material of each of its legs, so that
-// on the parts page the chosen leg itself turns green and its name finds the leg's tip. Every
+// on the parts page the chosen leg itself turns purple and its name finds the leg's tip. Every
 // builder (buildPart, buildChip, buildDevice) takes this as a required argument: a new model
 // can't be added without it.
 
@@ -8,12 +8,12 @@ import type { ModelKit } from './kit.ts';
 
 export type LegMaterial = (leg: number) => THREE.MeshStandardMaterial;
 
-// The plastic round one pin of a board's header, of this colour: on the parts page it turns green
+// The plastic round one pin of a board's header, of this colour: on the parts page it turns purple
 // with its pin. Where a model is given none, the header is one plastic for all pins.
 export type HousingMaterial = (leg: number, color: number) => THREE.MeshStandardMaterial;
 
 const METAL = 0xb8bcc2;
-const ACCENT = 0x0e7a62;
+const ACCENT = 0x5b3fc4;
 const metal = (kit: ModelKit) => kit.mat(METAL, { metalness: 0.5, roughness: 0.5 });
 
 // On the breadboard all legs of a part are one metal, dimmed together with the part.

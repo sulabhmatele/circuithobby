@@ -172,7 +172,7 @@ function namesOf(pins: string[], above: string[], below = ''): string[] {
   return next ?? pins;
 }
 
-// A value as the reading writes it: in the letters CircuitPlan reads (10Meg as 10M, 10M as 10m),
+// A value as the reading writes it: in the letters CircuitHobby reads (10Meg as 10M, 10M as 10m),
 // without Ω. A parameter ({R}) is no value, unless a .param line gives it one.
 function valueOf(word: string | undefined, params: Map<string, string>): { value?: string; param?: string } {
   if (!word) return {};
@@ -467,7 +467,7 @@ export function readSpice(files: SpiceFile[], stem: string): FileReading {
   }
 
   if (unread.length && parts.length === 0) throw new ImportError("This doesn't look like a SPICE netlist: its lines aren't parts.");
-  if (unread.length) flags.push(`${unread.length} ${s(unread.length, "line isn't a part", "lines aren't parts")} CircuitPlan can read, and ${s(unread.length, 'was', 'were')} left out.`);
+  if (unread.length) flags.push(`${unread.length} ${s(unread.length, "line isn't a part", "lines aren't parts")} CircuitHobby can read, and ${s(unread.length, 'was', 'were')} left out.`);
   if (renamed.length) notes.push(`The part ${s(renamed.length, 'name', 'names')} ${list(renamed)} in the file can't name a pin, so ${s(renamed.length, 'that part was', 'those parts were')} numbered here.`);
   if (short.length) flags.push(`The ${s(short.length, 'line', 'lines')} for ${list(short)} ${s(short.length, 'has', 'have')} too few nodes, so ${s(short.length, 'that part was', 'those parts were')} left out.`);
   for (const [what, names] of simulated) {

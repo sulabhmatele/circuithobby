@@ -1,12 +1,12 @@
 {
-  "name": "circuitplan",
+  "name": "circuithobby",
   "private": true,
   "version": "0.6.0",
-  "description": "CircuitPlan's MCP server on standard input and output, built from the repository. Not published.",
+  "description": "CircuitHobby's MCP server on standard input and output, built from the repository. Not published.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
-    "circuitplan": "dist/circuitplan.js"
+    "circuithobby": "dist/circuithobby.js"
   },
   "files": [
     "dist"
@@ -19,11 +19,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/boraiks/circuitplan.com.git",
+    "url": "git+https://github.com/sulabhmatele/circuithobby.git",
     "directory": "mcp"
   },
-  "homepage": "https://circuitplan.com",
-  "bugs": "https://github.com/boraiks/circuitplan.com/issues",
+  "homepage": "https://github.com/sulabhmatele/circuithobby",
+  "bugs": "https://github.com/sulabhmatele/circuithobby/issues",
   "keywords": [
     "mcp",
     "model-context-protocol",

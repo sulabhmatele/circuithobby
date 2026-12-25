@@ -1,9 +1,9 @@
 {
-  "name": "circuitplan",
+  "name": "circuithobby",
   "version": "0.6.0",
   "private": true,
   "type": "module",
-  "description": "Snap your schematic. Build it on a breadboard, step by step.",
+  "description": "Turn the parts you have into a working circuit: pick, describe or draw it, check it, try it, build it.",
   "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=22.18"

@@ -113,7 +113,7 @@ export function Menu({ at, circuit, sharing, onCircuit, onNew, onProjects, onMak
         <div className="menu-inside">
           <div className="menu-head">
             <Logo />
-            <span className="wordmark">CircuitPlan</span>
+            <span className="wordmark">CircuitHobby</span>
             <button className="menu-close" aria-label="Close the menu" onClick={close}>
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M5 5l10 10M15 5L5 15" />

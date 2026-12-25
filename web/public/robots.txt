@@ -3,5 +3,3 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes
 Allow: /
 Disallow: /api/
-
-Sitemap: https://circuitplan.com/sitemap.xml

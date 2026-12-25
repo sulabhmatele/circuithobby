@@ -4,7 +4,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
-const KEY = 'circuitplan:own-key';
+const KEY = 'circuithobby:own-key';
 
 const from = (store: () => Storage): string => {
   try {

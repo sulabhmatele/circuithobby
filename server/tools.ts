@@ -1,4 +1,4 @@
-// The four tools of the MCP server (mcp.ts): what an AI client can ask of CircuitPlan. Nothing here
+// The four tools of the MCP server (mcp.ts): what an AI client can ask of CircuitHobby. Nothing here
 // guesses a pin. A catalog part only ever gets its pins from the verified catalog, a photo is read
 // by the client's own model and checked here like any other reading, and every circuit goes through
 // the same checks and the same placer as on the site.
@@ -91,7 +91,7 @@ const CIRCUIT_IN_WORDS = `The circuit format ("circuitplan/circuit@0"):
 - nets: one entry per electrical node, every pin joined by lines, dots or the same net label: { "name", "pins" }. ${PINS_IN_WORDS}
   Every net joins at least two pins, except the net of a supply.
 - supplies: every bench supply, { "net", "volts" }, ground included as 0 V. Each one's net is in nets. A battery is a part (kind "battery"),
-  not a supply: CircuitPlan works out the voltages it gives, and without a ground its minus is ground.
+  not a supply: CircuitHobby works out the voltages it gives, and without a ground its minus is ground.
 - open: legs the schematic leaves with no wire, once the user has said so: ["R5.2"]. For one leg of a two-legged part; without it that leg is an issue.
 - runsOn: only where a note on the schematic, and nothing above, says it runs from mains or a voltage too high to touch (over 60 V DC or 30 V AC):
   {"is":"mains","words":"230V AC"} or {"is":"high","words":"100 V"}. Keep what import_schematic gave: the danger warning comes from it.
@@ -101,7 +101,7 @@ number is.`;
 
 const CIRCUIT_SCHEMA = {
   type: 'object',
-  description: 'A circuit in CircuitPlan\'s format, "circuitplan/circuit@0".',
+  description: 'A circuit in CircuitHobby\'s format, "circuitplan/circuit@0".',
   required: ['parts', 'nets', 'supplies'],
   properties: {
     format: { type: 'string', enum: [CIRCUIT_FORMAT], description: 'Always "circuitplan/circuit@0". May be left out.' },
@@ -166,7 +166,7 @@ const CIRCUIT_SCHEMA = {
         },
       },
     },
-    layout: { type: 'object', description: 'Where each part sat on the schematic, as import_schematic gave it. Keep it as it came: circuitplan.com draws the schematic from it.' },
+    layout: { type: 'object', description: 'Where each part sat on the schematic, as import_schematic gave it. Keep it as it came: CircuitHobby draws the schematic from it.' },
   },
 } as const;
 
@@ -184,11 +184,11 @@ export const TOOLS: Tool[] = [
   {
     name: 'find_part',
     title: 'Find a part',
-    description: `Look a part up in CircuitPlan's verified catalog, where every pinout was read from the maker's datasheet twice ("checkedBy" says whether by AI only or
+    description: `Look a part up in CircuitHobby's verified catalog, where every pinout was read from the maker's datasheet twice ("checkedBy" says whether by AI only or
 by a person too). Gives the catalog id to use as "part" in a circuit,
 each pin's number and name, and the datasheet page the pinout comes from. Use it before putting any chip, transistor, regulator, potentiometer, button, switch, relay,
 display or board into a circuit, and to find which pin name a number printed on a schematic is. A basic part (resistor, LED, diode, capacitor) gives the names of its legs.
-A part that isn't found can't be built with CircuitPlan yet: say so, and never make up its pins.`,
+A part that isn't found can't be built with CircuitHobby yet: say so, and never make up its pins.`,
     inputSchema: {
       type: 'object',
       required: ['query'],
@@ -205,7 +205,7 @@ A part that isn't found can't be built with CircuitPlan yet: say so, and never m
   {
     name: 'check_circuit',
     title: 'Check a circuit',
-    description: `Check a circuit before anything is built, as circuitplan.com does: parts that aren't in the catalog, pins a part doesn't have, missing values, a pin on two nets,
+    description: `Check a circuit before anything is built, as CircuitHobby does: parts that aren't in the catalog, pins a part doesn't have, missing values, a pin on two nets,
 a reversed LED or electrolytic capacitor, an LED without a resistor, a chip with no power or too much voltage, mains or a high voltage, and more. "issues" must be fixed
 before plan_breadboard. "checks" are what the site's Check screen finds, dangers first: danger means it can damage a part or hurt someone, warning that something needs a look.
 "unchecked" is what could not be checked. "questions", if any, are what only the user knows: which wire is ground, what a chip runs from. Tell the user about all of them, in
@@ -221,7 +221,7 @@ ${CIRCUIT_IN_WORDS}`,
     description: `Lay a circuit out on a full-size solderless breadboard (830 holes). The same circuit always gives the same board, and a second, separate check goes over it: a
 layout that fails it is never given. "checks" and "unchecked" are as in check_circuit. Gives the hole of
 every leg and every wire, the build steps in order (parts list, rails, chips, parts and wires, a check before power, what the circuit should do and what to look at if it
-doesn't), and a circuitplan.com link that opens the circuit, its check and the 3D build step by step. The circuit must have no issues and no doubts left in check_circuit;
+doesn't), and a CircuitHobby link that opens the circuit, its check and the 3D build step by step. The circuit must have no issues and no doubts left in check_circuit;
 it uses the same format.
 Jumper wires unless "wires" is "flat": wires cut to length that lie on the board along its rows and columns, each step giving its length and shape ("lengths" says for
 which board). The wires from a board beside the breadboard are jumper wires all the same. A circuit too crowded for flat wires comes with jumper wires only, and "note"
@@ -292,7 +292,7 @@ function refuse(why: string): never {
 
 export interface ToolContext {
   library: Library;
-  // Where the site is, for its links: https://circuitplan.com, or the dev server.
+  // Where the site is, for its links: https://…, or the dev server.
   site: string;
   // The second check of a layout: verifyPlacement, unless a test stands in for it.
   check?: typeof verifyPlacement;
@@ -426,7 +426,7 @@ function findPart(args: Obj, { catalog, basics }: Library) {
     parts: parts.slice(0, limit),
     ...(note ? { note } : {}),
     ...(parts.length > limit ? { more: parts.length - limit } : {}),
-    ...(parts.length === 0 ? { notFound: `Nothing in the catalog matches "${query}". Try the part number alone, or other words. A part that isn't in the catalog can't be built with CircuitPlan yet.` } : {}),
+    ...(parts.length === 0 ? { notFound: `Nothing in the catalog matches "${query}". Try the part number alone, or other words. A part that isn't in the catalog can't be built with CircuitHobby yet.` } : {}),
   };
 }
 
@@ -734,7 +734,7 @@ async function planBreadboard(args: Obj, { library: { catalog }, site, check = v
   const flat = placement.wires === 'flat';
   // The separate check: a board it finds anything wrong with is never given.
   const wrong = check(circuit, catalog, placement);
-  if (wrong.length) refuse(`This is a mistake in CircuitPlan, not in the circuit: its board failed the second check, so it is not given. A small change to the circuit may work. Detail: ${wrong[0].message}`);
+  if (wrong.length) refuse(`This is a mistake in CircuitHobby, not in the circuit: its board failed the second check, so it is not given. A small change to the circuit may work. Detail: ${wrong[0].message}`);
   const steps = buildSteps(circuit, catalog, placement, undefined, lettering);
   const hole = (h: Hole) => printedHole(h, lettering);
   const link = await linkTo(circuit, site, flat);

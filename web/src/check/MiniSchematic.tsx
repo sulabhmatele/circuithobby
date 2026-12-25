@@ -1,5 +1,5 @@
 // A circuit's schematic as a picture, for the sheet of paper on the start page. With `scan`,
-// every part gets a green frame as the scan line reaches it; `lit` is drawn in green. With `least`,
+// every part gets a purple frame as the scan line reaches it; `lit` is drawn in purple. With `least`,
 // a small circuit is drawn no bigger than one that size would be. With `power` false, chips get no
 // boxes for their supply pins alone.
 

@@ -16,7 +16,7 @@ function databaseOf() {
   return { db: d1On(sqlite), rows };
 }
 
-const say = (body: string, init: RequestInit = {}) => new Request('https://circuitplan.com/api/usage', { method: 'POST', body, ...init });
+const say = (body: string, init: RequestInit = {}) => new Request('https://circuithobby.example/api/usage', { method: 'POST', body, ...init });
 
 test('what the page did is counted by day, event and country, and a network once a day', async () => {
   const { db, rows } = databaseOf();
@@ -42,7 +42,7 @@ test('nothing but a known event from the page is counted, and none past the limi
   const statuses = [];
   for (const body of ['', 'not json', '{"event":"read"}', '{"event":"networks"}', '{"event":"VISIT"}', JSON.stringify({ event: 'visit', pad: 'x'.repeat(200) })]) statuses.push((await handleUsage(say(body), options)).status);
   assert.deepEqual(statuses, [400, 400, 400, 400, 400, 413]);
-  assert.equal((await handleUsage(new Request('https://circuitplan.com/api/usage'), options)).status, 405);
+  assert.equal((await handleUsage(new Request('https://circuithobby.example/api/usage'), options)).status, 405);
   assert.equal(asked, 0, 'a network is only asked about for something counted');
   assert.equal((await handleUsage(say('{"event":"built"}'), { ...options, take: async () => 'no' })).status, 204);
   assert.deepEqual(rows(), []);
@@ -92,7 +92,7 @@ test('counts add up, and the server counts what its answers say was done', async
 });
 
 test('the country is the two letters Cloudflare gives, or XX', () => {
-  const from = (cf?: unknown) => Object.assign(new Request('https://circuitplan.com/'), cf === undefined ? {} : { cf });
+  const from = (cf?: unknown) => Object.assign(new Request('https://circuithobby.example/'), cf === undefined ? {} : { cf });
   assert.equal(countryOf(from({ country: 'KR' })), 'KR');
   assert.equal(countryOf(from({ country: 'T1' })), 'XX');
   assert.equal(countryOf(from({ country: 'kr' })), 'XX');

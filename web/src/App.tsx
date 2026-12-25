@@ -52,7 +52,7 @@ const loading = <main className="main" aria-busy="true" />;
 const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ default: m.DebugScreen })));
 
 // The start page's title, as in index.html: search engines may read either.
-const START_TITLE = 'CircuitPlan: Schematic to Breadboard, Step by Step';
+const START_TITLE = 'CircuitHobby: Make Something with the Parts You Have';
 
 // The pages around a build; the other screens are its stages.
 const PAGES = new Set<Screen>(['start', 'make', 'projects', 'parts', 'part', 'review', 'community']);
@@ -83,7 +83,7 @@ function flyInto(name: string, from: HTMLElement | null | undefined, show: () =>
 // A new circuit starts its build from the first step.
 function forgetStep(c: Circuit): void {
   try {
-    sessionStorage.removeItem(`circuitplan:step:${c.title}`);
+    sessionStorage.removeItem(`circuithobby:step:${c.title}`);
   } catch {
     // Storage blocked: nothing was remembered anyway.
   }
@@ -181,7 +181,7 @@ export function App({ saved }: { saved: Work | null }) {
   useEffect(() => {
     if (screen === 'part') return;
     const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'make' ? 'Describe a project' : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
-    document.title = on ? `${on} · CircuitPlan` : screen === 'start' ? START_TITLE : 'CircuitPlan';
+    document.title = on ? `${on} · CircuitHobby` : screen === 'start' ? START_TITLE : 'CircuitHobby';
   }, [screen, circuit?.title]);
 
   useEffect(() => whenIdle(() => SCREENS.forEach((s) => void s.preload().catch(() => {}))), []);
@@ -228,6 +228,14 @@ export function App({ saved }: { saved: Work | null }) {
     openCircuit(asExample(example), null);
     counted('example');
     go({ screen: 'check' });
+  };
+  // The start page's LED project was explained there, and goes straight to its build.
+  const buildExample = (example: Circuit) => {
+    forgetStep(example);
+    openCircuit(asExample(example), null);
+    counted('build', 'example');
+    setPassed(true);
+    go({ screen: 'build' });
   };
 
   const changeCircuit = (c: Circuit) => {
@@ -342,9 +350,9 @@ export function App({ saved }: { saved: Work | null }) {
           onParts={openParts}
           onCommunity={openCommunity}
         />
-        <button className="brand" onClick={openStart} aria-label="CircuitPlan, back to start">
+        <button className="brand" onClick={openStart} aria-label="CircuitHobby, back to start">
           <Logo />
-          <span className="wordmark">CircuitPlan</span>
+          <span className="wordmark">CircuitHobby</span>
         </button>
         {PAGES.has(screen) && (
           <nav className="pages" aria-label="Pages">
@@ -392,7 +400,7 @@ export function App({ saved }: { saved: Work | null }) {
             <Stages names={['Draw', 'Build']} at={screen === 'build' ? 1 : 0} open={[true, ready]} onOpen={(i) => go({ screen: i === 1 ? 'build' : 'draw' })} />
           ) : (
             <Stages
-              names={[reading?.planned ? 'Plan' : 'Snap', 'Check', 'Build']}
+              names={[reading?.planned ? 'Plan' : 'Start', 'Check', 'Build']}
               at={screen === 'check' || screen === 'shared' ? 1 : screen === 'build' ? 2 : 0}
               open={[true, !!circuit && !drawn, ready && !drawn]}
               onOpen={(i) => go({ screen: i === 2 ? 'build' : i === 1 ? 'check' : reading?.planned ? 'make' : photo ? 'snap' : 'start' })}
@@ -442,6 +450,7 @@ export function App({ saved }: { saved: Work | null }) {
         ) : screen === 'start' || !circuit ? (
           <StartScreen
             onExample={openExample}
+            onBuildExample={buildExample}
             onFiles={openFiles}
             onDraw={openDrawing}
             onMake={openMake}

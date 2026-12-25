@@ -5,7 +5,7 @@ import { handleMcp, MAX_BODY, OLDER, PROTOCOL } from '../mcp.ts';
 import type { McpOptions } from '../mcp.ts';
 import { libraryFrom, TOOLS } from '../tools.ts';
 
-const URL_HERE = 'https://circuitplan.com/mcp';
+const URL_HERE = 'https://circuithobby.example/mcp';
 const library = libraryFrom(readCatalogFiles());
 
 function options(left = true) {
@@ -39,7 +39,7 @@ test('a 2025 client is greeted in its own revision, and gets no session to keep'
     assert.equal(status, 200);
     assert.equal(json.result.protocolVersion, version);
     assert.deepEqual(json.result.capabilities, { tools: { listChanged: false } });
-    assert.equal(json.result.serverInfo.name, 'circuitplan');
+    assert.equal(json.result.serverInfo.name, 'circuithobby');
     assert.match(json.result.instructions, /find_part/);
     assert.equal(headers.get('mcp-session-id'), null);
   }
@@ -75,7 +75,7 @@ test('a 2026-07-28 client finds out what is there without a handshake', async ()
   assert.deepEqual(json.result.capabilities, { tools: {} });
   assert.equal(json.result.cacheScope, 'public');
   assert.ok(json.result.ttlMs > 0);
-  assert.equal(json.result._meta['io.modelcontextprotocol/serverInfo'].name, 'circuitplan');
+  assert.equal(json.result._meta['io.modelcontextprotocol/serverInfo'].name, 'circuithobby');
   const list = await send(modern('tools/list'));
   assert.equal(list.json.result.tools.length, 4);
   assert.equal(list.json.result.cacheScope, 'public');
@@ -133,7 +133,7 @@ test('anything that is not one JSON-RPC message is turned away', async () => {
 test('a page of another site cannot call it through its visitors', async () => {
   const { status } = await send(legacy('tools/list', {}, { origin: 'https://elsewhere.example' }));
   assert.equal(status, 403);
-  assert.equal((await send(legacy('tools/list', {}, { origin: 'https://circuitplan.com' }))).status, 200);
+  assert.equal((await send(legacy('tools/list', {}, { origin: 'https://circuithobby.example' }))).status, 200);
   assert.equal((await send(legacy('tools/list', {}, { 'sec-fetch-site': 'cross-site' }))).status, 403);
 });
 
