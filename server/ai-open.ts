@@ -39,7 +39,7 @@ export function whyNot(status: number, said: string): PlanError {
   // Google speaks of quota and billing also when it is only too much for one minute of its free tier.
   if (status === 429 && /RESOURCE_EXHAUSTED/.test(said)) return 'busy';
   if (status === 402 || /insufficient_quota|insufficient credits|more credits|credit balance|exceeded your current quota|key limit exceeded|billing/i.test(said)) return 'credit';
-  if (status === 401 || /api.?key not valid|invalid api.?key|incorrect api.?key/i.test(said)) return 'key';
+  if (status === 401 || /api.?key not valid|valid api.?key|incorrect api.?key/i.test(said)) return 'key';
   if (status === 404 || /model.{0,40}(not found|does not exist)|not a valid model|no endpoints found|support (image|tool|function)|(image|tool|function)\w*( \w+){0,3} (is|are) not supported/i.test(said)) return 'model';
   if (status === 403) return 'key';
   if (status === 408 || status === 429 || status === 502 || status === 503 || status === 529) return 'busy';

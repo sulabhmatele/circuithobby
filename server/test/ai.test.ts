@@ -96,6 +96,7 @@ test('what providers complain about becomes something one can act on', () => {
   for (const [status, said, why] of [
     [401, 'No auth credentials found', 'key'],
     [400, 'INVALID_ARGUMENT API key not valid. Please pass a valid API key.', 'key'],
+    [400, 'INVALID_ARGUMENT Please pass a valid API key', 'key'],
     [402, 'This request requires more credits, or fewer max_tokens.', 'credit'],
     [403, 'Key limit exceeded (total limit).', 'credit'],
     [429, 'insufficient_quota You exceeded your current quota', 'credit'],
