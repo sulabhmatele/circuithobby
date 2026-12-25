@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on pages 1 and 2, and the package on page 4 of the PDF. The page is a scan; the terminal assignment and the functional diagram give the same pin numbers. DIS A and DIS B are active high (truth table: 1 gives high Z) and are printed without a bar; they are shared by groups of buffers, so no pin has a unit."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

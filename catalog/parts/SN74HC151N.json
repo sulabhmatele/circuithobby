@@ -44,17 +44,17 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on page 4, and the package on page 12 of the PDF."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read the other pin names on page 1 of the Fairchild DM74LS151 and page 3 of the Philips 74HC/HCT151 named in alsoReference, as text and as page images. Both have the same pinout as this part."
     }

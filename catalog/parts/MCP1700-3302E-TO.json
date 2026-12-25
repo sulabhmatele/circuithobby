@@ -33,12 +33,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on pages 1 and 11, the limits on page 3, and the package on pages 29 and 23 of the PDF. VIN and VOUT are IN and OUT here."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers were the same. It gave the general 2.3 V to 6.0 V, and about 3.6 V from Note 1 for this 3.3 V part; this file keeps 3.75 V, Note 1 worked out with the dropout at 250 mA. The top of the range and the absolute maximum were the same."
     }

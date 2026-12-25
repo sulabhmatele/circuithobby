@@ -66,12 +66,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pinout (Figure 2 and the A4 pinout), Figure 4 and the pin list in section 2.1 of the datasheet, and checked them against the schematic's connector J0 (page 26). Names as the pinout prints them, but 3V3(OUT) is 3V3 as the text and schematic call it; the seven GND pins are GND, then GND2 to GND7 down the left side and up the right, joined inside. Pin 33 is AGND, a ground of its own for the ADC pins that the text says may go to the digital ground, so it is not joined. The order codes are Table 6's (page 25): SC0915 and SC0916 for the Pico, SC0917 for the Pico H with its headers on. Page numbers are the PDF's, one more than the number printed in the footer."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the datasheet and the A4 pinout, without seeing this file: the same 40 pins in the same order and the same sides, pin 1 at the USB end of the left side and 40 at the USB end of the right, the same text for the seven pins that are not GPIO and the same sizes. It noted that the pinout prints GND beside AGND on pin 33 and 3V3(OUT) for 3V3; it found no other disagreement."
     }

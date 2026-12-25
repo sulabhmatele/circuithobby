@@ -150,7 +150,7 @@ export interface CatalogEntry {
 }
 
 // Reviewers that are not people.
-const AI = new Set(['claude']);
+const AI = new Set(['ai']);
 
 // How often the part was read off its datasheet: once by each person, and every separate
 // reading by AI.

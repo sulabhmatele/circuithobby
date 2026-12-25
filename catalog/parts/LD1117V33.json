@@ -33,12 +33,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 6, the limits on pages 7 and 12, and the package on pages 44 and 28 of the PDF. VIN and VOUT are IN and OUT here, and ADJ/GND is GND for this fixed 3.3 V part."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers were the same."
     }

@@ -42,12 +42,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 3, and the package on page 6 of the PDF. The operating conditions print the supply as 3V (Min), 18V (Typ); 18 V is taken as the maximum. RTC and CTC (R and C with subscript TC) are typed terminal as timing parts; RS is an input because an external clock can be applied to pin 3."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

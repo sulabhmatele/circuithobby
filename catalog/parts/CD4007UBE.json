@@ -41,12 +41,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-04",
       "method": "Read the pins on page 1, the limits on page 1, and the package on page 5 of the PDF. The names are short here: D, S and G for drain, source and gates. Pins 11 and 13 are named after their transistor only, because the page calls the same end of the P transistors drain on one and source on another."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-04",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pins and the supply range were the same."
     }

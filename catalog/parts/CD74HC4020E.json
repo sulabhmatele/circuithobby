@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on page 4, and the package on page 13 of the PDF. Pin 10 carries an overbar in the top view, so it is CP' (the count advances on the falling edge, Table 7-1; the logic diagram on page 9 prints it CP with no bar). Pin 9 is printed Q1 with a prime mark after it in every drawing and in the switching table; it is not an overbar: the logic diagram drives it from the first stage through two inverters like the other outputs, and Table 7-1 says MR makes all outputs low, so it is written Q1 here, as in the CD74HC4040E file."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. It wrote pin 9 as Q1', from the small raised tick after the name in the top view on page 3. The tick is not an overbar, and pin 9 is the counter's first output (Table 7-1: MR makes all outputs low), so this file keeps Q1, as CD74HC4040E does. Every other pin and the supply range were the same."
     }

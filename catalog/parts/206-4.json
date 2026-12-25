@@ -30,12 +30,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read Figure 1 and its schematic on page 3, the ordering information on page 1 and the dimension table on page 5 of the PDF."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. The same: SPST with 4 positions, the switches numbered from the end marked ON, rows 7.62 mm apart, 2.54 mm along the row, the body 9.78 mm across and A = 12.34 mm. It found no pin numbers in the datasheet, and read the schematic as one switch between a terminal at the top and one at the bottom."
     }
