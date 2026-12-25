@@ -525,7 +525,7 @@ export class BoardScene {
     g.font = `600 ${Math.round(mark * 0.55)}px ${font}`;
     g.fillStyle = '#5b6169';
     g.textBaseline = 'middle';
-    g.fillText('CircuitHobby', left + mark * 1.25, middle);
+    g.fillText('CircuitHobbyHub', left + mark * 1.25, middle);
     return page.toDataURL('image/png');
   }
 

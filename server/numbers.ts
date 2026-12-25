@@ -447,9 +447,9 @@ export function report(s: Snapshot, before?: Before): string {
     const byDay = new Map(visitors.map((v) => [v.day, v]));
     const uniques = vdays.map((d) => byDay.get(d)?.uniques ?? 0);
     visitorsCard = card(
-      'Visitors to CircuitHobby',
+      'Visitors to CircuitHobbyHub',
       'Different addresses a day, as Cloudflare counts them, bots included.',
-      lineChart('visitors', vdays, uniques, 'Visitors to CircuitHobby', 240, WIDE, today) +
+      lineChart('visitors', vdays, uniques, 'Visitors to CircuitHobbyHub', 240, WIDE, today) +
         table(['Day', 'Visitors', 'Page views', 'Requests'], vdays.map((d, i) => [dayName(d), uniques[i], byDay.get(d)?.pageViews ?? 0, byDay.get(d)?.requests ?? 0])),
       true,
     );
@@ -469,7 +469,7 @@ export function report(s: Snapshot, before?: Before): string {
   };
   const strips: Strip[] = [];
   const lastVisit = visitors.at(-1)?.day ?? today;
-  if (visitors.length) strips.push({ name: 'Visitors to CircuitHobby (Cloudflare)', values: span(new Map(visitors.map((v) => [v.day, v.uniques])), lastVisit) });
+  if (visitors.length) strips.push({ name: 'Visitors to CircuitHobbyHub (Cloudflare)', values: span(new Map(visitors.map((v) => [v.day, v.uniques])), lastVisit) });
   if (days.length) strips.push({ name: 'Daily users in the app', values: new Map(days.map((d, i) => [d, networks[i]])) });
   if (s.shares.length) strips.push({ name: 'Circuits shared', values: span(new Map(s.shares.map((r) => [r.day, r.n])), today) });
   for (const k of [...new Set((before?.days ?? []).flatMap((d) => Object.keys(d).filter((key) => key !== 'day')))]) {
@@ -589,7 +589,7 @@ export function report(s: Snapshot, before?: Before): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CircuitHobby in numbers${s.sample ? ' (sample)' : ''}</title>
+<title>CircuitHobbyHub in numbers${s.sample ? ' (sample)' : ''}</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -657,10 +657,10 @@ footer { color: var(--text-2); font-size: 13px; margin-top: 8px; }
 <body>
 <div class="viz-root">
 <main>
-<header><h1>CircuitHobby in numbers</h1><p>${esc(period + started)} · taken ${esc(longDay(s.taken.slice(0, 10)))}</p></header>
+<header><h1>CircuitHobbyHub in numbers</h1><p>${esc(period + started)} · taken ${esc(longDay(s.taken.slice(0, 10)))}</p></header>
 ${s.sample ? '<div class="sample">Sample data: made-up numbers to show the page, not real ones.</div>' : ''}
 ${sections.join('\n')}
-<footer>Counted per day and country, never who: no accounts, no addresses, no circuits. CircuitHobby</footer>
+<footer>Counted per day and country, never who: no accounts, no addresses, no circuits. CircuitHobbyHub</footer>
 </main>
 <div class="tip" role="status"></div>
 </div>

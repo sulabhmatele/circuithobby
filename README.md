@@ -5,12 +5,12 @@
   <img src="docs/logo.svg" width="120" height="120" alt="">
 </picture>
 
-# CircuitHobby
+# CircuitHobbyHub
 
 **Got parts? Make something.**
 
-Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked, tried out
-and built on a breadboard with you, step by step.
+Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked and built
+on a breadboard with you, step by step.
 
 <img src="docs/start.png" width="960" alt="The start page: ready projects and drawing without AI, describing a project with AI, and a row of boards to start from">
 
@@ -36,10 +36,10 @@ Then open http://localhost:5173.
 
 1. **Start.** Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or
    bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
-2. **Check.** See the mistakes that burn parts or leave a circuit dead, and try the circuit before you own a part.
+2. **Check.** See the mistakes that burn parts or leave a circuit dead, before you plug anything in.
 3. **Build.** Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.
 
-<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/try.png" width="270" alt="Trying a circuit on a phone: a button pressed, with voltages and currents"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with purple rings where the part goes"></p>
+<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with purple rings where the part goes"></p>
 
 ## What it knows
 
@@ -49,7 +49,6 @@ Then open http://localhost:5173.
 - **Single-board computers:** Raspberry Pi 3B, 4B and 5 and the Jetson Orin Nano developer kit, wired from their
   40-pin header, with a guide to connecting Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
-- **A simulation** of steady voltages, currents and heat, to try a circuit before you build it.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
 - **Sharing.** A short link opens the whole circuit, and on the
   community page you can open, check and build what others posted.
@@ -57,7 +56,7 @@ Then open http://localhost:5173.
 ## How well photos are read
 
 The original project, CircuitPlan, measured its reader in December 2026 on 33 schematics it had never seen: about
-97% accurate, on hand-drawn and on computer-drawn ones alike. CircuitHobby reads photos the same way and has not
+97% accurate, on hand-drawn and on computer-drawn ones alike. CircuitHobbyHub reads photos the same way and has not
 measured it again.
 
 <details>
@@ -91,14 +90,6 @@ without it: no key, no account, all in your browser.
   program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.
 - **Draw a circuit**, or open an LTspice, KiCad or netlist file.
-- **Try it before you build it.** Press the buttons, set the pins, turn the knob, and read the voltage of every
-  wire and the current and heat of every part, as a meter would.
-- **More checks from it:** a resistor, transistor, regulator or board pin that takes too much, a transistor that is
-  only half on, a divider that gives a pin too much voltage, a button that shorts the supply.
-
-The simulation ([`core/src/simulate.ts`](core/src/simulate.ts)) works out the steady state with typical parts. It
-doesn't run a board's program or show anything over time. It knows the common parts, not all: one it has no model
-of is named, and wires that depend on it read "Not known".
 
 ## Describe a project
 
@@ -134,11 +125,11 @@ doesn't make up pins. On your own computer that is `http://localhost:5173/mcp`, 
 - **claude.ai and Claude Desktop:** Settings, Connectors, Add custom connector, with `https://<your site>/mcp`. This needs a published site.
 - **ChatGPT** (on the web): in [Plugins](https://chatgpt.com/plugins), press + and Add custom MCP server. Give
   the same URL with No authentication, then Create as a plugin.
-- **Claude Code:** `claude mcp add --transport http circuithobby http://localhost:5173/mcp`
+- **Claude Code:** `claude mcp add --transport http circuithobbyhub http://localhost:5173/mcp`
 - **Cursor:** add it to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
 
   ```json
-  { "mcpServers": { "circuithobby": { "url": "http://localhost:5173/mcp" } } }
+  { "mcpServers": { "circuithobbyhub": { "url": "http://localhost:5173/mcp" } } }
   ```
 
 Then ask, for example, "Build this on a breadboard" with a photo of a schematic. The chat reads the photo with
@@ -155,8 +146,7 @@ its own model; the catalog decides which pin each number is.
 
 ## Limits
 
-- The simulation leaves out programs and anything that changes over time, and nothing can tell whether the circuit
-  does what you want.
+- The checks find common mistakes. They can't tell whether the circuit does what you want.
 - Full-size (830-hole) breadboards only for now.
 - A photo can be read wrong, most often a hand drawing. Compare each step with your schematic before you power
   on.
@@ -164,7 +154,7 @@ its own model; the catalog decides which pin each number is.
 ## Privacy
 
 LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service (Anthropic) only when
-you press Read or Plan my circuit, and we keep it only if you tick the box for that. Nothing you share says who you are. All the
+you press Read or Plan my circuit, and we never keep it. Nothing you share says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback
@@ -172,21 +162,35 @@ details: [docs/privacy.md](docs/privacy.md).
 Got a wrong build? [Open an issue](https://github.com/sulabhmatele/circuithobby/issues) with the schematic.
 Missing a part? Open one with its part number.
 
-## Put it online
+## Put it online for free
 
-`npm run build` writes the site to `web/dist`, and [`wrangler.jsonc`](wrangler.jsonc) sets it up for Cloudflare
-Workers. Set `SITE_URL` to the site's address when you build, for search engines and link previews. Shared links
-need a database of your own, as the comment in that file says.
+The site is made for Cloudflare's free plan. Fork this repository, then on [Cloudflare](https://dash.cloudflare.com):
+
+1. **Workers & Pages**, **Create**, and connect the repository. Name the Worker `circuithobbyhub`, as in
+   [`wrangler.jsonc`](wrangler.jsonc).
+2. Build command `npm run build`, deploy command `npx wrangler deploy`.
+3. Under the build's variables, set `SITE_URL` to the site's address, such as `https://example.com`, for search
+   engines and link previews.
+4. After the first deploy, add your domain in the Worker's settings, under **Domains & Routes**.
+
+Nothing else is needed. Cloudflare makes the small database for shared links itself on the first deploy. No photos
+are stored, so there is no R2 bucket.
+
+- **What the free plan allows:** 100,000 requests a day, counted for the app's files too. Past that, the site
+  stops answering until midnight UTC instead of costing money.
+  ([Cloudflare's limits](https://developers.cloudflare.com/workers/platform/limits/))
+- **AI:** without a key of the site's own, visitors use theirs, straight from their browser. To pay for theirs, add
+  `ANTHROPIC_API_KEY` as a secret of the Worker.
 
 ## License and credit
 
-CircuitHobby is Copyright (C) 2026 Sulabh, and is a changed version of
+CircuitHobbyHub is Copyright (C) 2026 Sulabh, and is a changed version of
 [CircuitPlan](https://github.com/boraiks/circuitplan.com), Copyright (C) 2026 boraiks, who does not make or endorse
 it. Free software under the [AGPL-3.0](LICENSE) (AGPL-3.0-only), with no warranty.
 
 | If you… | You… |
 | --- | --- |
-| build a circuit or project with it | owe nothing. A credit is welcome: *Made with CircuitHobby by Sulabh, https://github.com/sulabhmatele/circuithobby* |
+| build a circuit or project with it | owe nothing. A credit is welcome: *Made with CircuitHobbyHub by Sulabh, https://github.com/sulabhmatele/circuithobby* |
 | share it, changed or not | must keep the license, both copyright notices, and the line *Includes work by Sulabh, https://github.com/sulabhmatele* in the source and in the notices it shows, and give the source |
 | run a changed version for other people | must do the same, and offer them your source |
 

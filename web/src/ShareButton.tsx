@@ -74,7 +74,7 @@ function useShare(circuit: Circuit, community: boolean) {
       const url = await Promise.race([short, new Promise<string>((done) => setTimeout(() => done(link), 1500))]);
       setShown(url);
       try {
-        await navigator.share({ title: `${circuit.title} · CircuitHobby`, url });
+        await navigator.share({ title: `${circuit.title} · CircuitHobbyHub`, url });
         setSent('shared');
       } catch (e) {
         // Closed without sending.

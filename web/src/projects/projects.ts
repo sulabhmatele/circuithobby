@@ -46,7 +46,7 @@ export const PARTS: Record<string, string> = {
 // The program as it is copied, with where it comes from in its first line.
 export function creditedCode(name: string, program: NonNullable<Project['program']>): string {
   const mark = program.language === 'Arduino' ? '//' : '#';
-  return [`${mark} ${name}, from CircuitHobby by ${MAKER.name}: ${SOURCE_URL}`, ...program.code].join('\n');
+  return [`${mark} ${name}, from CircuitHobbyHub by ${MAKER.name}: ${SOURCE_URL}`, ...program.code].join('\n');
 }
 
 export const kindOf = (p: Part): string => (p.kind === 'ic' ? (p.part ?? '') : p.kind);

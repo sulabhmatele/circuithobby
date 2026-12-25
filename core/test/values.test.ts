@@ -128,7 +128,7 @@ test('a capacitor value without its unit is not taken for farads', () => {
 
 test('a value from a simulator file: M is milli, MEG is mega, and a part number is no value', () => {
   const read = ['10M', '10m', '1Meg', '1U', '2.2K', '4k7', '100nF', '10µ', '1e-6', '10mH', '1kohm', '0.1', '100', '1N4148', 'BC547', '{R}'].map(spiceValue);
-  // Written as CircuitHobby reads it where that differs, and as in the file where it doesn't.
+  // Written as CircuitHobbyHub reads it where that differs, and as in the file where it doesn't.
   assert.deepEqual(read, ['10m', '10m', '1M', '1u', '2.2K', '4k7', '100nF', '10µ', '1u', '10mH', '1kohm', '0.1', '100', undefined, undefined, undefined]);
 });
 

@@ -6,7 +6,7 @@ import type { Snapshot } from '../numbers.ts';
 test('the sample page says it is made up and draws every part', () => {
   const page = report(sampleSnapshot(), sampleBefore());
   assert.match(page, /Sample data: made-up numbers/);
-  for (const title of ['Daily users', 'From opening the app to a finished build', 'Where users are', 'Where builds start', 'Files opened', 'Circuits shared each week', 'Visitors to CircuitHobby', 'Since the start', 'On GitHub', 'Where GitHub visitors came from', 'Different visitors in 14 days']) {
+  for (const title of ['Daily users', 'From opening the app to a finished build', 'Where users are', 'Where builds start', 'Files opened', 'Circuits shared each week', 'Visitors to CircuitHobbyHub', 'Since the start', 'On GitHub', 'Where GitHub visitors came from', 'Different visitors in 14 days']) {
     assert.ok(page.includes(title), title);
   }
   assert.doesNotMatch(page, /NaN|undefined|Infinity/);
@@ -30,7 +30,7 @@ test('today is drawn as so far, and left out of the average', () => {
   });
   assert.match(second, /Daily users, last day<\/div><div class="tile-value">8</);
   assert.match(second, /11 December 2026, so far/);
-  assert.match(second, /Visitors to CircuitHobby/);
+  assert.match(second, /Visitors to CircuitHobbyHub/);
   assert.match(second, />Today</);
 });
 

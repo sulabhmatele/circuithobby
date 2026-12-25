@@ -42,7 +42,6 @@ const LETTERING = 'circuithobby:lettering';
 // What was kept before the lettering was asked: see fromNumbering.
 const NUMBERING = 'circuithobby:numbering';
 const WIRES = 'circuithobby:wires';
-const GIVEN = 'circuithobby:given';
 const MAKING = 'circuithobby:making';
 
 // Storage can be blocked or full. Then the work just isn't kept.
@@ -113,10 +112,6 @@ export function keptPhoto(): PreparedImage | null {
 export const keepAnswer = (raw: unknown): void => keep(ANSWER, raw);
 export const keptAnswer = (): unknown => kept(ANSWER);
 
-// The name of the photo on screen on the server, if the student chose to give it.
-export const keepGiven = (name: string | null): void => keep(GIVEN, name);
-export const keptGiven = (): string | undefined => (kept(GIVEN) as string | null) ?? undefined;
-
 // What was typed on the Describe screen, and the plan it got.
 export interface Making {
   want: string;
@@ -164,5 +159,5 @@ export const keepWires = (wires: WireStyle): void => keep(WIRES, wires);
 export const keptWires = (): WireStyle => (kept(WIRES) === 'flat' ? 'flat' : 'jumper');
 
 export function forgetWork(): void {
-  for (const key of [WORK, DRAWING, PHOTO, ANSWER, GIVEN, MAKING]) keep(key, null);
+  for (const key of [WORK, DRAWING, PHOTO, ANSWER, MAKING]) keep(key, null);
 }
