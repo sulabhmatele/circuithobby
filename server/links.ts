@@ -1,5 +1,5 @@
 // Short links: a shared circuit kept here under a short name, so that its link is
-// circuitplan.com/s/k7Qm2xP instead of the whole circuit. The name comes from the circuit itself,
+// /s/k7Qm2xP instead of the whole circuit. The name comes from the circuit itself,
 // so the same circuit always gets the same link and is kept once. Nothing about who shared it is
 // kept, and a link is never deleted: one sent around keeps working.
 //

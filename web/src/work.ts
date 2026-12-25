@@ -33,17 +33,17 @@ export interface Work {
   same?: Record<string, string>;
 }
 
-const WORK = 'circuitplan:work';
-const DRAWING = 'circuitplan:drawing';
-const PHOTO = 'circuitplan:photo';
-const ANSWER = 'circuitplan:answer';
-const RAILS = 'circuitplan:rails';
-const LETTERING = 'circuitplan:lettering';
+const WORK = 'circuithobby:work';
+const DRAWING = 'circuithobby:drawing';
+const PHOTO = 'circuithobby:photo';
+const ANSWER = 'circuithobby:answer';
+const RAILS = 'circuithobby:rails';
+const LETTERING = 'circuithobby:lettering';
 // What was kept before the lettering was asked: see fromNumbering.
-const NUMBERING = 'circuitplan:numbering';
-const WIRES = 'circuitplan:wires';
-const GIVEN = 'circuitplan:given';
-const MAKING = 'circuitplan:making';
+const NUMBERING = 'circuithobby:numbering';
+const WIRES = 'circuithobby:wires';
+const GIVEN = 'circuithobby:given';
+const MAKING = 'circuithobby:making';
 
 // Storage can be blocked or full. Then the work just isn't kept.
 function keep(key: string, value: unknown): void {

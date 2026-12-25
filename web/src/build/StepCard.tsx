@@ -4,6 +4,7 @@ import type { FaultCheck } from '../../../core/src/faults.ts';
 import { groupOrder, sheetName } from '../../../core/src/steps.ts';
 import type { BuildStep, KitItem } from '../../../core/src/steps.ts';
 import { FinishTick } from '../FinishTick.tsx';
+import { CreditLine } from './CreditLine.tsx';
 import { FaultList } from './FaultList.tsx';
 import { PartIcon } from './PartIcon.tsx';
 import { useUpright } from '../phone.ts';
@@ -201,6 +202,7 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
               Save a picture of the board
             </button>
           )}
+          <CreditLine />
           {feedback}
         </div>
       )}
@@ -210,7 +212,7 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
           Back
         </button>
         <button className="btn next" onClick={!ready ? showPicker : asking ? () => setTold(true) : last ? onNew : onNext}>
-          {last ? 'New schematic' : asking ? 'Next' : !ready ? 'Set up your board' : index === 0 ? 'Start building' : 'Next'}
+          {last ? 'Make something else' : asking ? 'Next' : !ready ? 'Set up your board' : index === 0 ? 'Start building' : 'Next'}
         </button>
       </div>
     </section>

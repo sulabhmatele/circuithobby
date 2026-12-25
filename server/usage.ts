@@ -1,4 +1,4 @@
-// How much CircuitPlan is used, a day at a time and by country, to see which parts of it are used.
+// How much CircuitHobby is used, a day at a time and by country, to see which parts of it are used.
 // Nothing here says who: no address, no name, no circuit, no photo. Only how many times each thing was done
 // that day, and from how many networks.
 //
@@ -30,7 +30,7 @@ const SERVER_EVENTS = [
   'open',
   'works',
   'report',
-  // A photo given to improve CircuitPlan, and a call to a tool of the MCP server.
+  // A photo given to improve CircuitHobby, and a call to a tool of the MCP server.
   'keep',
   'mcp',
   // A network that used the app that day, counted once.

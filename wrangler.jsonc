@@ -1,8 +1,8 @@
 // The site on Cloudflare Workers, built there from this repository.
-// Build command: npm run build. Deploy command: npx wrangler deploy.
+// Build command: npm run build, with SITE_URL set to the site's address. Deploy command: npx wrangler deploy.
 // The key is a secret set on Cloudflare (ANTHROPIC_API_KEY), never a line in here.
 {
-  "name": "circuitplan",
+  "name": "circuithobby",
   "main": "server/worker.ts",
   "compatibility_date": "2026-12-04",
   // CPU time per request. A breadboard layout for the MCP server takes 15-500 ms with jumper wires and
@@ -27,8 +27,9 @@
     "Reads": { "type": "durable-object", "storage": "sqlite" }
   },
   // Photos people choose to give (server/keep.ts). Old ones are deleted every night.
-  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "circuitplan-photos" }],
-  "d1_databases": [{ "binding": "LINKS", "database_name": "circuitplan-links", "database_id": "92ad6b67-4cba-4052-9b19-c0bf1f7053e1" }],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "circuithobby-photos" }],
+  // Shared links. Make your own with `npx wrangler d1 create circuithobby-links` and add its database_id here.
+  "d1_databases": [{ "binding": "LINKS", "database_name": "circuithobby-links" }],
   "triggers": { "crons": ["17 3 * * *"] },
   // Keeps the log lines (one per reading, never the key or the picture) to look back on.
   "observability": { "enabled": true }

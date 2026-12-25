@@ -1,6 +1,6 @@
-# How CircuitPlan draws schematics
+# How CircuitHobby draws schematics
 
-CircuitPlan reads schematics in any style: a zigzag resistor from an American lab sheet, a box from a
+CircuitHobby reads schematics in any style: a zigzag resistor from an American lab sheet, a box from a
 European one, a hand drawing. It draws them in one style: the symbols of KiCad's standard library, the
 free schematic program most students and makers know. Every symbol, wire and label the app draws
 follows the rules below.

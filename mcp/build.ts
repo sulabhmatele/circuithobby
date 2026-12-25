@@ -16,7 +16,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
 await build({
   entryPoints: [fileURLToPath(new URL('cli.ts', here))],
-  outfile: fileURLToPath(new URL('circuitplan.js', dist)),
+  outfile: fileURLToPath(new URL('circuithobby.js', dist)),
   bundle: true,
   platform: 'node',
   format: 'esm',
@@ -26,4 +26,4 @@ await build({
 });
 writeFileSync(new URL('catalog.json', dist), JSON.stringify(readCatalogFiles(new URL('../catalog/', here))));
 copyFileSync(new URL('../LICENSE', here), new URL('LICENSE', dist));
-console.log('mcp/dist: circuitplan.js, catalog.json, LICENSE');
+console.log('mcp/dist: circuithobby.js, catalog.json, LICENSE');

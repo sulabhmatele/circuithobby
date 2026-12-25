@@ -40,7 +40,7 @@ import { Glide, slideTime } from './motion.ts';
 
 export type ViewMode = 'top' | 'tilted' | 'free';
 
-const ACCENT = 0x0e7a62;
+const ACCENT = 0x5b3fc4;
 // A hole's name beside its ring, in screen pixels.
 const TAG_HEIGHT = 22;
 // The red and the blue of the rails, for plus and minus.
@@ -350,7 +350,7 @@ export class BoardScene {
       }
     | undefined;
   // The plastic and metal of each pin or socket of a board beside the breadboard, by `U1.GPIO2`:
-  // while a step wires one, it turns green, as on the parts page, instead of getting a ring.
+  // while a step wires one, it turns purple, as on the parts page, instead of getting a ring.
   private boardPins = new Map<string, THREE.Mesh[]>();
   private litPins: { mesh: THREE.Mesh; rest: THREE.Material | THREE.Material[] }[] = [];
   private lastIndex = -1;
@@ -521,7 +521,7 @@ export class BoardScene {
     g.font = `600 ${Math.round(mark * 0.55)}px ${font}`;
     g.fillStyle = '#5b6169';
     g.textBaseline = 'middle';
-    g.fillText('circuitplan.com', left + mark * 1.25, middle);
+    g.fillText('CircuitHobby', left + mark * 1.25, middle);
     return page.toDataURL('image/png');
   }
 
@@ -660,7 +660,7 @@ export class BoardScene {
   private paint(): void {
     const { current, all, leaving } = this.showing;
     const dimmed = (key: string) => (this.alone ? key !== this.alone && !(this.pointed && this.boards.has(key)) : !all && key !== current && !leaving.has(key) && this.dimDone && !this.passing && !this.boards.has(key));
-    // The wire picked or wired in this step has its female ends green, with the pins under them.
+    // The wire picked or wired in this step has its female ends purple, with the pins under them.
     const picked = this.alone ?? (all ? undefined : current);
     for (const [key, item] of this.items) {
       const dim = dimmed(key);
@@ -1604,7 +1604,7 @@ export class BoardScene {
     const tip = (mesh: THREE.Object3D, pin: { number: number; name: string }) => {
       const socket = b.pins.find((p) => p.number === pin.number)!.socket;
       mesh.userData.tip = { title: `Pin ${socket.kind === 'socket' ? socket.mark : ''}`, sub: `${b.ref}, ${b.part}`, swatch: '#b8bcc2' } satisfies Tip;
-      // The inside of a socket's hole stays dark when the socket turns green.
+      // The inside of a socket's hole stays dark when the socket turns purple.
       if (!(mesh instanceof THREE.Mesh) || (mesh.material as THREE.Material).side === THREE.BackSide) return;
       const key = `${b.ref}.${pin.name}`;
       this.boardPins.set(key, [...(this.boardPins.get(key) ?? []), mesh]);
