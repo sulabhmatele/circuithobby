@@ -26,8 +26,6 @@ export interface Readers {
   first: SchematicReader;
   twin?: SchematicReader;
   second?: SchematicReader;
-  // A photo can be given, to make reading better.
-  keep?: boolean;
 }
 
 export class ReadFailed extends Error {
@@ -110,7 +108,7 @@ async function find(): Promise<Readers> {
     const status: ReadStatus = await response.json();
     // They may sign in to Claude Code meanwhile: ask again next time.
     if (status.claudeCode && !status.ready) found = undefined;
-    return response.ok && status.ready === true ? { ...BUILT_IN, keep: status.keep === true } : DEMO;
+    return response.ok && status.ready === true ? BUILT_IN : DEMO;
   } catch {
     // No server, or no connection just now: ask again next time.
     found = undefined;

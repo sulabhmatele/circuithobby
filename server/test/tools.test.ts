@@ -17,13 +17,13 @@ const fixture = (path: string) => readFileSync(new URL(`fixtures/${path}`, root)
 const circuitOf = (name: string): Circuit => JSON.parse(fixture(`circuits/${name}.json`));
 
 async function call(name: string, args: Record<string, unknown>): Promise<any> {
-  const outcome = await callTool(name, args, { library, site: 'https://circuithobby.example' });
+  const outcome = await callTool(name, args, { library, site: 'https://circuithobbyhub.example' });
   if ('error' in outcome) throw new Error(outcome.error);
   return outcome.result;
 }
 
 async function refused(name: string, args: Record<string, unknown>): Promise<string> {
-  const outcome = await callTool(name, args, { library, site: 'https://circuithobby.example' });
+  const outcome = await callTool(name, args, { library, site: 'https://circuithobbyhub.example' });
   if (!('error' in outcome)) return assert.fail('expected the tool to refuse');
   return outcome.error;
 }
@@ -97,7 +97,7 @@ test('find_part gives the legs of a basic part, and says plainly when there is n
   assert.equal((await call('find_part', { query: '1N4148' })).note, undefined);
   const none = await call('find_part', { query: 'flux capacitor 3000' });
   assert.deepEqual(none.parts, []);
-  assert.match(none.notFound, /can't be built with CircuitHobby yet/);
+  assert.match(none.notFound, /can't be built with CircuitHobbyHub yet/);
   assert.match(await refused('find_part', {}), /query/);
 });
 
@@ -162,7 +162,7 @@ test('plan_breadboard lays flat wires when asked, with their lengths, and a link
   assert.equal(plan.note, undefined);
   assert.ok(plan.wires.length > 0 && plan.wires.every((w: { kind: string }) => w.kind === 'flat'));
   assert.ok(plan.steps.some((s: string) => /Flat wire, [a-z ]+, \d+ mm/.test(s)));
-  assert.match(plan.link, /^https:\/\/circuithobby\.example\/#\/c\/[^/]+\/flat$/);
+  assert.match(plan.link, /^https:\/\/circuithobbyhub\.example\/#\/c\/[^/]+\/flat$/);
   const jumper = await call('plan_breadboard', { circuit: blinker });
   assert.equal(jumper.wireStyle, 'jumper');
   assert.ok(jumper.wires.every((w: { kind?: string }) => w.kind === undefined));
@@ -191,7 +191,7 @@ test('plan_breadboard gives a hole for every leg, the steps in words, and a link
     { net: 'GND', volts: 0, rail: 'top blue rail (ground)' },
   ]);
 
-  const code = /^https:\/\/circuithobby\.example\/#\/c\/(.+)$/.exec(plan.link)![1];
+  const code = /^https:\/\/circuithobbyhub\.example\/#\/c\/(.+)$/.exec(plan.link)![1];
   const opened = await fromShareCode(code, library.catalog);
   assert.deepEqual(opened.nets, blinker.nets);
   assert.deepEqual(opened.parts, blinker.parts);
@@ -530,8 +530,8 @@ test('a circuit too crowded for flat wires comes with jumper wires, and says so'
 
 test('a board that fails the second check is a fault of ours, not of the circuit', async () => {
   const check = () => [{ code: 'X', message: 'R1 is loose.' }] as any;
-  const outcome = await callTool('plan_breadboard', { circuit: LED({ a: 'D1.A', k: 'D1.K' }) }, { library, site: 'https://circuithobby.example', check });
-  assert.match((outcome as { error: string }).error, /a mistake in CircuitHobby, not in the circuit.*R1 is loose\./);
+  const outcome = await callTool('plan_breadboard', { circuit: LED({ a: 'D1.A', k: 'D1.K' }) }, { library, site: 'https://circuithobbyhub.example', check });
+  assert.match((outcome as { error: string }).error, /a mistake in CircuitHobbyHub, not in the circuit.*R1 is loose\./);
 });
 
 test('a reading by the client is asked about as the site asks about its own', async () => {

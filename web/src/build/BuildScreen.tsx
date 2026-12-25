@@ -185,7 +185,7 @@ export function BuildScreen({ circuit, from, shared, program, onBack, onNew }: {
 function NoBoard({ laid, from, onBack }: { laid: Extract<Laid, { kind: 'no' }>; from: string; onBack: () => void }) {
   const ours = laid.whose === 'ours';
   useEffect(() => {
-    if (ours) console.error(`CircuitHobby could not show a board: ${laid.reason}`);
+    if (ours) console.error(`CircuitHobbyHub could not show a board: ${laid.reason}`);
   }, [ours, laid.reason]);
   const title = ours ? 'Something went wrong on our side' : laid.code === 'NO_ROOM' || laid.code === 'NO_FLAT' ? "This circuit doesn't fit on the breadboard" : "This circuit can't be laid out";
   // On a phone the board's row is at most 55vh high: the panel grows with its text instead, so
@@ -196,7 +196,7 @@ function NoBoard({ laid, from, onBack }: { laid: Extract<Laid, { kind: 'no' }>; 
         <h1 className="title">{title}</h1>
         {ours ? (
           <>
-            <div className="detail">This is a mistake in CircuitHobby, not in your circuit. We made a board for it, but the board failed our own check, so we don't show it.</div>
+            <div className="detail">This is a mistake in CircuitHobbyHub, not in your circuit. We made a board for it, but the board failed our own check, so we don't show it.</div>
             {/* snap-note: its link in the text's own colour, as on the Snap screen. */}
             <div className="detail snap-note">
               Go back and try again: the same circuit with a small change may work. If it keeps happening,{' '}

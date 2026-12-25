@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on page 4, and the package on page 13 of the PDF. The pin positions were also compared with the SN74LS147 drawing on page 1 of TI's SDLS053B (sn74ls148.pdf): 4 5 6 7 8 C B GND A 9 1 2 3 D NC VCC, the same functions in the same places."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

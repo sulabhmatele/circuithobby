@@ -7,8 +7,6 @@ import type { Circuit } from '../core/src/circuit.ts';
 
 export interface ReadStatus {
   ready: boolean;
-  // There is a place for photos that people choose to give.
-  keep?: boolean;
   // Only on a site that someone runs on their own computer, and only for them: whether the Claude Code
   // there can be used. With 'ready' it is used, and no key is.
   claudeCode?: ClaudeCodeState;
@@ -134,16 +132,6 @@ export interface FaultAnswer {
 
 export type HelpAnswer = { parts: FoundPart[]; unclear: string[] } | { ideas: Idea[] } | { fault: FaultAnswer };
 export type HelpLine = HelpAnswer | { error: PlanError };
-
-// And at /api/keep: first a photo that its owner chose to give, as a JPEG, which gets a name. Then,
-// under that name, the circuit that was read from it and the one that was built.
-export interface KeepCircuit {
-  name: string;
-  at: 'read' | 'built';
-  circuit: unknown;
-}
-
-export type KeepAnswer = { kept: true; name: string } | { kept: false };
 
 // And at /api/links: a share code, which gets a short name. The short link is /s/ and that name.
 // With `post`, the circuit is shown on the community page too, under that title.

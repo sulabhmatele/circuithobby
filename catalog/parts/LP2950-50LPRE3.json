@@ -33,12 +33,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 3, the limits on pages 4 to 6, and the package on pages 33 and 46 of the PDF. INPUT and OUTPUT are IN and OUT here."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers were the same. It gave 2.0 V to 30 V from the recommended table, adding that a 5 V output needs about 6 V; this file starts the range at 6 V. The top of the range and the absolute maximum were the same."
     }

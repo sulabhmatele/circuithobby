@@ -139,7 +139,7 @@ export function readerInDev(): Plugin {
     mount(middlewares, '/api/plan', plan);
   };
   return {
-    name: 'circuithobby-reader',
+    name: 'circuithobbyhub-reader',
     configureServer: (server) => use(server.middlewares),
     configurePreviewServer: (server) => use(server.middlewares),
   };
@@ -161,7 +161,7 @@ export function mcpInDev(): Plugin {
     await answer(res, response);
   };
   return {
-    name: 'circuithobby-mcp',
+    name: 'circuithobbyhub-mcp',
     configureServer: (server) => mount(server.middlewares, '/mcp', serve),
     configurePreviewServer: (server) => mount(server.middlewares, '/mcp', serve),
   };
@@ -193,7 +193,7 @@ export function linksInDev(): Plugin {
     });
   };
   return {
-    name: 'circuithobby-links',
+    name: 'circuithobbyhub-links',
     configureServer: (server) => use(server.middlewares),
     configurePreviewServer: (server) => use(server.middlewares),
   };

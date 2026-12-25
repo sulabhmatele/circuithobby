@@ -44,12 +44,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 4, the limits on pages 6 and 7, and the package on page 32 of the PDF. The names are those of Table 4-2, as in the CD4052BE file; Figure 4-2 prints the same pins as A0 to A3, B0 to B3, AN and BN (COM OUT/IN), E with a bar, S0, S1. Table 4-2 prints pin 13 as COM A IN/OUT but pin 3 as COM B OUT/IN; both are kept as printed. The enable is !E in the table and E with an overbar in the figure, so it is E'."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

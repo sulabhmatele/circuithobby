@@ -49,7 +49,7 @@ test('a client is greeted, gets the four tools, and finds a part, one answer a l
       [1, 2, 3],
     );
     assert.equal(answers[0].result.protocolVersion, '2025-06-18');
-    assert.equal(answers[0].result.serverInfo.name, 'circuithobby');
+    assert.equal(answers[0].result.serverInfo.name, 'circuithobbyhub');
     assert.deepEqual(
       answers[1].result.tools.map((t: { name: string }) => t.name),
       TOOLS.map((t) => t.name),
@@ -83,7 +83,7 @@ test('a line that is not JSON gets a parse error with no id, and the server goes
   assert.deepEqual(ping, { jsonrpc: '2.0', id: 7, result: {} });
 });
 
-test('a planned circuit links to CircuitHobby, where the build opens', async () => {
+test('a planned circuit links to CircuitHobbyHub, where the build opens', async () => {
   const { doubts: _, ...blinker } = JSON.parse(readFileSync(new URL('../../fixtures/circuits/ne555-blinker.json', import.meta.url), 'utf8'));
   const [planned] = await exchange([ask(1, 'tools/call', { name: 'plan_breadboard', arguments: { circuit: blinker } })]);
   assert.equal(planned.result.isError, undefined);
@@ -106,7 +106,7 @@ function run(args: string[], input = '') {
   });
 }
 
-test('`circuithobby mcp` serves the tools on standard input and output', async () => {
+test('`circuithobbyhub mcp` serves the tools on standard input and output', async () => {
   const { code, out } = await run(['mcp'], `${ask(1, 'tools/list')}\n${ask(2, 'tools/call', { name: 'find_part', arguments: { query: 'LM358' } })}\n`);
   assert.equal(code, 0);
   const answers = out.trim().split('\n').map((l) => JSON.parse(l));
@@ -115,11 +115,11 @@ test('`circuithobby mcp` serves the tools on standard input and output', async (
   assert.ok(answers[1].result.structuredContent.parts.length > 0);
 });
 
-test('`circuithobby` alone says how to use it, and --version gives the version', async () => {
+test('`circuithobbyhub` alone says how to use it, and --version gives the version', async () => {
   const pkg = JSON.parse(readFileSync(new URL('../../mcp/package.json', import.meta.url), 'utf8'));
   const help = await run([]);
   assert.equal(help.code, 0);
-  assert.match(help.out, /circuithobby mcp/);
+  assert.match(help.out, /circuithobbyhub mcp/);
   assert.equal((await run(['--version'])).out.trim(), pkg.version);
   assert.equal((await run(['serve'])).code, 1);
 });
@@ -127,9 +127,9 @@ test('`circuithobby` alone says how to use it, and --version gives the version',
 test('the mcp package is private, builds plain JavaScript, and matches the repository', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../mcp/package.json', import.meta.url), 'utf8'));
   const root = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.name, 'circuithobby');
+  assert.equal(pkg.name, 'circuithobbyhub');
   assert.equal(pkg.private, true, 'never published by accident');
-  assert.deepEqual(pkg.bin, { circuithobby: 'dist/circuithobby.js' });
+  assert.deepEqual(pkg.bin, { circuithobbyhub: 'dist/circuithobbyhub.js' });
   assert.deepEqual(pkg.files, ['dist']);
   assert.equal(pkg.version, root.version);
   assert.equal(pkg.license, root.license);

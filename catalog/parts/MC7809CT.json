@@ -32,12 +32,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on pages 1 and 7, and the package on pages 22 and 25 of the PDF. Input and Output are IN and OUT here, and Ground is GND."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers were the same. It took the top of the input range as 26 V from the line regulation row on page 7; the output voltage row, kept here, holds only from 11.5 V to 24 V."
     }

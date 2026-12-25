@@ -5,7 +5,7 @@ export { SOURCE_URL };
 
 // Our own pages on GitHub open in a new tab and are told only that the visit came from
 // this site (its name, never the page or a circuit), so the repository's traffic page can
-// count visits from CircuitHobby. Links to anyone else's site send nothing.
+// count visits from CircuitHobbyHub. Links to anyone else's site send nothing.
 export const TO_GITHUB = { target: '_blank', rel: 'noopener', referrerPolicy: 'origin' } as const;
 
 // A link to our GitHub pages, with a small arrow saying that it leaves the site.
@@ -30,7 +30,7 @@ export function Footer({ onExample, onDraw, onHow, onParts }: { onExample: () =>
           <div className="foot-brand">
             <div className="brand">
               <Logo size={42} />
-              <span className="wordmark">CircuitHobby</span>
+              <span className="wordmark">CircuitHobbyHub</span>
             </div>
             <p>From the parts you have to a working circuit: pick, describe or draw it, check it, try it, build it step by step. Free and open source.</p>
           </div>
@@ -55,7 +55,7 @@ export function Footer({ onExample, onDraw, onHow, onParts }: { onExample: () =>
         <div className="foot-bottom">
           <div className="foot-legal">
             <p className="foot-copy">
-              CircuitHobby by{' '}
+              CircuitHobbyHub by{' '}
               <a href={MAKER.url} {...TO_GITHUB}>
                 {MAKER.name}
               </a>
@@ -73,7 +73,7 @@ export function Footer({ onExample, onDraw, onHow, onParts }: { onExample: () =>
               : use it, change it and share it, with the source and these credits. No warranty.
             </p>
             <p>Includes work by Sulabh, https://github.com/sulabhmatele</p>
-            <p>CircuitHobby is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
+            <p>CircuitHobbyHub is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
           </div>
         </div>
       </div>

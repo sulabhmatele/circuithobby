@@ -45,12 +45,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 3, and the package on page 5 of the PDF. The pinout prints one column for the 4049 and one for the 4050; in the 4050 column the Y outputs have no bar. The pairs (1A to 1Y and so on) are from the functional diagram on page 2. The file at this URL is the same SCHS205I document as cd74hc4049.pdf."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

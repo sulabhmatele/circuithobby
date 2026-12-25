@@ -1,7 +1,7 @@
-// CircuitHobby's MCP server on standard input and output, for `node mcp/cli.ts mcp` on one's own
+// CircuitHobbyHub's MCP server on standard input and output, for `node mcp/cli.ts mcp` on one's own
 // computer: the AI client starts it and the two talk one JSON-RPC message a line. What each message
 // gets is decided in rpc.ts, the same as at /mcp on the site. Nothing goes over the network: the
-// catalog is read from disk, and the links it gives open CircuitHobby only when the user follows
+// catalog is read from disk, and the links it gives open CircuitHobbyHub only when the user follows
 // one. Standard output carries nothing but the answers.
 
 import { createInterface } from 'node:readline';

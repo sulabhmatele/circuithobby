@@ -26,12 +26,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 2, and the package on pages 4 and 6 of the PDF. Page 6 names style 14 (emitter, collector, base), which disagrees with the numbered symbol on page 2."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. The legs were the same: it too found that the case outline on page 6 (STYLE 14) lists 1 E, 2 C, 3 B against the numbered symbol on page 2, and took the symbol, as this file does."
     }

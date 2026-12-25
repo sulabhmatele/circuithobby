@@ -1,4 +1,4 @@
-// CircuitHobby's MCP server on the site, at /mcp, for AI clients such as Claude, Claude Code and
+// CircuitHobbyHub's MCP server on the site, at /mcp, for AI clients such as Claude, Claude Code and
 // Cursor: Streamable HTTP, one POST for each message, answered with plain JSON. There is no session
 // and no stream, so no Durable Object either. What each message gets is decided in rpc.ts, the same
 // as on standard input and output (stdio.ts).

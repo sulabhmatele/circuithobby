@@ -30,7 +30,7 @@ export function prepareWith(catalog: Catalog, circuit: Circuit, shown?: { board:
 // A 'no' says whose it is, so that the screen never has to read the message to tell:
 // - 'circuit': the circuit does not go on the board. A PlacementError, or flat wires that don't
 //   fit. reason is the layout's message to the student, code which kind it is.
-// - 'ours': a fault in CircuitHobby. The board failed its second check, or something else broke.
+// - 'ours': a fault in CircuitHobbyHub. The board failed its second check, or something else broke.
 //   reason is the technical detail, never the student's to fix.
 export type Laid = { kind: 'fits'; prepared: Prepared } | { kind: 'no'; whose: 'circuit'; code: PlacementErrorCode; reason: string } | { kind: 'no'; whose: 'ours'; reason: string };
 export function layOutWith(catalog: Catalog, circuit: Circuit, wires: WireStyle, check: Check = verifyPlacement): Laid {

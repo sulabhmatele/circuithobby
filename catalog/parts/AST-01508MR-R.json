@@ -26,12 +26,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the specifications and the drawing on page 3 of the PDF. The pins are not marked, so either is 1."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read first by another AI model from the drawing on page 3, while looking for a speaker that fits a breadboard, before this file was made. The pins, their spacing and the missing plus mark were the same."
     }

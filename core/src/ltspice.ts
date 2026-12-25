@@ -504,12 +504,12 @@ export function readLtspice(text: string, title: string, symbolFiles: Record<str
     // LTspice's own symbols are in its lib\sym folder, in a subfolder named as in the file.
     const folder = symbol.includes('\\') ? `\\${symbol.slice(0, symbol.lastIndexOf('\\'))}` : '';
     left.push(
-      `The LTspice symbol ${symbol} (${list.join(', ')}) has pins CircuitHobby doesn't know, so ${list.length === 1 ? 'that part was' : 'those parts were'} left out. ` +
+      `The LTspice symbol ${symbol} (${list.join(', ')}) has pins CircuitHobbyHub doesn't know, so ${list.length === 1 ? 'that part was' : 'those parts were'} left out. ` +
         `To read ${list.length === 1 ? 'it' : 'them'}, open the .asc again together with ${shortName(symbol)}.asy: LTspice keeps its symbols in lib\\sym${folder} ` +
         `(on Windows usually in AppData\\Local\\LTspice); a symbol you were given comes with the schematic.`,
     );
   }
-  for (const [symbol, list] of strange) flagsOut.push(`The symbol ${symbol} (${list.join(', ')}) is not a kind of part CircuitHobby can build, so ${list.length === 1 ? 'that part was' : 'those parts were'} left out.`);
+  for (const [symbol, list] of strange) flagsOut.push(`The symbol ${symbol} (${list.join(', ')}) is not a kind of part CircuitHobbyHub can build, so ${list.length === 1 ? 'that part was' : 'those parts were'} left out.`);
   for (const [symbol, list] of blocks) {
     const one = list.length === 1;
     flagsOut.push(`The block ${symbol} (${list.join(', ')}) is a schematic of its own, so ${one ? 'it was' : 'they were'} left out here. Open ${shortName(symbol)}.asc on its own to see what is inside.`);

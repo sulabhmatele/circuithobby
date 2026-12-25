@@ -43,12 +43,12 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the pins on page 1, the limits on page 2, and the package on page 5 of the PDF. The terminal diagram prints the outputs as \"Q4 B\", \"Q3 A\" and so on, the functional diagram as Q with the subscript 4B, 3A; they are written Q4B, Q3A here. Register A is unit 1 and register B unit 2."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-07",
       "method": "Read again by another AI model from the pages named above, without seeing this file. All pin names and numbers and the supply range were the same."
     }

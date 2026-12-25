@@ -38,17 +38,17 @@
   },
   "reviews": [
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read the coil ratings on page 2, and the terminal arrangement and the dimensions on page 4 of the PDF."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "Read again by another AI model from the pages named above, without seeing this file. The coil, the pin numbers and the hole layout were the same, but it took 6 and 11 for the contacts that move."
     },
     {
-      "by": "claude",
+      "by": "ai",
       "date": "2026-12-06",
       "method": "The contacts read a third time by another AI model, from the drawing on page 4 and the lines it is made of in the PDF, without seeing this file. The hinge of each moving contact is wired to 4 and 13, and it touches 6 and 11 with the coil off: common 4 and 13, normally closed 6 and 11, normally open 8 and 9, as stored."
     }

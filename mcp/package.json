@@ -1,12 +1,12 @@
 {
-  "name": "circuithobby",
+  "name": "circuithobbyhub",
   "private": true,
   "version": "0.6.0",
-  "description": "CircuitHobby's MCP server on standard input and output, built from the repository. Not published.",
+  "description": "CircuitHobbyHub's MCP server on standard input and output, built from the repository. Not published.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
-    "circuithobby": "dist/circuithobby.js"
+    "circuithobbyhub": "dist/circuithobbyhub.js"
   },
   "files": [
     "dist"
