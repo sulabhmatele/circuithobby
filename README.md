@@ -98,6 +98,14 @@ stands in for what, what it leaves out, and how to plug in what isn't on the bre
 - **Your own API key.** You can use your own [Anthropic API key](https://platform.claude.com/settings/keys), for
   this and for reading photos. It stays in your browser and goes only to Anthropic. A site without a key of its
   own (`ANTHROPIC_API_KEY`) works this way too.
+- **Claude Code instead of a key.** On your own computer the site can use the
+  [Claude Code](https://code.claude.com/docs/en/setup) you are signed in to, with your Claude plan. Run
+  `claude auth login` once, then `npm run dev`, and open `http://localhost:5173/#/make` in a browser on that
+  computer. It plans circuits and reads photos of schematics within your plan's limits. An API key in `.env.local`
+  goes first, and `CLAUDE_CODE=off` there turns this off. The site never sees your sign-in: it starts the
+  `claude` program, with no access to your files or commands. A published site can't offer this:
+  [Anthropic doesn't allow it](https://code.claude.com/docs/en/legal-and-compliance), so visitors there use their
+  own API key or the site's.
 - **For whoever runs the site:** with the site's key, each plan counts as 30 cents towards its daily limits
   (`CENTS_PER_NETWORK`, 40 if not set, and `CENTS_PER_DAY`, 200). `PLAN_MODEL` picks another model.
 

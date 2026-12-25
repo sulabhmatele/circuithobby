@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Circuit } from '../../../core/src/circuit.ts';
-import type { Plan, PlanError, PlanStep } from '../../../server/protocol.ts';
+import type { Plan, PlanError, PlanStep, ReadStatus } from '../../../server/protocol.ts';
 import { ownKey } from '../key.ts';
 import { copyText } from '../read/clipboard.ts';
 import { ImageError, prepareImage } from '../read/image.ts';
 import type { PreparedImage } from '../read/image.ts';
 import { asBase64 } from '../read/reader.ts';
 import { keepMaking, keptMaking } from '../work.ts';
+import { ClaudeCodePanel } from './ClaudeCodePanel.tsx';
 import { KeyPanel } from './KeyPanel.tsx';
-import { NoPlan, plan, siteCanPlan } from './planner.ts';
+import { askSite, NoPlan, plan } from './planner.ts';
 
 const MOST_PHOTOS = 4;
 const LONGEST = { want: 2000, have: 3000 };
@@ -29,6 +30,8 @@ const FAILED: Record<PlanError, string> = {
   credit: 'Your Anthropic account has no credit left.',
   refused: "The AI won't help with this one. Try describing it another way.",
   stuck: "No circuit passed the checks this time. Try a simpler version, or say more about your parts.",
+  'signed-out': "Claude Code isn't signed in any more. Run claude auth login in a terminal, then try again.",
+  'plan-limit': 'Your Claude plan has reached its limit for now. Try again later, or use an API key.',
   failed: 'Something went wrong. Check your connection and try again.',
 };
 
@@ -52,14 +55,14 @@ export function MakeScreen({ onCircuit }: Props) {
   const [error, setError] = useState('');
   const [hasKey, setHasKey] = useState(() => !!ownKey());
   // Undefined while the site is being asked.
-  const [siteCan, setSiteCan] = useState<boolean | undefined>();
+  const [site, setSite] = useState<ReadStatus | undefined>();
   const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => keepMaking(want || have || made ? { want, have, plan: made } : null), [want, have, made]);
   useEffect(() => {
     let gone = false;
-    void siteCanPlan().then((can) => !gone && setSiteCan(can));
+    void askSite().then((status) => !gone && setSite(status));
     return () => {
       gone = true;
       abort.current?.abort();
@@ -98,7 +101,9 @@ export function MakeScreen({ onCircuit }: Props) {
       window.scrollTo(0, 0);
     } catch (e) {
       if (ctrl.signal.aborted) return;
-      setError(FAILED[e instanceof NoPlan ? e.why : 'failed']);
+      const why = e instanceof NoPlan ? e.why : 'failed';
+      setError(FAILED[why]);
+      if (why === 'signed-out') setSite(await askSite());
     }
     setStep(null);
   };
@@ -109,7 +114,7 @@ export function MakeScreen({ onCircuit }: Props) {
 
   if (made) return <PlanView plan={made} onCircuit={onCircuit} onBack={() => setMade(null)} />;
 
-  const canStart = want.trim().length >= 3 && (hasKey || !!siteCan);
+  const canStart = want.trim().length >= 3 && (hasKey || !!site?.ready);
   return (
     <main className="make">
       <section className="panel make-panel">
@@ -188,7 +193,8 @@ export function MakeScreen({ onCircuit }: Props) {
             <button className="btn next make-go" disabled={!canStart} onClick={start}>
               Plan my circuit
             </button>
-            {siteCan !== undefined && <KeyPanel key={String(siteCan)} optional={siteCan} onChange={setHasKey} />}
+            {site?.claudeCode && !hasKey && <ClaudeCodePanel state={site.claudeCode} onAgain={async () => setSite(await askSite())} />}
+            {site && <KeyPanel key={String(site.claudeCode ?? site.ready)} optional={site.ready || !!site.claudeCode} onChange={setHasKey} />}
             <p className="detail">Your words and photos go to an AI service (Anthropic). We don't keep them.</p>
           </>
         )}

@@ -133,7 +133,7 @@ export class PlanFailed extends Error {
 
 // --- the plan, as the model hands it over ---
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const words = (x: unknown): string => (typeof x === 'string' ? x.trim() : '');
 const texts = (x: unknown): string[] => (Array.isArray(x) ? x.map(words).filter(Boolean) : []);
 const rows = <K extends string>(x: unknown, keys: readonly K[]): Record<K, string>[] =>
@@ -186,6 +186,27 @@ async function judge(given: Record<string, unknown>, library: Library, told: Set
   };
 }
 
+// What the model can use, for one conversation: `told` is kept from one call to the next.
+export function planTools(library: Library) {
+  const told = new Set<string>();
+  return {
+    tools: [...LOOKUPS, GIVE_PLAN],
+    // The plan once it is good, or what to say back.
+    async use(name: string, input: Record<string, unknown>): Promise<{ plan?: Plan; said?: unknown; bad: boolean }> {
+      if (name === GIVE_PLAN.name) {
+        const { plan, back } = await judge(input, library, told);
+        return plan ? { plan, bad: false } : { said: back, bad: true };
+      }
+      // import_schematic and the rest are not offered here.
+      const out = LOOKUPS.some((t) => t.name === name) ? await callTool(name, input, { library, site: '' }) : { error: `There is no tool called ${name}.` };
+      return 'error' in out ? { said: out.error, bad: true } : { said: out.result, bad: false };
+    },
+  };
+}
+
+export const askedInWords = ({ want, have, images }: PlanRequest): string =>
+  `What I want to make:\n${want}\n\nThe parts I have:\n${have || (images.length ? 'See the photos.' : 'I have not said. Choose common, cheap parts.')}${images.length ? '\n\nThe photos show parts I have.' : ''}`;
+
 // --- the conversation ---
 
 export function whyFailed(e: unknown): PlanError {
@@ -212,14 +233,11 @@ export async function makePlan(client: Anthropic, asked: PlanRequest, { library,
       role: 'user',
       content: [
         ...asked.images.map((data) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
-        {
-          type: 'text',
-          text: `What I want to make:\n${asked.want}\n\nThe parts I have:\n${asked.have || (asked.images.length ? 'See the photos.' : 'I have not said. Choose common, cheap parts.')}${asked.images.length ? '\n\nThe photos show parts I have.' : ''}`,
-        },
+        { type: 'text', text: askedInWords(asked) },
       ],
     },
   ];
-  const told = new Set<string>();
+  const { tools, use } = planTools(library);
   let reminded = false;
   onStep?.('thinking');
   for (let turn = 0; turn < MAX_TURNS; turn++) {
@@ -229,7 +247,7 @@ export async function makePlan(client: Anthropic, asked: PlanRequest, { library,
           model,
           max_tokens: MAX_TOKENS,
           system: PLAN_PROMPT,
-          tools: [...LOOKUPS, GIVE_PLAN],
+          tools,
           messages,
           output_config: { effort: 'medium' },
           // The instructions, the tools and every turn so far are read again at a tenth of the price.
@@ -257,20 +275,10 @@ export async function makePlan(client: Anthropic, asked: PlanRequest, { library,
     const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
     for (const call of calls) {
       const input = isObj(call.input) ? call.input : {};
-      let said: unknown;
-      let bad = false;
-      if (call.name === 'give_plan') {
-        onStep?.('checking');
-        const { plan, back } = await judge(input, library, told);
-        if (plan) return plan;
-        onStep?.('mending');
-        [said, bad] = [back, true];
-      } else {
-        onStep?.(call.name === 'find_part' ? 'parts' : 'checking');
-        // import_schematic and the rest are not offered here.
-        const out = LOOKUPS.some((t) => t.name === call.name) ? await callTool(call.name, input, { library, site: '' }) : { error: `There is no tool called ${call.name}.` };
-        [said, bad] = 'error' in out ? [out.error, true] : [out.result, false];
-      }
+      onStep?.(call.name === 'find_part' ? 'parts' : 'checking');
+      const { plan, said, bad } = await use(call.name, input);
+      if (plan) return plan;
+      if (call.name === GIVE_PLAN.name) onStep?.('mending');
       results.push({ type: 'tool_result', tool_use_id: call.id, content: typeof said === 'string' ? said : JSON.stringify(said), ...(bad ? { is_error: true } : {}) });
     }
     messages.push({ role: 'user', content: results });
@@ -296,6 +304,8 @@ export interface HandlePlan {
   library: () => Promise<Library>;
   // Takes what a plan costs from what there is to spend today.
   take: () => Promise<boolean>;
+  // Makes the plan another way than with a key: with Claude Code, on one's own computer (dev.ts).
+  instead?: (asked: PlanRequest, options: PlanOptions) => Promise<Plan>;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -305,11 +315,11 @@ const refuse = (error: PlanError, status = STATUS[error] ?? 502) => Response.jso
 
 // Answers one JSON line for each step and a last one with the plan or an error: a plan takes a minute or
 // two, and a connection that stays silent that long is cut off.
-export async function handlePlan(request: Request, env: PlanEnv, { library, take, fetch, log }: HandlePlan): Promise<Response> {
+export async function handlePlan(request: Request, env: PlanEnv, { library, take, instead, fetch, log }: HandlePlan): Promise<Response> {
   if (request.method !== 'POST') return refuse('bad-request', 405);
   if (!fromHere(request)) return refuse('bad-request', 403);
   const key = env.ANTHROPIC_API_KEY?.trim();
-  if (!key) return refuse('off');
+  if (!key && !instead) return refuse('off');
   if (!request.headers.get('content-type')?.startsWith('application/json')) return refuse('bad-request');
   if (Number(request.headers.get('content-length') ?? 0) > MOST_PHOTOS * MAX_IMAGE + 40_000) return refuse('bad-request');
   const asked = planRequest(await request.json().catch(() => undefined));
@@ -326,13 +336,14 @@ export async function handlePlan(request: Request, env: PlanEnv, { library, take
       };
       try {
         // The address and the key are named here, so that nothing else set on the machine can stand in for them.
-        const client = new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch, maxRetries: 1, timeout: TIMEOUT });
-        say({ plan: await makePlan(client, asked, { library: await library(), model: env.PLAN_MODEL || PLAN_MODEL, signal: gone.signal, onStep: (step) => say({ step }), log }) });
+        const client = () => new Anthropic({ baseURL: 'https://api.anthropic.com', apiKey: key, authToken: null, fetch, maxRetries: 1, timeout: TIMEOUT });
+        const options: PlanOptions = { library: await library(), model: env.PLAN_MODEL || PLAN_MODEL, signal: gone.signal, onStep: (step) => say({ step }), log };
+        say({ plan: await (instead ? instead(asked, options) : makePlan(client(), asked, options)) });
       } catch (e) {
         const why = whyFailed(e);
         log?.(`plan failed (${why}): ${e instanceof Error ? e.message : 'unknown'}`);
         // A key or credit problem here is the site's, not the visitor's.
-        say({ error: why === 'key' || why === 'credit' ? 'off' : why });
+        say({ error: !instead && (why === 'key' || why === 'credit') ? 'off' : why });
       }
       if (!gone.signal.aborted) out.close();
     },

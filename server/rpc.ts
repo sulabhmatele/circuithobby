@@ -9,7 +9,7 @@
 
 import pkg from '../package.json' with { type: 'json' };
 import { callTool, TOOLS } from './tools.ts';
-import type { Library } from './tools.ts';
+import type { Library, Tool } from './tools.ts';
 
 export const PROTOCOL = '2026-07-28';
 export const OLDER = ['2025-11-25', '2025-06-18', '2025-03-26'];
@@ -28,7 +28,14 @@ import_schematic as it is. Then check_circuit: ask the user its questions, and t
 is left to fix, plan_breadboard gives the holes, the build steps and a circuitplan.com link to the 3D build: give the user the link. Ask the user first whether row a or
 row j is at the top of their breadboard, held so that its numbers grow from left to right, for its "lettering".`;
 
+// Other tools than the site's, for a conversation of the site's own (plan-tools.ts).
+export interface Offer {
+  tools: Pick<Tool, 'name' | 'description' | 'inputSchema'>[];
+  use: (name: string, args: Record<string, unknown>) => Promise<{ text: string; bad: boolean }>;
+}
+
 export interface RpcOptions {
+  offer?: Offer;
   library: () => Promise<Library>;
   // Takes one tool call from what there is today. False when that is used up.
   take: () => Promise<boolean>;
@@ -106,6 +113,10 @@ async function useTool(params: Obj, options: RpcOptions): Promise<Obj> {
     return error('The parts catalog could not be loaded. Try again in a minute.');
   }
   try {
+    if (options.offer) {
+      const { text, bad } = await options.offer.use(name, args);
+      return { content: [{ type: 'text', text }], ...(bad ? { isError: true } : {}) };
+    }
     const outcome = await callTool(name, args, { library, site: options.site });
     options.log?.(`mcp ${name}: ${'error' in outcome ? 'refused' : 'done'} in ${Date.now() - started} ms`);
     if ('error' in outcome) return error(outcome.error);
@@ -145,6 +156,9 @@ export async function answerMessage(message: unknown, options: RpcOptions, heade
   // The older revisions take a JSON-RPC error as an answer like any other.
   const refuse = (code: number, text: string) => failure(id, code, text, modern ? (code === NO_METHOD ? 404 : 400) : 200);
 
+  const tools = options.offer?.tools ?? TOOLS;
+  // The instructions are about the site's own tools.
+  const instructions = options.offer ? {} : { instructions: INSTRUCTIONS };
   switch (method) {
     case 'initialize': {
       const asked = params.protocolVersion;
@@ -152,17 +166,17 @@ export async function answerMessage(message: unknown, options: RpcOptions, heade
         protocolVersion: typeof asked === 'string' && OLDER.includes(asked) ? asked : OLDER[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER,
-        instructions: INSTRUCTIONS,
+        ...instructions,
       });
     }
     case 'server/discover':
-      return answer({ supportedVersions: [PROTOCOL], capabilities: { tools: {} }, instructions: INSTRUCTIONS, ttlMs: HOUR, cacheScope: 'public' });
+      return answer({ supportedVersions: [PROTOCOL], capabilities: { tools: {} }, ...instructions, ttlMs: HOUR, cacheScope: 'public' });
     case 'ping':
       return answer({});
     case 'tools/list':
-      return answer({ tools: TOOLS, ...(modern ? { ttlMs: HOUR, cacheScope: 'public' } : {}) });
+      return answer({ tools, ...(modern ? { ttlMs: HOUR, cacheScope: 'public' } : {}) });
     case 'tools/call':
-      if (typeof params.name !== 'string' || !TOOLS.some((t) => t.name === params.name)) return refuse(BAD_PARAMS, `Unknown tool: ${String(params.name)}`);
+      if (typeof params.name !== 'string' || !tools.some((t) => t.name === params.name)) return refuse(BAD_PARAMS, `Unknown tool: ${String(params.name)}`);
       return answer(await useTool(params, options));
     default:
       return refuse(NO_METHOD, `Method not found: ${method}`);

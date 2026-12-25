@@ -4,7 +4,7 @@ import { forgetKey, isRemembered, keepKey, looksLikeKey, ownKey } from '../key.t
 const GET_KEY = 'https://platform.claude.com/settings/keys';
 
 interface Props {
-  // The site has a key of its own, so one's own is a choice.
+  // The site can plan without it, so one's own key is a choice.
   optional: boolean;
   onChange: (hasKey: boolean) => void;
 }

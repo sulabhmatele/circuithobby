@@ -14,14 +14,16 @@ export class NoPlan extends Error {
 
 const stopped = () => new DOMException('Planning was cancelled.', 'AbortError');
 
-// Whether the site can plan with a key of its own.
-export async function siteCanPlan(): Promise<boolean> {
+// Whether the site can plan without the visitor's key: with one of its own, or, on one's own computer,
+// with Claude Code.
+export async function askSite(): Promise<ReadStatus> {
   try {
-    const response = await fetch('/api/read', { signal: AbortSignal.timeout(5000) });
-    return response.ok && ((await response.json()) as ReadStatus).ready === true;
+    const response = await fetch('/api/read', { signal: AbortSignal.timeout(6000) });
+    if (response.ok) return (await response.json()) as ReadStatus;
   } catch {
-    return false;
+    // No server, or no connection just now.
   }
+  return { ready: false };
 }
 
 async function withOwnKey(key: string, asked: PlanRequest, signal: AbortSignal, onStep: (step: PlanStep) => void): Promise<Plan> {
