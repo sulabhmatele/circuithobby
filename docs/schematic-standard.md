@@ -1,6 +1,6 @@
-# How CircuitPlan draws schematics
+# How CircuitHobby draws schematics
 
-CircuitPlan reads schematics in any style: a zigzag resistor from an American lab sheet, a box from a
+CircuitHobby reads schematics in any style: a zigzag resistor from an American lab sheet, a box from a
 European one, a hand drawing. It draws them in one style: the symbols of KiCad's standard library, the
 free schematic program most students and makers know. Every symbol, wire and label the app draws
 follows the rules below.
@@ -9,7 +9,7 @@ follows the rules below.
 
 Parts follow IEC 60617, the standard in most of the world:
 
-- **Resistor:** a box. A potentiometer adds an arrow for the wiper; a photoresistor adds two arrows of
+- **Resistor:** a zigzag of three teeth each way. A potentiometer adds an arrow for the wiper; a photoresistor adds two arrows of
   light coming in; a thermistor adds a slanted line with a foot.
 - **Capacitor:** two straight plates. An electrolytic capacitor has a + by its positive plate; both
   plates stay straight.

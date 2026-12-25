@@ -17,23 +17,23 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': true,
 
 export const HowIcon = () => (
   <svg {...icon} strokeWidth="1.8">
-    <path d="M4.3 4.6a2.7 2.7 0 1 1 4.1 2.3C7.5 7.5 7 7.9 7 8.7M7 11.6v.01" />
+    <circle cx="7" cy="7" r="5.4" />
+    <path d="M5.7 4.6L9.4 7l-3.7 2.4z" />
   </svg>
 );
 
 export const PartsIcon = () => (
   <svg {...icon} strokeWidth="1.5">
-    <rect x="3.4" y="2.2" width="7.2" height="9.6" rx="1.4" />
-    <path d="M1.2 4.8h2.2M1.2 9.2h2.2M10.6 4.8h2.2M10.6 9.2h2.2" />
+    <path d="M4.2 8.6V5a2.8 2.8 0 0 1 5.6 0v3.6M2.8 8.6h8.4M5.4 8.6v4M8.6 8.6v2.6" />
   </svg>
 );
 
 export const CommunityIcon = () => (
   <svg {...icon} strokeWidth="1.5">
-    <circle cx="5" cy="4.6" r="2" />
-    <path d="M1.6 11.6a3.4 3.4 0 0 1 6.8 0" />
-    <circle cx="10.1" cy="5.2" r="1.6" />
-    <path d="M9.6 8.4a2.9 2.9 0 0 1 3 3.2" />
+    <circle cx="7" cy="3.2" r="1.8" />
+    <circle cx="2.9" cy="10.6" r="1.8" />
+    <circle cx="11.1" cy="10.6" r="1.8" />
+    <path d="M6.1 4.9L3.8 9M7.9 4.9l2.3 4.1M4.7 10.6h4.6" />
   </svg>
 );
 
@@ -45,19 +45,20 @@ const NewIcon = () => (
 
 export const DrawIcon = () => (
   <svg {...icon} strokeWidth="1.6">
-    <path d="M2.2 11.8l.6-2.7 6.5-6.5a1.4 1.4 0 0 1 2 2L4.9 11.2z" />
+    <path d="M1.5 9.5h2l1-3.5 2 6 2-6 1 3.5h3" />
+    <path d="M4.5 2.5h5" />
   </svg>
 );
 
 export const ProjectsIcon = () => (
   <svg {...icon} strokeWidth="1.6">
-    <path d="M2.2 3.4l1 1 1.6-2M2.2 9.6l1 1 1.6-2M7.4 3.6h4.4M7.4 9.8h4.4" />
+    <path d="M7 1.8L12.4 4.6 7 7.4 1.6 4.6zM1.6 7.4L7 10.2l5.4-2.8M1.6 10L7 12.8 12.4 10" />
   </svg>
 );
 
 export const MakeIcon = () => (
   <svg {...icon} strokeWidth="1.6">
-    <path d="M2 2.8h10v6.6H7l-2.8 2.4V9.4H2zM4.6 5.2h4.8M4.6 7.2h3" />
+    <path d="M6 2.2L7.3 5.7 10.8 7 7.3 8.3 6 11.8 4.7 8.3 1.2 7l3.5-1.3zM11.2 1.6v2.8M9.8 3h2.8" />
   </svg>
 );
 
@@ -113,7 +114,7 @@ export function Menu({ at, circuit, sharing, onCircuit, onNew, onProjects, onMak
         <div className="menu-inside">
           <div className="menu-head">
             <Logo />
-            <span className="wordmark">CircuitPlan</span>
+            <span className="wordmark">CircuitHobby</span>
             <button className="menu-close" aria-label="Close the menu" onClick={close}>
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M5 5l10 10M15 5L5 15" />

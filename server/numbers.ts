@@ -116,7 +116,7 @@ export async function fetchSnapshot(env = settings(), wrangler = readFileSync(ne
   const token = env.CLOUDFLARE_D1_TOKEN?.trim();
   if (!account || !token) throw new Error('Put CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_D1_TOKEN in .env.local (see .env.example).');
   const database = /"database_id":\s*"([^"]+)"/.exec(wrangler)?.[1];
-  if (!database) throw new Error('No database_id in wrangler.jsonc.');
+  if (!database) throw new Error('No database_id in wrangler.jsonc: add the one of your own database.');
   const query = async <T>(sql: string): Promise<T[]> => {
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}/query`, {
       method: 'POST',
@@ -447,9 +447,9 @@ export function report(s: Snapshot, before?: Before): string {
     const byDay = new Map(visitors.map((v) => [v.day, v]));
     const uniques = vdays.map((d) => byDay.get(d)?.uniques ?? 0);
     visitorsCard = card(
-      'Visitors to circuitplan.com',
+      'Visitors to CircuitHobby',
       'Different addresses a day, as Cloudflare counts them, bots included.',
-      lineChart('visitors', vdays, uniques, 'Visitors to circuitplan.com', 240, WIDE, today) +
+      lineChart('visitors', vdays, uniques, 'Visitors to CircuitHobby', 240, WIDE, today) +
         table(['Day', 'Visitors', 'Page views', 'Requests'], vdays.map((d, i) => [dayName(d), uniques[i], byDay.get(d)?.pageViews ?? 0, byDay.get(d)?.requests ?? 0])),
       true,
     );
@@ -469,7 +469,7 @@ export function report(s: Snapshot, before?: Before): string {
   };
   const strips: Strip[] = [];
   const lastVisit = visitors.at(-1)?.day ?? today;
-  if (visitors.length) strips.push({ name: 'Visitors to circuitplan.com (Cloudflare)', values: span(new Map(visitors.map((v) => [v.day, v.uniques])), lastVisit) });
+  if (visitors.length) strips.push({ name: 'Visitors to CircuitHobby (Cloudflare)', values: span(new Map(visitors.map((v) => [v.day, v.uniques])), lastVisit) });
   if (days.length) strips.push({ name: 'Daily users in the app', values: new Map(days.map((d, i) => [d, networks[i]])) });
   if (s.shares.length) strips.push({ name: 'Circuits shared', values: span(new Map(s.shares.map((r) => [r.day, r.n])), today) });
   for (const k of [...new Set((before?.days ?? []).flatMap((d) => Object.keys(d).filter((key) => key !== 'day')))]) {
@@ -589,11 +589,11 @@ export function report(s: Snapshot, before?: Before): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CircuitPlan in numbers${s.sample ? ' (sample)' : ''}</title>
+<title>CircuitHobby in numbers${s.sample ? ' (sample)' : ''}</title>
 <style>
 .viz-root {
   color-scheme: light;
-  --page: #f4f5f3; --surface: #ffffff; --text: #16191d; --text-2: #5c6168;
+  --page: #f6f5fa; --surface: #ffffff; --text: #16191d; --text-2: #5c6168;
   --grid: #e7e7e7; --axis: #c2c2c2; --series: #008a63; --ring: #ffffff;
   --step0: #74c1a5; --step1: #3fa684; --step2: #008a63; --step3: #00644a;
   --border: rgba(11, 11, 11, 0.1);
@@ -657,10 +657,10 @@ footer { color: var(--text-2); font-size: 13px; margin-top: 8px; }
 <body>
 <div class="viz-root">
 <main>
-<header><h1>CircuitPlan in numbers</h1><p>${esc(period + started)} · taken ${esc(longDay(s.taken.slice(0, 10)))}</p></header>
+<header><h1>CircuitHobby in numbers</h1><p>${esc(period + started)} · taken ${esc(longDay(s.taken.slice(0, 10)))}</p></header>
 ${s.sample ? '<div class="sample">Sample data: made-up numbers to show the page, not real ones.</div>' : ''}
 ${sections.join('\n')}
-<footer>Counted per day and country, never who: no accounts, no addresses, no circuits. circuitplan.com</footer>
+<footer>Counted per day and country, never who: no accounts, no addresses, no circuits. CircuitHobby</footer>
 </main>
 <div class="tip" role="status"></div>
 </div>

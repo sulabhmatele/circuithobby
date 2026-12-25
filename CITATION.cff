@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use CircuitHobby in your work, please credit it like this.
+title: CircuitHobby
+type: software
+authors:
+  - name: Sulabh
+    website: https://github.com/sulabhmatele
+repository-code: https://github.com/sulabhmatele/circuithobby
+license: AGPL-3.0-only
+references:
+  - type: software
+    title: CircuitPlan
+    authors:
+      - name: boraiks
+    repository-code: https://github.com/boraiks/circuitplan.com
+    notes: CircuitHobby is a changed version of CircuitPlan 0.6.0.

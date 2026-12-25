@@ -6,10 +6,7 @@
 import { sheetName } from '../../core/src/steps.ts';
 import type { BuildStep, KitItem } from '../../core/src/steps.ts';
 import type { LibraryItem } from './parts/library.ts';
-import { MAIL, SOURCE_URL } from './repo.ts';
-import { inOrder, logoSrc, SPONSOR_PAGE, type Sponsor } from './sponsors.ts';
-
-export const SITE = 'https://circuitplan.com';
+import { MAKER, ORIGINAL, SOURCE_URL } from './repo.ts';
 
 export interface Page {
   // Where it is served, without the first slash: parts/sn74ls76an is parts/sn74ls76an.html.
@@ -30,18 +27,6 @@ export interface ExamplePage {
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: string | number): string => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
-// The sponsors under a page's links, lead sponsors first, or nothing while there are none. The logo is
-// one of our own files and the link sends no referrer, as in the app's footer (sponsors.ts).
-export const sponsorRow = (list: readonly Sponsor[] = inOrder()): string =>
-  list.length === 0
-    ? ''
-    : `\n        <p class="sponsors">Sponsored by ${list
-        .map(
-          (s) =>
-            `<a href="${esc(s.url)}"${s.lead ? ' class="lead"' : ''} target="_blank" rel="sponsored noopener noreferrer" referrerpolicy="no-referrer"><img src="${esc(logoSrc(s))}" alt="${esc(s.name)}" loading="lazy" /></a>`,
-        )
-        .join(' ')}</p>`;
-
 export const slugOf = (id: string): string =>
   id
     .toLowerCase()
@@ -54,7 +39,6 @@ const examplePath = (name: string): string => `examples/${slugOf(name)}`;
 const sentence = (s: string): string => (/[.!?:]$/.test(s) ? s : `${s}.`);
 
 function layout(page: { path: string; title: string; description: string; crumbs: [string, string?][]; body: string; data?: unknown }): string {
-  const url = `${SITE}/${page.path}`;
   const crumbs = page.crumbs.map(([text, href]) => (href ? `<a href="${esc(href)}">${esc(text)}</a>` : `<span>${esc(text)}</span>`)).join(' <span aria-hidden="true">›</span> ');
   return `<!doctype html>
 <html lang="en">
@@ -66,22 +50,20 @@ function layout(page: { path: string; title: string; description: string; crumbs
       (function () {
         var theme;
         try {
-          theme = localStorage.getItem('circuitplan:theme');
+          theme = localStorage.getItem('circuithobby:theme');
         } catch (e) {}
         document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
       })();
     </script>
     <title>${esc(page.title)}</title>
     <meta name="description" content="${esc(page.description)}" />
-    <link rel="canonical" href="${esc(url)}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/pages.css" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CircuitPlan" />
+    <meta property="og:site_name" content="CircuitHobby" />
     <meta property="og:title" content="${esc(page.title)}" />
     <meta property="og:description" content="${esc(page.description)}" />
-    <meta property="og:url" content="${esc(url)}" />
-    <meta property="og:image" content="${SITE}/og.png" />
+    <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />${
       page.data ? `\n    <script type="application/ld+json">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>` : ''
     }
@@ -91,8 +73,9 @@ function layout(page: { path: string; title: string; description: string; crumbs
       <nav class="crumbs" aria-label="Where you are">${crumbs}</nav>
 ${page.body}
       <footer>
-        <p><a href="/">Open CircuitPlan</a> · <a href="/parts">Parts</a> · <a href="/about">About</a> · <a href="${SOURCE_URL}">Source code</a> · <a href="${SOURCE_URL}/issues">Report a problem</a> · <a href="${SPONSOR_PAGE}">Sponsor</a> · <a href="mailto:${MAIL}">${MAIL}</a></p>${sponsorRow()}
-        <p>CircuitPlan is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
+        <p><a href="/">Open CircuitHobby</a> · <a href="/parts">Parts</a> · <a href="/about">About</a> · <a href="${SOURCE_URL}">Source code</a> · <a href="${SOURCE_URL}/issues">Report a problem</a></p>
+        <p>CircuitHobby by <a href="${MAKER.url}">${MAKER.name}</a>, based on <a href="${ORIGINAL.url}">${ORIGINAL.name}</a> by ${ORIGINAL.by}. © 2026 ${MAKER.name} and © 2026 ${ORIGINAL.by}. <a href="/about#license">AGPL-3.0, no warranty</a>. Includes work by Sulabh, https://github.com/sulabhmatele</p>
+        <p>CircuitHobby is an independent project. Part numbers, datasheets and trademarks belong to their manufacturers.</p>
       </footer>
     </main>
   </body>
@@ -183,7 +166,7 @@ export function partPage(item: LibraryItem, usedIn: { name: string }[] = []): Pa
     also.length ? `      <p>Also known as ${also.map(esc).join(', ')}.</p>` : '',
     supply ? `      <p>${supply}</p>` : '',
     item.note ? `      <p class="note">${esc(item.note)}</p>` : '',
-    `      <a class="open" href="/#/parts/${encodeURIComponent(item.id)}">See it in 3D in CircuitPlan</a>`,
+    `      <a class="open" href="/#/parts/${encodeURIComponent(item.id)}">See it in 3D in CircuitHobby</a>`,
     `      <h2>${chip ? `All ${item.legs.length} pins` : 'Its legs'}</h2>`,
     `      ${legsOf(item)}`,
     dip
@@ -200,7 +183,7 @@ export function partPage(item: LibraryItem, usedIn: { name: string }[] = []): Pa
   const description = chip ? `${item.about} Every pin from the maker's datasheet, and how it sits on a breadboard.` : `${item.about} How it sits on a breadboard.`;
   return {
     path: partPath(item),
-    html: layout({ path: partPath(item), title: `${titleOf(item)} | CircuitPlan`, description, crumbs: [['CircuitPlan', '/'], ['Parts', '/parts'], [item.name]], body }),
+    html: layout({ path: partPath(item), title: `${titleOf(item)} | CircuitHobby`, description, crumbs: [['CircuitHobby', '/'], ['Parts', '/parts'], [item.name]], body }),
   };
 }
 
@@ -208,16 +191,16 @@ export function partsIndex(groups: { name: string; items: LibraryItem[] }[]): Pa
   const count = groups.reduce((n, g) => n + g.items.length, 0);
   const body = [
     `      <h1>Parts</h1>`,
-    `      <p class="lead">Every part CircuitPlan knows, ${count} in all. The pins of each come from the maker's datasheet, and its page says who compared them with it.</p>`,
+    `      <p class="lead">Every part CircuitHobby knows, ${count} in all. The pins of each come from the maker's datasheet, and its page says who compared them with it.</p>`,
     ...groups.map((g) => `      <h2>${esc(g.name)}</h2>\n      <ul class="parts">\n${g.items.map((i) => `        <li><a href="/${partPath(i)}">${esc(i.name)}</a> <span>${esc(i.short)}</span></li>`).join('\n')}\n      </ul>`),
   ].join('\n');
   return {
     path: 'parts',
     html: layout({
       path: 'parts',
-      title: 'Parts: pinouts from the datasheet | CircuitPlan',
-      description: `The ${count} parts CircuitPlan knows, from resistors and 555s to logic chips, op-amps and MOSFETs, each with its pins from the maker's datasheet.`,
-      crumbs: [['CircuitPlan', '/'], ['Parts']],
+      title: 'Parts: pinouts from the datasheet | CircuitHobby',
+      description: `The ${count} parts CircuitHobby knows, from resistors and 555s to logic chips, op-amps and MOSFETs, each with its pins from the maker's datasheet.`,
+      crumbs: [['CircuitHobby', '/'], ['Parts']],
       body,
     }),
   };
@@ -252,7 +235,7 @@ function stepOf(s: BuildStep, n: number): string {
 
 // The steps here name the holes of a board with row a at the top; the app asks.
 export const LETTERED =
-  'The holes are named as on a board with rows a to j from the top, held so that its numbers grow from left to right. Boards are lettered both ways: if yours has row j at the top, build it in CircuitPlan, which names the holes as your board does.';
+  'The holes are named as on a board with rows a to j from the top, held so that its numbers grow from left to right. Boards are lettered both ways: if yours has row j at the top, build it in CircuitHobby, which names the holes as your board does.';
 
 export function examplePage(e: ExamplePage): Page {
   const kit = e.steps[0]?.kit ?? [];
@@ -262,7 +245,7 @@ export function examplePage(e: ExamplePage): Page {
   const body = [
     `      <h1>${esc(e.name)}</h1>`,
     `      <p class="lead">${esc(lead)}</p>`,
-    `      <a class="open" href="/#/c/${esc(e.share)}">Build it in 3D in CircuitPlan</a>`,
+    `      <a class="open" href="/#/c/${esc(e.share)}">Build it in 3D in CircuitHobby</a>`,
     `      <h2>What you need</h2>`,
     `      <ul>${kit.map((k) => `<li>${esc(kitWords(k))}</li>`).join('')}</ul>`,
     `      <h2>Step by step</h2>`,
@@ -279,16 +262,16 @@ export function examplePage(e: ExamplePage): Page {
   };
   return {
     path,
-    html: layout({ path, title: `${e.name}: a breadboard build, step by step | CircuitPlan`, description: lead, crumbs: [['CircuitPlan', '/'], [e.name]], body, data }),
+    html: layout({ path, title: `${e.name}: a breadboard build, step by step | CircuitHobby`, description: lead, crumbs: [['CircuitHobby', '/'], [e.name]], body, data }),
   };
 }
 
 // --- The schematic checker -----------------------------------------------------------------------
 
 const CHECKER_PATH = 'schematic-checker';
-export const CHECKER_TITLE = 'Schematic checker: find common mistakes before you build | CircuitPlan';
+export const CHECKER_TITLE = 'Schematic checker: find common mistakes before you build | CircuitHobby';
 export const CHECKER_DESCRIPTION =
-  'Give a schematic as a photo, a KiCad or LTspice file, or a drawing. CircuitPlan finds mistakes that burn parts or leave a circuit dead, and shows each one on the drawing.';
+  'Give a schematic as a photo, a KiCad or LTspice file, or a drawing. CircuitHobby finds mistakes that burn parts or leave a circuit dead, and shows each one on the drawing.';
 
 // What the checker looks for is the app's own list of rules (core/src/findings.ts), so that the
 // page never claims one the app does not have. The examples open in the app by a link, as a circuit
@@ -304,20 +287,27 @@ export function checkerPage(rules: { title: string }[], mistakes: { name: string
     `      <h2>What we check</h2>`,
     `      <ul>${rules.map((r) => `<li>${esc(r.title)}</li>`).join('')}</ul>`,
     `      <h2>What we don't do</h2>`,
-    `      <ul><li>We don't simulate the circuit.</li><li>We don't know what the circuit is meant to do.</li><li>Parts that are not in <a href="/parts">our parts list</a> are not checked.</li></ul>`,
+    `      <ul><li>We work out steady voltages and currents, not how they change over time.</li><li>We don't know what the circuit is meant to do.</li><li>Parts that are not in <a href="/parts">our parts list</a> are not checked.</li></ul>`,
   ].join('\n');
   return {
     path: CHECKER_PATH,
-    html: layout({ path: CHECKER_PATH, title: CHECKER_TITLE, description: CHECKER_DESCRIPTION, crumbs: [['CircuitPlan', '/'], ['Schematic check']], body }),
+    html: layout({ path: CHECKER_PATH, title: CHECKER_TITLE, description: CHECKER_DESCRIPTION, crumbs: [['CircuitHobby', '/'], ['Schematic check']], body }),
   };
 }
 
 // --- The list for search engines -----------------------------------------------------------------
 
-export function sitemap(paths: string[]): string {
+export function sitemap(paths: string[], site: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join('\n')}
+${paths.map((p) => `  <url><loc>${esc(`${site}/${p}`)}</loc></url>`).join('\n')}
 </urlset>
 `;
 }
+
+// A page told its own address, which search engines and link previews want whole. Only whoever puts the
+// site online knows it (SITE_URL, in web/build-pages.ts).
+export const addressed = (html: string, path: string, site: string): string =>
+  html
+    .replace('content="/og.png"', `content="${esc(site)}/og.png"`)
+    .replace('</title>', `</title>\n    <link rel="canonical" href="${esc(`${site}/${path}`)}" />\n    <meta property="og:url" content="${esc(`${site}/${path}`)}" />`);

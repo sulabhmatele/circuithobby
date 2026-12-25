@@ -198,8 +198,8 @@ export const capacitance = (value: string | undefined): number | undefined => (!
 
 // A resistor's, capacitor's or inductor's value as a SPICE simulator reads it, where case doesn't
 // matter: M and m are milli and MEG is mega, F is femto, and a unit after the letter is left out
-// (10uF, 1kohm). A value CircuitPlan reads the same way stays as written, but for MEG; any other
-// is written with the letters CircuitPlan reads: 10M as 10m, 1MEG as 1M, 1e-6 as 1u. A number without a
+// (10uF, 1kohm). A value CircuitHobby reads the same way stays as written, but for MEG; any other
+// is written with the letters CircuitHobby reads: 10M as 10m, 1MEG as 1M, 1e-6 as 1u. A number without a
 // letter stays as it is. Undefined for anything that isn't a number.
 const SPICE_SCALE: Record<string, number> = { t: 1e12, g: 1e9, meg: 1e6, k: 1e3, '': 1, m: 1e-3, u: 1e-6, µ: 1e-6, μ: 1e-6, n: 1e-9, p: 1e-12, f: 1e-15 };
 const WRITTEN: [number, string][] = [

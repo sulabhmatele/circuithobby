@@ -20,7 +20,7 @@ const SearchIcon = () => (
 );
 
 type View = 'grid' | 'list';
-const VIEW_KEY = 'circuitplan:parts-view';
+const VIEW_KEY = 'circuithobby:parts-view';
 const COUNT: Record<string, number> = { [ALL]: library.length, [NEXT]: planned.length, ...Object.fromEntries(groups.map((g) => [g.name, g.items.length])) };
 const BY_STATE = { person: library.filter((i) => i.state === 'person').length, ai: library.filter((i) => i.state === 'ai').length };
 

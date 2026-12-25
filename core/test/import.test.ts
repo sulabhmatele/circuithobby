@@ -201,7 +201,7 @@ PINATTR SpiceOrder 8
 `;
 const TIMER_ASC = ['Version 4', 'SHEET 1 880 680', 'SYMBOL Misc\\\\MyTimer 0 0 R0', 'SYMATTR InstName U1', 'FLAG 0 -64 VCC', 'FLAG 32 -64 VCC', 'FLAG 0 64 0', 'FLAG 64 0 OUT', 'FLAG -64 -32 TRG', 'FLAG -64 0 TRG', res('R1', -200, 0), 'FLAG -200 0 TRG'].join('\n');
 
-test('an LTspice symbol CircuitPlan does not know is named; with its .asy file it is read', () => {
+test('an LTspice symbol CircuitHobby does not know is named; with its .asy file it is read', () => {
   const without = importSchematic([{ name: 'timer.asc', text: TIMER_ASC }], catalog);
   // Named as in the file, with the folder LTspice keeps it in.
   assert.ok(without.left.some((n) => n.includes('symbol Misc\\MyTimer (U1)') && n.includes('together with MyTimer.asy:') && n.includes('lib\\sym\\Misc ')));

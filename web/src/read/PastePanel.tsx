@@ -23,7 +23,7 @@ interface First {
 // On a phone the photo is attached from the gallery, so it is saved instead of copied.
 const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
-// Copy prompt mode: the student's own AI chat reads the photo. CircuitPlan only hands out
+// Copy prompt mode: the student's own AI chat reads the photo. CircuitHobby only hands out
 // the prompt and checks the pasted answer, all in the browser. If the answer leaves
 // something unclear, a second one can be pasted and the two are compared.
 export function PastePanel({ photo, onRead, onBack }: Props) {
@@ -89,7 +89,7 @@ export function PastePanel({ photo, onRead, onBack }: Props) {
       <>
         <div>
           <h1 className="title">Read, with a few things to check</h1>
-          <div className="detail">You can fix them yourself on the next screen. Or get a second answer, and CircuitPlan shows you where the two differ.</div>
+          <div className="detail">You can fix them yourself on the next screen. Or get a second answer, and CircuitHobby shows you where the two differ.</div>
         </div>
         <div className="snap-actions">
           <button className="btn next" onClick={() => onRead(takeUsual(first.result))}>

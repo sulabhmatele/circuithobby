@@ -5,8 +5,8 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-const KEY = 'circuitplan:theme';
-const BAR: Record<Theme, string> = { light: '#F4F5F3', dark: '#121517' };
+const KEY = 'circuithobby:theme';
+const BAR: Record<Theme, string> = { light: '#F6F5FA', dark: '#121517' };
 
 const listeners = new Set<() => void>();
 

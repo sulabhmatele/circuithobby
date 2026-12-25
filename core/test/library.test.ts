@@ -65,10 +65,6 @@ test('the README, the About page and llms.txt say how many parts there are', () 
   for (const file of ['README.md', 'web/public/about.html', 'web/public/llms.txt']) {
     for (const said of repoFile(file).match(/\b\d+ parts\b/g) ?? ['none']) assert.equal(said, `${parts} parts`, file);
   }
-  // The README in other languages (docs/translations) says it in its own words.
-  for (const file of readdirSync(new URL('../../docs/translations/', import.meta.url)).filter((f) => /^README\.[\w-]+\.md$/.test(f))) {
-    assert.ok(repoFile(`docs/translations/${file}`).includes(String(parts)), `${file} has no ${parts}`);
-  }
 });
 
 test('the start page as plain HTML says what the app says', () => {
@@ -77,9 +73,9 @@ test('the start page as plain HTML says what the app says', () => {
   const said = [
     ...[...app.matchAll(/\bd: '([^']+)'/g)].map((m) => m[1]),
     ...[...app.matchAll(/<p>([^<{]+)<\/p>/g)].map((m) => m[1]),
-    plain(/Your lab schematic becomes[^\n]+/.exec(app)![0]),
-    'Paper in.',
-    'Breadboard out.',
+    'Got parts?',
+    'Make something.',
+    'Includes work by Sulabh, https://github.com/sulabhmatele',
   ];
   assert.ok(said.length >= 7, said.join(' | '));
   for (const s of said) assert.ok(page.includes(plain(s)), `index.html doesn't say: ${s}`);

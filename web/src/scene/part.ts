@@ -10,6 +10,7 @@ import { capacitance, parseValue } from '../../../core/src/values.ts';
 import { BEAD, DISC, dippedBody } from './ceramic.ts';
 import type { ModelKit } from './kit.ts';
 import type { LegMaterial } from './legs.ts';
+import { BLUE, CERAMIC, HOLE, PLASTIC, SLEEVE, STEEL } from './look.ts';
 import { wire } from './metal.ts';
 
 export interface ModelLeg {
@@ -31,8 +32,8 @@ const BAND_HEX: Record<BandColor, number> = {
   green: 0x3c9a3c, blue: 0x2f63c9, violet: 0x8a4fc9, grey: 0x8c8c8c, white: 0xf2f2f2,
   gold: 0xc9a43a, silver: 0xc0c0c0,
 };
-const COIL_HEX = 0x4fa89c;
-export const LED_HEX: Record<string, number> = { red: 0xe0302a, green: 0x2fa84a, yellow: 0xf0c419, blue: 0x2f63c9, white: 0xf0f0ea };
+const COIL_HEX = 0x3fb5a3;
+export const LED_HEX: Record<string, number> = { red: 0xec3f38, green: 0x35a853, yellow: 0xf5bf1f, blue: 0x3b74e6, white: 0xf2f2f8 };
 
 // How a capacitance is printed on a part: "10µF" on an electrolytic,
 // the three-digit picofarad code ("103" = 10 x 10^3 pF) on a ceramic disc. A value without its
@@ -56,9 +57,9 @@ function ceramicCode(value: string | undefined): string {
 }
 
 // Lathe profiles (x = radius, y = position along the part) for axial bodies, in pitches.
-// A 1/4 W resistor: rounded end caps a little fatter than the middle.
+// A 1/4 W resistor: a round bell at each end of a straight, slimmer tube.
 function resistorProfile(len: number): THREE.Vector2[] {
-  const cap: [number, number][] = [[0, 0], [0.22, 0.01], [0.36, 0.05], [0.44, 0.14], [0.47, 0.28], [0.46, 0.45], [0.41, 0.6], [0.385, 0.72]];
+  const cap: [number, number][] = [[0, 0], [0.2, 0.015], [0.35, 0.07], [0.45, 0.18], [0.49, 0.33], [0.46, 0.48], [0.38, 0.59], [0.35, 0.68], [0.35, 0.8]];
   return bothEnds(cap, len);
 }
 
@@ -145,9 +146,8 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     g.add(bentLead(kit, a, mid.clone().sub(axis.clone().multiplyScalar(len / 2 - 0.12)), y, first));
     g.add(bentLead(kit, b, mid.clone().add(axis.clone().multiplyScalar(len / 2 - 0.12)), y, second));
     // A diac's coat is blue (ST's DB3), with no band, as either way round is the same.
-    const bodyMat = kit.mat(part.kind === 'diode' ? 0x2b2d30 : part.kind === 'zener' ? 0xc9622c : part.kind === 'diac' ? 0x3d6fb8 : part.kind === 'inductor' ? COIL_HEX : 0xe7d3a8, { roughness: 0.65 });
+    const bodyMat = kit.mat(part.kind === 'diode' ? PLASTIC : part.kind === 'zener' ? 0xe0703a : part.kind === 'diac' ? BLUE : part.kind === 'inductor' ? COIL_HEX : 0xe9d3a4, { roughness: 0.5 });
     materials.push(bodyMat);
-    // The familiar dog-bone shape: fat rounded end caps, a slimmer middle.
     const profile = part.kind === 'resistor' ? resistorProfile(len) : part.kind === 'inductor' ? coilProfile(len) : diodeProfile(len);
     const orient = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
     const body = new THREE.Mesh(kit.track(new THREE.LatheGeometry(profile, 64)), bodyMat);
@@ -170,7 +170,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
       const m = kit.mat(band.color, { roughness: 0.6 });
       materials.push(m);
       // Each band follows the body's surface, so it sits flush on the caps too.
-      const mesh = new THREE.Mesh(kit.track(new THREE.LatheGeometry(bandProfile(profile, band.at - 0.075, band.at + 0.075), 64)), m);
+      const mesh = new THREE.Mesh(kit.track(new THREE.LatheGeometry(bandProfile(profile, band.at - 0.09, band.at + 0.09), 64)), m);
       mesh.position.copy(mid).setY(y);
       mesh.quaternion.copy(orient);
       g.add(mesh);
@@ -183,8 +183,8 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
   const legTop = part.kind === 'capacitor' || part.kind === 'thermistor' ? 1.8 : 1.5;
 
   if (part.kind === 'led' || part.kind === 'photodiode' || part.kind === 'phototransistor') {
-    // Clear enough to see inside, as on a real LED: the cathode lead ends in the big
-    // flag-shaped plate, the anode in a thin post, joined by a hair-thin bond wire;
+    // Clear enough to see inside, as on a real LED: the cathode lead ends in a
+    // wide cup, the anode in a thin post, joined by a hair-thin bond wire;
     // the rim is cut flat on the cathode side. A photodiode is built the same way, in a lens
     // with no colour; a phototransistor too, with its collector where the cathode is
     // (Vishay BPV10 and BPW96).
@@ -207,8 +207,8 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
 
     g.add(lead(kit, k.clone().setY(foot(leg(plate))), k.clone().setY(legTop + 0.5), metalOf(plate)));
     g.add(lead(kit, an.clone().setY(foot(leg(post))), an.clone().setY(legTop + 1.05), metalOf(post)));
-    const anvil = new THREE.Mesh(kit.track(new THREE.BoxGeometry(0.46, 0.6, 0.07)), metal);
-    anvil.position.copy(k).sub(toK.clone().multiplyScalar(0.14)).setY(legTop + 0.78);
+    const anvil = new THREE.Mesh(kit.track(new THREE.CylinderGeometry(0.34, 0.16, 0.5, 32)), metal);
+    anvil.position.copy(k).sub(toK.clone().multiplyScalar(0.2)).setY(legTop + 0.75);
     anvil.rotation.y = turn - Math.PI / 2;
     const bondWire = new THREE.CatmullRomCurve3([
       an.clone().setY(legTop + 1.05),
@@ -228,11 +228,11 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     body.position.copy(mid).setY(legTop);
     g.add(anvil, bond, rim, body);
     if (sensor) {
-      // The dark chip on the plate, which is what sees the light.
-      const chipMat = kit.mat(0x2b2d30, { roughness: 0.5 });
+      // The dark chip in the cup, which is what sees the light.
+      const chipMat = kit.mat(HOLE, { roughness: 0.5 });
       materials.push(chipMat);
-      const chip = new THREE.Mesh(kit.track(new THREE.BoxGeometry(0.3, 0.3, 0.06)), chipMat);
-      chip.position.copy(anvil.position).setY(legTop + 1.12);
+      const chip = new THREE.Mesh(kit.track(new THREE.BoxGeometry(0.34, 0.08, 0.34)), chipMat);
+      chip.position.copy(anvil.position).setY(legTop + 1.04);
       chip.rotation.y = anvil.rotation.y;
       g.add(chip);
     }
@@ -243,8 +243,8 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     const h = 4.5 / 2.54;
     g.add(lead(kit, a.clone().setY(foot(part.legs[0])), a.clone().setY(legTop + 0.1), first));
     g.add(lead(kit, b.clone().setY(foot(part.legs[1])), b.clone().setY(legTop + 0.1), second));
-    const canMat = kit.mat(0xc3c7cc, { metalness: 0.55, roughness: 0.35 });
-    const feltMat = kit.mat(0x1f2023, { roughness: 0.95 });
+    const canMat = kit.mat(STEEL, { metalness: 0.45, roughness: 0.35 });
+    const feltMat = kit.mat(PLASTIC, { roughness: 0.95 });
     materials.push(canMat, feltMat);
     const can = new THREE.Mesh(kit.track(new THREE.CylinderGeometry(r, r, h, 64)), canMat);
     can.position.copy(mid).setY(legTop + h / 2);
@@ -259,13 +259,13 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     g.add(lead(kit, b.clone().setY(foot(part.legs[1])), b.clone().setY(legTop + 0.3), second));
     const value = capacitanceText(part.value);
     const sleeve = kit.canvasTexture(512, 384, (ctx) => {
-      ctx.fillStyle = '#23417a';
+      ctx.fillStyle = SLEEVE;
       ctx.fillRect(0, 0, 512, 384);
-      ctx.fillStyle = '#d9dde3';
+      ctx.fillStyle = '#e6e9f6';
       ctx.fillRect(256 - 48, 0, 96, 384);
-      ctx.fillStyle = '#23417a';
+      ctx.fillStyle = SLEEVE;
       // Down to the groove.
-      for (let y = 34; y < 310; y += 52) ctx.fillRect(256 - 20, y, 40, 11);
+      for (let y = 40; y < 310; y += 74) ctx.fillRect(256 - 28, y, 56, 18);
       ctx.fillStyle = '#e8ecf2';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -284,17 +284,15 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
       ctx.strokeStyle = '#7d848c';
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(64, 64);
-      ctx.lineTo(64, 14);
-      ctx.moveTo(64, 64);
-      ctx.lineTo(21, 89);
-      ctx.moveTo(64, 64);
-      ctx.lineTo(107, 89);
+      ctx.moveTo(64, 24);
+      ctx.lineTo(64, 104);
+      ctx.moveTo(24, 64);
+      ctx.lineTo(104, 64);
       ctx.stroke();
     });
     const canMat = kit.mat(0xffffff, { map: sleeve, roughness: 0.45 });
     const topMat = kit.mat(0xffffff, { map: vent, metalness: 0.1, roughness: 0.7 });
-    const baseMat = kit.mat(0x3a3d40, { roughness: 0.9 });
+    const baseMat = kit.mat(PLASTIC, { roughness: 0.9 });
     materials.push(canMat, topMat, baseMat);
     const h = 4;
     // The sleeve in one piece: rounded at the bottom, a groove above it, and over the top edge,
@@ -359,10 +357,10 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     outline.absarc(0, 0, rx, Math.PI / 2 - cut, -Math.PI / 2 + cut, true);
     outline.lineTo(-Math.sin(cut) * rx, -rz);
     outline.absarc(0, 0, rx, -Math.PI / 2 - cut, -Math.PI * 1.5 + cut, true);
-    const shell = kit.mat(0xd9c9a3, { roughness: 0.7 });
+    const shell = kit.mat(0xd8c9a0, { roughness: 0.7 });
     const face = kit.mat(0xffffff, {
       map: kit.canvasTexture(400, 400, (ctx) => {
-        ctx.fillStyle = '#c9c4b4';
+        ctx.fillStyle = '#f6ecd0';
         ctx.fillRect(0, 0, 400, 400);
         // Where the legs come up.
         ctx.fillStyle = '#8f9398';
@@ -371,7 +369,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
           ctx.arc(x, 200, 17, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = '#c2452f';
+        ctx.strokeStyle = '#dd5a37';
         ctx.lineWidth = 17;
         ctx.lineCap = ctx.lineJoin = 'round';
         ctx.beginPath();
@@ -404,7 +402,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     // runs a little way down each of them.
     const heat = part.kind === 'thermistor';
     const shape = heat ? BEAD : DISC;
-    const discMat = kit.mat(heat ? 0x8b9094 : 0xe8a33c, { roughness: 0.6 });
+    const discMat = kit.mat(heat ? 0x8d95a6 : CERAMIC, { roughness: 0.6 });
     materials.push(discMat);
     const centreY = legTop + shape.radius - 0.05;
     const normal = new THREE.Vector3(-axis.z, 0, axis.x);
@@ -418,7 +416,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     }
     if (heat) {
       // Its value as a dot of colour on top.
-      const blue = kit.mat(0x2f63c9, { roughness: 0.5 });
+      const blue = kit.mat(BLUE, { roughness: 0.5 });
       materials.push(blue);
       const dot = new THREE.Mesh(kit.track(new THREE.SphereGeometry(0.2, 24, 12)), blue);
       dot.scale.set(1, 0.4, 1);

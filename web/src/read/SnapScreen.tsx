@@ -5,7 +5,6 @@ import { NotSchematicError, ReadingError } from '../../../core/src/reading.ts';
 import type { ReadingResult } from '../../../core/src/reading.ts';
 import { catalog } from '../data.ts';
 import { SOURCE_URL, TO_GITHUB } from '../Footer.tsx';
-import { SPONSOR_PAGE } from '../sponsors.ts';
 import { OPEN_ACCEPT, useFileDrop } from './drop.ts';
 import { givePhoto } from './give.ts';
 import { rotateImage, turnImage } from './image.ts';
@@ -223,14 +222,6 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
                   {error || imageError}
                 </div>
               )}
-              {error === FAILED.limit && (
-                <p className="snap-sponsor">
-                  Sponsors raise this limit.{' '}
-                  <a href={SPONSOR_PAGE} target="_blank" rel="noopener">
-                    Sponsor
-                  </a>
-                </p>
-              )}
               <div className="snap-actions">
                 <button className="btn next" disabled={!readers} onClick={demo ? () => onPasting(true) : read}>
                   {demo ? 'Read with my AI chat' : 'Read this schematic'}
@@ -244,7 +235,7 @@ export function SnapScreen({ photo, imageError, onFiles, pasting, onPasting, onR
               {readers?.keep && !demo && (
                 <label className="snap-keep">
                   <input type="checkbox" checked={give} onChange={(e) => setGive(e.target.checked)} />
-                  Keep my photo to improve CircuitPlan
+                  Keep my photo to improve CircuitHobby
                 </label>
               )}
               <div className="detail snap-note">

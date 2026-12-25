@@ -23,7 +23,7 @@ export const UNO_SOCKET_TOP = UNO_THICK + UNO_HEADER;
 export const UNO_TOP = UNO_THICK + 4.3;
 
 const PWM = new Set(['D3', 'D5', 'D6', 'D9', 'D10', 'D11']);
-const PLASTIC = 0x26282c;
+const PLASTIC = 0x2a2d3f;
 
 export interface UnoPin {
   number: number;
@@ -86,7 +86,7 @@ export function buildUno(
   const tin = mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
   const plastic = mat(PLASTIC, { roughness: 0.8 });
   const black = mat(0x050506, { roughness: 1 });
-  const chipMat = mat(0x232427, { roughness: 0.7 });
+  const chipMat = mat(0x2c2f42, { roughness: 0.7 });
 
   // The board, its outline cut at the far end as on the drawing, with its print on top.
   const outline = new THREE.Shape();
@@ -104,10 +104,10 @@ export function buildUno(
     width * px,
     (ctx, ink) => {
     const at = (u: number, v: number) => [u * px, v * px] as const;
-    ctx.fillStyle = ink('#0f7f8b');
+    ctx.fillStyle = ink('#1a7fa3');
     ctx.fillRect(0, 0, length * px, width * px);
     // A ring of gold round each mounting hole.
-    ctx.fillStyle = ink('#d2b265');
+    ctx.fillStyle = ink('#e6bd5a');
     for (const [u, v] of HOLES) {
       ctx.beginPath();
       ctx.arc(...at(u, v), 0.82 * px, 0, Math.PI * 2);
@@ -153,7 +153,7 @@ export function buildUno(
     { linear: true },
   );
   const face = mat(0xffffff, { map: print, roughness: 0.55 });
-  const edge = mat(0x0c6a74, { roughness: 0.6 });
+  const edge = mat(0x145f7b, { roughness: 0.6 });
   const pcb = new THREE.Mesh(kit.track(new THREE.ExtrudeGeometry(outline, { depth: UNO_THICK, bevelEnabled: false, curveSegments: 24 })), [face, edge]);
   // The shape is drawn in u and v: lying flat, its y has to point along +z, so it is turned
   // a quarter about x and its depth then rises from the underside.
@@ -169,9 +169,9 @@ export function buildUno(
     length * px,
     width * px,
     (ctx, ink) => {
-      ctx.fillStyle = ink('#0f7f8b');
+      ctx.fillStyle = ink('#1a7fa3');
       ctx.fillRect(0, 0, length * px, width * px);
-      ctx.fillStyle = ink('#d2b265');
+      ctx.fillStyle = ink('#e6bd5a');
       for (const [u, v] of HOLES) {
         ctx.beginPath();
         ctx.arc(u * px, (width - v) * px, 0.82 * px, 0, Math.PI * 2);
@@ -284,7 +284,7 @@ export function buildUno(
   const chipTop = top + 1.002;
   flat(kit.track(new THREE.CircleGeometry(0.42, 24, Math.PI / 2, Math.PI)), black, CHIP.u + CHIP.length / 2, chipTop, CHIP.v);
   flat(kit.track(new THREE.CircleGeometry(0.2, 20)), mat(0x18191b, { roughness: 0.5 }), CHIP.u + CHIP.length / 2 - 0.8, chipTop, CHIP.v + 0.75);
-  const label = kit.printedLabel('ATMEGA328P', 6.4, 0.85, '#c9ccd0', materials);
+  const label = kit.printedLabel('ATMEGA328P', 6.4, 0.85, '#d5d9ea', materials);
   label.rotation.x = -Math.PI / 2;
   label.position.set(CHIP.u - 0.6, chipTop + 0.002, CHIP.v);
   g.add(label);

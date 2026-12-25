@@ -185,7 +185,7 @@ export function BuildScreen({ circuit, from, shared, onBack, onNew }: { circuit:
 function NoBoard({ laid, from, onBack }: { laid: Extract<Laid, { kind: 'no' }>; from: string; onBack: () => void }) {
   const ours = laid.whose === 'ours';
   useEffect(() => {
-    if (ours) console.error(`CircuitPlan could not show a board: ${laid.reason}`);
+    if (ours) console.error(`CircuitHobby could not show a board: ${laid.reason}`);
   }, [ours, laid.reason]);
   const title = ours ? 'Something went wrong on our side' : laid.code === 'NO_ROOM' || laid.code === 'NO_FLAT' ? "This circuit doesn't fit on the breadboard" : "This circuit can't be laid out";
   // On a phone the board's row is at most 55vh high: the panel grows with its text instead, so
@@ -196,7 +196,7 @@ function NoBoard({ laid, from, onBack }: { laid: Extract<Laid, { kind: 'no' }>; 
         <h1 className="title">{title}</h1>
         {ours ? (
           <>
-            <div className="detail">This is a mistake in CircuitPlan, not in your circuit. We made a board for it, but the board failed our own check, so we don't show it.</div>
+            <div className="detail">This is a mistake in CircuitHobby, not in your circuit. We made a board for it, but the board failed our own check, so we don't show it.</div>
             {/* snap-note: its link in the text's own colour, as on the Snap screen. */}
             <div className="detail snap-note">
               Go back and try again: the same circuit with a small change may work. If it keeps happening,{' '}
@@ -251,7 +251,7 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
 }
 
 function BuildBoard({ circuit, shared, placement, steps: laid, wires, onWires, flat, onNew }: { circuit: Circuit; shared: boolean; placement: Placement; steps: BuildStep[]; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; onNew: () => void }) {
-  const [index, setIndex] = useRememberedStep(`circuitplan:step:${circuit.title}`, laid.length);
+  const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, laid.length);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
   const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
   // What the student's board looks like: the colours of its rails, and the letters by its rows.
