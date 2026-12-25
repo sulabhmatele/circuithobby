@@ -45,7 +45,7 @@ componente com a sua foto antes de começar a montar.
 
 ## O que ele oferece
 
-- **466 componentes.** A pinagem de todos vem do datasheet do fabricante e foi conferida pelo menos duas
+- **470 componentes.** A pinagem de todos vem do datasheet do fabricante e foi conferida pelo menos duas
   vezes. A lista está em [`catalog/`](../../catalog/).
 - **Placas com microcontrolador:** Arduino Uno e Nano, Raspberry Pi Pico e duas placas ESP32.
 - **Jumpers ou fios rígidos.** Com fios rígidos, cada passo mostra em quantos milímetros cortar.

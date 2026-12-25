@@ -45,7 +45,7 @@ comparas cada componente con tu foto.
 
 ## Qué ofrece
 
-- **466 componentes.** Los pines de cada uno salen de la hoja de datos del fabricante y se revisaron al menos
+- **470 componentes.** Los pines de cada uno salen de la hoja de datos del fabricante y se revisaron al menos
   dos veces. La lista está en [`catalog/`](../../catalog/).
 - **Placas con microcontrolador:** Arduino Uno y Nano, Raspberry Pi Pico y dos placas ESP32.
 - **Cables jumper o puentes rígidos.** Si usas puentes rígidos, cada paso indica a cuántos milímetros

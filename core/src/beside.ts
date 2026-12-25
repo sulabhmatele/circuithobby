@@ -23,6 +23,11 @@
 // mm apart, the first pin 9.6 mm from the USB end. Seen from the top, J1 (VIN to EN) is along the
 // far edge and J2 (3V3 to D23) along the near one, pin 1 of both at the USB end.
 //
+// The 40-pin header of a Raspberry Pi or a Jetson: only the header is drawn, on a strip of board,
+// because the wires need nothing else and each board has it somewhere else. Pin 1 at the left, the
+// odd pins along the near side and the even ones along the far side, as every board with this header
+// has them when it is turned so.
+//
 // In hole pitches (2.54 mm): u along the board from its USB end, v across it from its far edge,
 // both as the board is seen from the top.
 
@@ -34,9 +39,10 @@ export const OUTLINE: Record<BesidePackage, { length: number; width: number; usb
   UNO: { length: 27, width: 21, usb: 2.6, antenna: 0 },
   DEVKITC: { length: 19, width: 11, usb: 0.55, antenna: 6.04 / 2.54 },
   'DEVKIT-V1': { length: 20.2, width: 10.9, usb: 0.35, antenna: 0 },
+  HAT40: { length: 21, width: 7, usb: 0, antenna: 0 },
 };
 
-const PINS: Record<BesidePackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 30 };
+const PINS: Record<BesidePackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 30, HAT40: 40 };
 
 // Where the board's corner at its USB end and far edge lies, on the breadboard's scale (x along
 // the columns, y down the rows). The Uno's far edge is level with the breadboard's, a little past
@@ -47,6 +53,7 @@ export const BESIDE: Record<BesidePackage, { left: number; top: number }> = {
   UNO: { left: -30, top: -5 },
   DEVKITC: { left: -24.5, top: 0 },
   'DEVKIT-V1': { left: -23.4, top: 0.05 },
+  HAT40: { left: -23.5, top: 2 },
 };
 
 // Its pins stick out of it, rather than being the sockets of female headers: a wire's female end
@@ -57,6 +64,9 @@ export const malePins = (type: BesidePackage): boolean => type !== 'UNO';
 // back (ESP-IDF v4.4 user guide, esp32-devkitc-dimensions-back.jpg) shows them beside both rows;
 // CIRCUITSTATE's photo of the DevKit V1's back shows only white print with DOIT's name.
 export const namedOnBack = (type: BesidePackage): boolean => type !== 'DEVKIT-V1';
+
+// Whether it is drawn as its header alone, whose pins go by their numbers.
+export const headerOnly = (type: BesidePackage): boolean => type === 'HAT40';
 
 const DEVKITC_END = 1.29 / 2.54;
 const DEVKIT_V1_END = 3.8;
@@ -69,6 +79,7 @@ const DEVKIT_V1_END = 3.8;
 // DevKit V1: J1 runs from VIN at the USB end to EN, J2 from 3V3 to D23.
 export function socketAt(type: BesidePackage, pin: number): { u: number; v: number } {
   if (!Number.isInteger(pin) || pin < 1 || pin > PINS[type]) throw new RangeError(`Pin ${pin} does not exist on a ${type}`);
+  if (type === 'HAT40') return { u: 1 + Math.floor((pin - 1) / 2), v: pin % 2 ? 4 : 3 };
   if (type === 'DEVKITC') return pin <= 19 ? { u: DEVKITC_END + 19 - pin, v: 0.5 } : { u: DEVKITC_END + 38 - pin, v: 10.5 };
   if (type === 'DEVKIT-V1') return pin <= 15 ? { u: DEVKIT_V1_END + pin - 1, v: 0.45 } : { u: DEVKIT_V1_END + pin - 16, v: 10.45 };
   if (pin <= 8) return { u: 10 + pin, v: 20 };
@@ -97,6 +108,7 @@ export function fromUsb(type: BesidePackage, pin: number): number {
 // ESP32 board: which row, by what is printed beside the pins at its ends, the one at the USB end
 // first.
 export function whereOn(type: BesidePackage, pin: number): string {
+  if (type === 'HAT40') return `in the ${pin % 2 ? 'odd row, along the near side' : 'even row, along the far side'}`;
   if (type !== 'UNO') {
     const { v } = socketAt(type, pin);
     const row = Array.from({ length: PINS[type] }, (_, i) => i + 1)
@@ -110,7 +122,7 @@ export function whereOn(type: BesidePackage, pin: number): string {
 
 // What the boards print beside their pins, in pin order: the DevKitC as the pin layout in its
 // user guide shows, the DevKit V1 as on CIRCUITSTATE's photo of it.
-const PRINTED: Record<Exclude<BesidePackage, 'UNO'>, string[]> = {
+const PRINTED: Record<Exclude<BesidePackage, 'UNO' | 'HAT40'>, string[]> = {
   DEVKITC: '3V3 EN VP VN 34 35 32 33 25 26 27 14 12 GND 13 D2 D3 CMD 5V GND 23 22 TX RX 21 GND 19 18 5 17 16 4 0 2 15 D1 D0 CLK'.split(' '),
   'DEVKIT-V1': 'VIN GND D13 D12 D14 D27 D26 D25 D33 D32 D35 D34 VN VP EN 3V3 GND D15 D2 D4 RX2 TX2 D5 D18 D19 D21 RX0 TX0 D22 D23'.split(' '),
 };
@@ -118,6 +130,8 @@ const PRINTED: Record<Exclude<BesidePackage, 'UNO'>, string[]> = {
 // What a board prints beside a pin. The Uno: its digital pins by their number alone, the 3.3 V
 // pin as 3.3V, and every GND as GND.
 export function markOf(type: BesidePackage, pin: { number: number; name: string }): string {
+  // A 40-pin header prints no names: its pins go by their numbers.
+  if (type === 'HAT40') return String(pin.number);
   if (type !== 'UNO') return PRINTED[type][pin.number - 1];
   const digital = /^D(\d+)$/.exec(pin.name);
   if (digital) return digital[1];

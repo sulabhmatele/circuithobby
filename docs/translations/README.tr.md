@@ -45,7 +45,7 @@ geçmeden önce her parçayı fotoğrafınızla karşılaştırırsınız.
 
 ## Neler var?
 
-- **466 parça.** Pin bilgilerinin tamamı üreticinin datasheet'inden alındı ve en az iki kez kontrol edildi.
+- **470 parça.** Pin bilgilerinin tamamı üreticinin datasheet'inden alındı ve en az iki kez kontrol edildi.
   Liste [`catalog/`](../../catalog/) klasöründe.
 - **Mikrodenetleyici kartları:** Arduino Uno ve Nano, Raspberry Pi Pico ve iki ESP32 kartı.
 - **Jumper kablo ya da tek damarlı tel.** Tek damarlı tel kullanırsanız her adımda telin kaç mm kesileceği

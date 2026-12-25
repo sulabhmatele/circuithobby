@@ -6,7 +6,7 @@
 import { checkedBy, drawnAs, FAMILIES, GATES } from '../../../core/src/catalog.ts';
 import type { CatalogEntry, CatalogPin, Family, PinType } from '../../../core/src/catalog.ts';
 import type { PartKind } from '../../../core/src/circuit.ts';
-import { malePins, markOf } from '../../../core/src/beside.ts';
+import { headerOnly, malePins, markOf } from '../../../core/src/beside.ts';
 import { isThreeLegged } from '../../../core/src/devices.ts';
 import { isBeside } from '../../../core/src/packages.ts';
 import type { BesidePackage, DevicePackage } from '../../../core/src/packages.ts';
@@ -113,8 +113,9 @@ const legName = (e: CatalogEntry, name: string): string => {
   return e.family === 'display' ? (name === 'COM2' ? 'COM' : name) : (LEG_NAME[name] ?? name);
 };
 // An ESP32 board prints its own names beside its pins: TX for GPIO1, 23 for GPIO23, D2 for GPIO2.
-const printedBoard = (e: CatalogEntry): Exclude<BesidePackage, 'UNO'> | undefined =>
-  isBeside(e.package.type) && malePins(e.package.type as BesidePackage) ? (e.package.type as Exclude<BesidePackage, 'UNO'>) : undefined;
+type PrintedBoard = Exclude<BesidePackage, 'UNO' | 'HAT40'>;
+const printedBoard = (e: CatalogEntry): PrintedBoard | undefined =>
+  isBeside(e.package.type) && malePins(e.package.type) && !headerOnly(e.package.type) ? (e.package.type as PrintedBoard) : undefined;
 // What an ESP32 board's pins are for, from the header tables in Espressif's ESP32-DevKitC V4 user
 // guide (EN is CHIP_PU and the reset; TX and RX are U0TXD and U0RXD, to the USB-to-UART bridge),
 // the ESP32 datasheet v5.3 (GPIO34 to 39 are inputs only, with no output driver; GPIO16 and 17
@@ -128,7 +129,7 @@ const ESP32_WORDS: Record<string, string> = {
   GPIO1: 'Serial out (TX) to the USB chip, or a pin you program',
   GPIO3: 'Serial in (RX) from the USB chip, or a pin you program',
 };
-const esp32Words = (board: Exclude<BesidePackage, 'UNO'>, p: CatalogPin): string => {
+const esp32Words = (board: PrintedBoard, p: CatalogPin): string => {
   if (p.reserved) return 'Used inside by the flash memory: leave it free';
   if (p.type === 'ground') return TYPE_WORDS.ground;
   if (ESP32_WORDS[p.name]) return ESP32_WORDS[p.name];
@@ -156,11 +157,21 @@ const picoWords = (p: CatalogPin): string => {
   const adc = ['GP26', 'GP27', 'GP28'].indexOf(p.name);
   return adc >= 0 ? `Analog input (ADC${adc}), or a pin you program` : 'A pin you program, in or out';
 };
+// What the pins of a 40-pin header are for, from the sources of the two boards that have one.
+const headerWords = (e: CatalogEntry, p: CatalogPin): string => {
+  if (p.type === 'ground') return p.joined ? 'Ground, the same as GND' : TYPE_WORDS.ground;
+  if (p.volts !== undefined) return `${p.volts} V out${p.joined ? `, the same as ${p.joined}` : ''}`;
+  if (p.reserved) return "Kept for an add-on board's ID chip: leave it free";
+  const pulled = e.id.startsWith('RPI-') ? { GP2: 'I2C data (SDA)', GP3: 'I2C clock (SCL)' }[p.name] : /^I2C\d_/.test(p.name) ? `I2C ${p.name.endsWith('SDA') ? 'data' : 'clock'}` : undefined;
+  if (pulled) return `${pulled}, held at 3.3 V by a resistor on the board`;
+  return `A pin you program, in or out, 3.3 V${(e.limits?.outputMilliamps ?? 1) < 0.1 ? ', almost no current' : ''}`;
+};
 const legWords = (e: CatalogEntry, p: CatalogPin): string => {
   const { name, type } = p;
   const board = printedBoard(e);
   if (board) return esp32Words(board, p);
   if (e.package.type === 'PICO') return picoWords(p);
+  if (e.package.type === 'HAT40') return headerWords(e, p);
   // Which way the current goes through a transistor.
   if (isThreeLegged(e.family) && 'CDES'.includes(name)) return 'CD'.includes(name) === (e.polarity === 'npn' || e.polarity === 'n') ? FROM : TO;
   if (e.family === 'dipswitch') {
@@ -198,7 +209,7 @@ function fromDevice(e: CatalogEntry, family: Family): LibraryItem {
     name: d.name ?? e.partNumber,
     group: d.group,
     short: d.name ? e.partNumber : e.description,
-    about: `${d.about} This one is the ${e.partNumber} from ${e.manufacturer}.`,
+    about: `${e.ownSupply ? 'A small computer that runs your program by itself, from its own power supply. The parts connect to its 40-pin header, the only thing drawn here.' : d.about} This one is the ${e.partNumber} from ${e.manufacturer}.`,
     note: e.note,
     also: alsoOf(e),
     state: checkedBy(e),
@@ -237,7 +248,7 @@ const ALSO: Record<string, string> = {
   regulator: 'voltage supply power 78xx',
   sensor: 'thermometer',
   display: 'seven segment digit led',
-  controller: 'arduino microcontroller mcu board atmega',
+  controller: 'arduino microcontroller mcu board atmega raspberry pi rpi jetson',
   opamp: 'operational amplifier',
   amplifier: 'speaker sound audio',
   not: 'not gate',

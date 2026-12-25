@@ -4,7 +4,7 @@
 // jumper wires after the parts, so that their arches are not in the way of hands and eyes. The
 // wires from a board beside the breadboard are always jumper wires, so they always come last.
 
-import { fromUsb, malePins, whereOn } from './beside.ts';
+import { fromUsb, headerOnly, malePins, whereOn } from './beside.ts';
 import { batteryPower, batteryVolts } from './battery.ts';
 import { withBoardPower } from './boards.ts';
 import { leftOpen } from './circuit.ts';
@@ -274,6 +274,12 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
   const boards = [...placement.beside, ...placement.ics.filter((ic) => catalog.entry(ic.part)!.family === 'controller')];
   const besideRefs = new Set(placement.beside.map((b) => b.ref));
   const usb = (ic: { part: string }): KitItem => ({ kind: 'usb', label: `USB cable, ${catalog.entry(ic.part)!.usb}`, count: 1 });
+  // A computer such as a Raspberry Pi runs from its own supply, not from yours over USB.
+  const ownSupply = (ic: { part: string }) => catalog.entry(ic.part)!.ownSupply;
+  const computers = boards.filter(ownSupply);
+  const overUsb = boards.filter((ic) => !ownSupply(ic));
+  const own = (ic: { part: string }): KitItem => ({ kind: 'supply', label: ownSupply(ic)!, count: 1 });
+  const computerRefs = listed(computers.map((ic) => ic.ref));
 
   // First, like the first page of a flat-pack manual: everything you need, counted.
   const kit: KitItem[] = [{ kind: 'board', label: placement.board.name, count: 1 }];
@@ -292,7 +298,8 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
     .join(' and ');
   if (bench.length) kit.push({ kind: 'supply', label: `Bench supply, ${supplyText}`, count: 1 });
   for (const b of batteries) add(batteryItem(b.value));
-  for (const ic of boards) add(usb(ic));
+  for (const ic of overUsb) add(usb(ic));
+  for (const ic of computers) add(own(ic));
   steps.push({
     group: 'Kit',
     title: 'Get your parts ready',
@@ -489,7 +496,9 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
       notes: [
         !malePins(type)
           ? `One end goes into the socket marked ${socket.mark} on ${socket.ref}, ${where}.`
-          : `The female end goes onto the pin marked ${socket.mark} on ${socket.ref}, the ${ordinal(fromUsb(type, pin.number))} from the USB end ${where}.`,
+          : headerOnly(type)
+            ? `The female end goes onto pin ${pin.number} (${pin.name}) of ${socket.ref}'s 40-pin header, ${where}. Count from pin 1.`
+            : `The female end goes onto the pin marked ${socket.mark} on ${socket.ref}, the ${ordinal(fromUsb(type, pin.number))} from the USB end ${where}.`,
         `The other end goes into ${j.to.kind === 'rail' ? `the ${railLabel(j.to.rail, placement)}` : `${label(j.to)}${strip ? `, ${strip.startsWith('the strip') ? strip : `the strip of ${strip}`}` : ''}`}.`,
       ],
       item: { type: 'jumper', id: j.id },
@@ -622,11 +631,13 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
     ...(power ? [powerReminder(power)] : []),
     ...(bench.length ? ['The supply is switched off.'] : []),
     ...(cellLeads.length ? [`The ${batteryWord} ${batteries.length === 1 ? 'is' : 'are'} not clipped on yet.`] : []),
-    ...(boards.length ? ['The USB cable is unplugged.'] : []),
+    ...(overUsb.length ? ['The USB cable is unplugged.'] : []),
+    ...(computers.length ? [`${computerRefs} ${computers.length > 1 ? 'are' : 'is'} shut down and unplugged.`] : []),
   ];
   for (const b of placement.beside) {
     checklist.push(`${b.ref} ${faces(b.package.type, rows)}.`);
-    if (fromBoard.length) checklist.push(`Each wire from ${b.ref} is in the socket its step says: count along the header from its end.`);
+    if (fromBoard.length && headerOnly(b.package.type)) checklist.push(`Each wire from ${b.ref} is on the pin number its step says: count again from pin 1, in twos.`);
+    else if (fromBoard.length) checklist.push(`Each wire from ${b.ref} is in the socket its step says: count along the header from its end.`);
   }
   for (const ic of placement.ics) checklist.push(`${ic.ref} ${faces(catalog.entry(ic.part)!.package.type, rows)}.`);
   const compare = comparePins([...placement.beside, ...placement.ics], catalog);
@@ -663,26 +674,29 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
   steps.push({
     group: 'Check',
     title: 'Power on',
-    detail: [...(bench.length ? ['Bench supply'] : []), ...(cellLeads.length ? [batteries.length === 1 ? 'Battery' : 'Batteries'] : []), ...(boards.length ? ['USB'] : [])].join(' and '),
+    detail: [...(bench.length ? ['Bench supply'] : []), ...(cellLeads.length ? [batteries.length === 1 ? 'Battery' : 'Batteries'] : []), ...(overUsb.length ? ['USB'] : []), ...(computers.length ? ['Board supply'] : [])].join(' and '),
     at: [
       ...bench.map((s) => `${s.volts === 0 ? 'Ground' : `${s.volts > 0 ? '+' : ''}${s.volts} V`} to ${railLabel(s.rail, placement).split(' (')[0]}`),
       ...cellLeads.map((s) => `${listed(cells.leads.get(s.net)!)} to ${railLabel(s.rail, placement).split(' (')[0]}`),
-      ...boards.map((ic) => `${ic.ref} to your computer over USB`),
+      ...overUsb.map((ic) => `${ic.ref} to your computer over USB`),
+      ...computers.map((ic) => `${ic.ref} to its own power supply`),
     ],
     notes: [
       ...cells.joins.map((legs) => `Join ${listed(legs)}: the ${batteryWord} sit in a row, as in a battery holder.`),
-      ...(boards.length ? [`Upload your program to ${listed(boards.map((ic) => ic.ref))} first: its pins do what the program says.`] : []),
+      ...(overUsb.length ? [`Upload your program to ${listed(overUsb.map((ic) => ic.ref))} first: its pins do what the program says.`] : []),
+      ...(computers.length ? [`Once ${computerRefs} has started, run your program on it: its pins do what the program says.`, `Shut ${computerRefs} down and unplug it before you move a wire.`] : []),
       ...minusRails.filter(({ rail }) => [...bench, ...cellLeads].some((s) => s.rail === rail)).map(({ rail, volts }) => `The ${volts} V lead goes to the ${railLabel(rail, placement).split(' (')[0]}, not to the blue rail next to it: on this board that red rail is the minus supply.`),
       ...(leads.length ? [`Any hole along the same rail works${leads.every((l) => [1, placement.board.columns].every(reachOf(placement, l.at.rail))) ? '' : ', on the same half of the board'}.`] : []),
       ...(bench.length ? ['Leads that end in clips don\'t fit a hole: put a short wire in it and clip onto that.'] : []),
-      ...(boards.length && bench.length ? ['Plug in the USB cable before you switch on the supply.'] : []),
+      ...(overUsb.length && bench.length ? ['Plug in the USB cable before you switch on the supply.'] : []),
+      ...(computers.length && bench.length ? [`Start ${computerRefs} before you switch on the bench supply.`] : []),
       bench.length || boards.length || !cellLeads.length
         ? 'If anything gets hot or smells, switch off at once and check the steps again.'
         : `If anything gets hot or smells, take the ${batteryWord} off at once and check the steps again.`,
     ],
     targets: leads.map((l) => l.at),
-    power: { leads, usb: boards.map((ic) => ic.ref) },
-    need: bench.length ? { kind: 'supply', label: `Bench supply, ${supplyText}`, count: 1 } : cellLeads.length ? batteryItem(batteries[0].value) : usb(boards[0]),
+    power: { leads, usb: overUsb.map((ic) => ic.ref) },
+    need: bench.length ? { kind: 'supply', label: `Bench supply, ${supplyText}`, count: 1 } : cellLeads.length ? batteryItem(batteries[0].value) : overUsb.length ? usb(overUsb[0]) : own(computers[0]),
   });
 
   const { leds, sentences } = expected(circuit);
@@ -705,9 +719,10 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
     steps,
     name,
     faces: (type) => faces(type, rows),
-    first: bench.length ? 'Switch the supply off first.' : cellLeads.length ? `Take the ${batteryWord} off first.` : 'Unplug the USB cable first.',
+    first: bench.length ? 'Switch the supply off first.' : cellLeads.length ? `Take the ${batteryWord} off first.` : overUsb.length ? 'Unplug the USB cable first.' : `Shut down ${computerRefs} and unplug it first.`,
     supply,
     boards: boards.map((b) => b.ref),
+    computers: computers.map((b) => b.ref),
   });
   steps.push({
     group: 'Check',
@@ -755,6 +770,7 @@ const FACES: Record<Exclude<PackageType, 'SPEAKER'>, string> = {
   UNO: 'lies to the left of the breadboard, with its USB socket at the far left',
   DEVKITC: 'lies to the left of the breadboard, with its USB socket at the far left',
   'DEVKIT-V1': 'lies to the left of the breadboard, with its USB socket at the far left',
+  HAT40: 'is turned so that pin 1 of its header is at the left, in the row nearer you',
 };
 
 // 1st, 2nd, 3rd, 4th, ..., 11th, 12th, 13th, 21st.
@@ -781,6 +797,13 @@ const BESIDE_NOTES: Record<BesidePackage, string[]> = {
     'Lay it on the table to the left of the breadboard, with its USB socket at the far left.',
     'Its row of pins from VIN to EN is then along the far side, and the row from 3V3 to D23 along the near side.',
     FEMALE_ENDS,
+  ],
+  HAT40: [
+    'Shut it down and unplug it before you wire anything.',
+    'Lay it to the left of the breadboard, turned so that its 40-pin header runs from left to right with pin 1 at the left, in the row nearer you. The board prints a 1 or a different shape by pin 1.',
+    'The odd pins, 1 to 39, are then in the row nearer you, and the even pins, 2 to 40, in the row behind it.',
+    'The 3D view draws only the header. The rest of your board lies round it.',
+    'Its pins point up: use female-to-male jumper wires, the female end on the pin and the male end in the breadboard.',
   ],
 };
 

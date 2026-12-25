@@ -133,10 +133,10 @@ function BesideDrawing({ entry }: { entry: CatalogEntry }) {
     <svg className="review-chip" viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} role="img" aria-label={`${entry.partNumber} seen from above`}>
       <rect x={0} y={0} width={length * STEP} height={width * STEP} rx={10} {...line} fill="var(--card)" />
       {antenna > 0 && <rect x={length * STEP} y={(width - reach) * STEP / 2} width={antenna * STEP} height={reach * STEP} {...line} fill="var(--bg)" />}
-      <rect x={socket.u * STEP} y={socket.v * STEP} width={socket.length * STEP} height={socket.width * STEP} rx={4} {...line} fill="var(--bg)" />
-      <text x={(socket.u + socket.length / 2) * STEP} y={(socket.v + socket.width / 2) * STEP + 16} fontSize={uno ? 48 : 36} textAnchor="middle" fontWeight="600">
+      {type !== 'HAT40' && <rect x={socket.u * STEP} y={socket.v * STEP} width={socket.length * STEP} height={socket.width * STEP} rx={4} {...line} fill="var(--bg)" />}
+      {type !== 'HAT40' && <text x={(socket.u + socket.length / 2) * STEP} y={(socket.v + socket.width / 2) * STEP + 16} fontSize={uno ? 48 : 36} textAnchor="middle" fontWeight="600">
         USB
-      </text>
+      </text>}
       {uno && <rect x={-1 * STEP} y={16.1 * STEP} width={5.5 * STEP} height={4 * STEP} rx={4} {...line} fill="var(--bg)" />}
       {entry.pins.map((p) => {
         const { u, v } = socketAt(type, p.number);
@@ -243,7 +243,7 @@ export function ReviewScreen() {
           <li>
             <span>
               Compare every pin number and name with the drawing here.
-              {isDevice(entry.package.type) ? ` ${SEEN[entry.package.type]}` : isBeside(entry.package.type) && ' Seen from the top, the USB socket on the left.'}
+              {isDevice(entry.package.type) ? ` ${SEEN[entry.package.type]}` : isBeside(entry.package.type) && (entry.package.type === 'HAT40' ? ' Seen from the top, pin 1 at the bottom left.' : ' Seen from the top, the USB socket on the left.')}
             </span>
           </li>
         </ol>
