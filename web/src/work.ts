@@ -28,7 +28,7 @@ export interface Work {
   // by the student.
   // Nothing for one of our own. Left: what a file had that couldn't be brought in, until the
   // student has added it or chosen to build without it. Unsure: what is not asked again.
-  reading: { notes: string[]; demo: boolean; shared?: boolean; drawn?: boolean; planned?: boolean; file?: FileKind; left?: string[]; unsure?: Unsure } | null;
+  reading: { notes: string[]; demo: boolean; shared?: boolean; drawn?: boolean; planned?: boolean; program?: Job['program']; file?: FileKind; left?: string[]; unsure?: Unsure } | null;
   // The parts found the same as on the student's schematic, and what they were joined to then.
   same?: Record<string, string>;
 }

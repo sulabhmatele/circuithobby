@@ -35,6 +35,21 @@ const Facts = ({ title, items }: { title: string; items: string[] }) =>
     </section>
   );
 
+const Missing = ({ title, items }: { title: string; items: Job['missing'] }) =>
+  items.length > 0 && (
+    <section className="panel list-missing" data-nice={items[0].need === 'nice' ? '' : undefined}>
+      <h2>{title}</h2>
+      <ul>
+        {items.map((m, i) => (
+          <li key={i}>
+            <strong>{m.part}</strong>
+            {m.why && <span>{m.why}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
 export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: Props) {
   const lines = useMemo(() => (circuit ? linesOf(circuit, catalog) : []), [circuit]);
   const [got, setGot] = useState(() => {
@@ -97,19 +112,7 @@ export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: P
       )}
       <div className="list-body">
         <div className="list-main">
-          {job.missing.length > 0 && (
-            <section className="panel list-missing">
-              <h2>You still need</h2>
-              <ul>
-                {job.missing.map((m, i) => (
-                  <li key={i}>
-                    <strong>{m.part}</strong>
-                    {m.why && <span>{m.why}</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <Missing title="You still need" items={job.missing.filter((m) => m.need !== 'nice')} />
           {lines.length > 0 && (
             <section className="panel list-parts">
               <div className="list-title">
@@ -136,6 +139,7 @@ export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: P
               </ul>
             </section>
           )}
+          <Missing title="Nice to have" items={job.missing.filter((m) => m.need === 'nice')} />
           {!circuit && (
             <button className="btn next" onClick={onBack}>
               Change what I asked
@@ -178,7 +182,7 @@ export function ListScreen({ job, circuit, onBoard, onBuild, onEdit, onBack }: P
             {job.from === 'project'
               ? "This circuit passes the site's checks and fits a breadboard. It has not been tried on real parts yet."
               : circuit
-                ? 'An AI designed this. Its wiring passed the electrical checks and fits a breadboard, but nobody has tested that it does what you want. The program was not run.'
+                ? 'An AI designed this. Its wiring passed the electrical checks and fits a breadboard, but nobody has tested that it does what you want.' + (job.program ? ' The program was not run.' : '')
                 : 'An AI wrote this. There is no circuit in it to check.'}
           </p>
         </div>

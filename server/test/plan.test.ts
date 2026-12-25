@@ -71,7 +71,7 @@ test('a sound circuit becomes a plan, with everything said about it', async () =
   const plan = await makePlan(client, { ...ASKED, images: [JPEG] }, { library, onStep: (s) => steps.push(s) });
   assert.equal(plan.circuit?.title, 'Blinking light');
   assert.equal(plan.circuit?.parts.length, 3);
-  assert.deepEqual(plan.missing, [{ part: 'Breadboard', why: 'to build on' }]);
+  assert.deepEqual(plan.missing, [{ part: 'Breadboard', why: 'to build on', need: 'must' }]);
   assert.deepEqual(plan.notes, ['I took GPIO 17.']);
   assert.deepEqual(plan.program, { language: 'Python', code: 'print(1)' });
   assert.deepEqual(steps, ['thinking', 'parts', 'checking']);

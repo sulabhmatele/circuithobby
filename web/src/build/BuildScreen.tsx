@@ -347,7 +347,7 @@ function BuildBoard({ circuit, shared, about, program, placement, count, wires, 
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowRight') onNext();
       if (e.key === 'ArrowLeft') onBack();
     };
@@ -409,7 +409,7 @@ function BuildBoard({ circuit, shared, about, program, placement, count, wires, 
         feedback={
           <>
             {program && <Program program={program} />}
-            <BuildFeedback circuit={circuit} shared={shared} lettering={lettering} />
+            <BuildFeedback circuit={circuit} shared={shared} program={program} lettering={lettering} />
           </>
         }
         onNew={startOver}

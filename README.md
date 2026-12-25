@@ -7,12 +7,12 @@
 
 # CircuitHobbyHub
 
-**Got parts? Make something.**
+**Say it. Shop for it. Build it.**
 
-Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked and built
-on a breadboard with you, step by step.
+Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire
+goes, with the circuit diagram beside it.
 
-<img src="docs/start.png" width="960" alt="The start page: ready projects and drawing without AI, describing a project with AI, and a row of boards to start from">
+<img src="docs/start.png" width="960" alt="The start page: a box to say what you want to make, and ready projects under it">
 
 Free, no account · open source · made by [Sulabh](https://github.com/sulabhmatele), based on
 [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
@@ -44,12 +44,14 @@ Then open http://localhost:5173.
 
 ## How it works
 
-1. **Start.** Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or
-   bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
-2. **Check.** See the mistakes that burn parts or leave a circuit dead, before you plug anything in.
-3. **Build.** Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.
+1. **Say it.** Describe what you want to make, or start from the parts you have. Or pick a ready project, draw a
+   circuit, or bring a schematic as a photo or an LTspice, KiCad or SPICE netlist file.
+2. **Shop for it.** The list has every part, and you tick what you have. The circuit has passed the checks for
+   mistakes that burn parts or leave it dead, and you can change it.
+3. **Build it.** Placement starts at once, on the most common breadboard or the one you used last. **Edit board**
+   changes it. The parts go in one by one in 3D, and the circuit diagram lights up what each part or wire connects.
 
-<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with purple rings where the part goes"></p>
+<p align="center"><img src="docs/projects.png" width="270" alt="Ready projects on a phone, with the parts someone has ticked"> <img src="docs/build.png" width="270" alt="A step of the build on a phone, with the circuit diagram over the board and purple rings where the part goes"></p>
 
 ## What it knows
 
@@ -92,24 +94,41 @@ measured it again.
 
 ## With AI, or without
 
-The start page offers both. Only reading a photo and describing a project in words use AI. Everything below works
-without it: no key, no account, all in your browser.
+AI is used for reading photos, for planning a project from your words, for ideas, and
+for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
 - **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
   circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
   program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.
 - **Draw a circuit**, or open an LTspice, KiCad or netlist file.
+- **Find out why a build doesn't work**: where to measure and what to read there, how to test each part, and small
+  test programs for your board.
 
 ## Describe a project
 
-No schematic? Press **Describe a project**, say what you want to make and which parts you have, and add photos of
-them if you like. An AI designs a circuit that comes as close as your parts allow. It says what is missing, what
+On the start page, say what you want to make. Or choose **Start from my parts** and list what you have: tap the parts,
+type them, or take a photo of them, several in one photo if you like. You confirm what the AI saw before it is used,
+and can ask what these parts can become. An AI designs a circuit that comes as close as your parts allow. It says what you
+still need, what would be nice to have, what
 stands in for what, what it leaves out, and how to plug in what isn't on the breadboard, such as a camera.
 
 - It looks its parts up in the catalog, and a circuit is only shown once every part and pin in it is real and it
   fits a breadboard. What the electrical checks still find is shown with it.
 - It is an AI's design: nobody has tested that it does what you want, and the program it may give is not run.
+
+## When a build doesn't work
+
+At the end of a build, press **It doesn't work**. You get, worked out from your circuit and without AI:
+
+- **Voltages to measure**, with what the meter should show. Type what you read, and it says what that means.
+- **A test for each part**, with a multimeter.
+- **Small test programs** for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino Uno and Nano, and
+  ESP32: the board alone, each output, each input, I2C, and the camera on a Pi or Jetson. They use the pins of your
+  circuit. None has been run on a real board yet.
+
+You can also ask the AI, in words and with photos of your build. It gets the circuit, your program and what you
+measured, and names the likeliest causes and how to check each one. It can be wrong: check before you swap parts.
 
 ## Connect an AI
 
@@ -168,14 +187,15 @@ its own model; the catalog decides which pin each number is.
 ## Limits
 
 - The checks find common mistakes. They can't tell whether the circuit does what you want.
-- Full-size (830-hole) breadboards only for now.
+- Breadboards with 830 or 400 holes only. A circuit that doesn't fit the short one is shown on the long one.
 - A photo can be read wrong, most often a hand drawing. Compare each step with your schematic before you power
   on.
 
 ## Privacy
 
 LTspice, KiCad and netlist files never leave your browser. A photo goes to an AI service only when
-you press Read or Get my shopping list, and we never keep it. Nothing you share says who you are. All the
+you press Read, or ask for a plan or for help with your parts or your build, and we never keep it. Nothing you share
+says who you are. All the
 details: [docs/privacy.md](docs/privacy.md).
 
 ## Feedback

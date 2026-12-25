@@ -69,18 +69,21 @@ h1, h2, .title, .wordmark { font-family: var(--head); }
 .home-head button, .composer-small button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .home-part .drop { border: 1px solid var(--line); }
 .composer { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px rgba(20, 24, 43, 0.45); }
+.composer-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--shell); }
+.composer-ways button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 11px; background: none; color: var(--shell-text); font-weight: 600; }
+.composer-ways button[aria-pressed='true'] { background: #fff; color: #14182b; }
+.composer-part { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.composer-part > h2 { margin: 0; font: 700 15px/1.5 var(--sans); }
 .composer-field { display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; }
 .composer-field textarea { width: 100%; min-height: 84px; padding: 13px 15px; border: 1.5px solid transparent; border-radius: 14px; background: var(--bg); color: var(--text); font: 400 17px/1.45 var(--sans); resize: vertical; }
-.composer-have textarea { min-height: 68px; font-size: 16px; }
 .composer-field textarea::placeholder { color: var(--text-2); opacity: 0.85; }
 .composer-field textarea:focus { border-color: var(--accent); outline: 0; background: var(--card); }
 .composer-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
 .composer-ideas button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: none; font-size: 14px; text-align: left; }
 .composer-ideas button:hover { border-color: var(--accent); color: var(--accent-text); }
+.composer-add { min-height: 48px; border: 1.5px dashed var(--line-2); border-radius: 14px; background: none; font-weight: 600; }
+.composer-add:hover { border-color: var(--accent); color: var(--accent-text); }
 .composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.composer-photo { display: inline-flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 16px; border: 1.5px dashed var(--line-2); border-radius: 14px; background: none; font-weight: 600; }
-.composer-photo:hover { border-color: var(--accent); color: var(--accent-text); }
-.composer .make-photo img { width: 64px; height: 64px; }
 .composer .btn.composer-go { flex: 1 1 200px; min-height: 50px; border-radius: 14px; font-size: 17px; font-weight: 700; }
 .composer-go:disabled { opacity: 0.45; cursor: default; }
 .composer-small { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-2); }
@@ -139,7 +142,7 @@ h1, h2, .title, .wordmark { font-family: var(--head); }
 .list-name::first-letter { text-transform: uppercase; }
 .list-count { flex: none; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .list-parts label:has(:checked) :is(.list-name, .list-count) { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
-.list-page .list-missing { border-color: var(--warn-line); background: var(--warn-soft); }
+.list-page .list-missing:not([data-nice]) { border-color: var(--warn-line); background: var(--warn-soft); }
 .list-missing li span { display: block; }
 .list-page .list-side > .detail { margin: 0 4px; }
 .list-facts .make-code { margin-top: 10px; }

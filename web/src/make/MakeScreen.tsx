@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Plan, PlanError, PlanStep } from '../../../server/protocol.ts';
+import { HavePicker } from '../have/HavePicker.tsx';
+import { IdeasFrom } from '../have/IdeasFrom.tsx';
+import { typed } from '../have/parts.ts';
 import { KeySetup } from '../keys/KeySetup.tsx';
 import { askSite, useAi } from '../keys/ready.ts';
-import { ImageError, prepareImage } from '../read/image.ts';
-import type { PreparedImage } from '../read/image.ts';
-import { asBase64 } from '../read/reader.ts';
 import { keepMaking, keptMaking } from '../work.ts';
 import { NoPlan, plan } from './planner.ts';
 
-const MOST_PHOTOS = 4;
 const LONGEST = { want: 2000, have: 3000 };
 
 const STEPS: Record<PlanStep, string> = {
@@ -49,38 +48,20 @@ interface Props {
 export function MakeScreen({ onPlan }: Props) {
   const [kept] = useState(keptMaking);
   const [want, setWant] = useState(kept?.want ?? '');
-  const [have, setHave] = useState(kept?.have ?? '');
-  const [photos, setPhotos] = useState<PreparedImage[]>([]);
+  const [have, setHave] = useState(() => typed(kept?.have ?? ''));
+  // Which question comes first: what they want, or what they have.
+  const [fromParts, setFromParts] = useState(false);
+  // Someone with an idea adds their parts if they like: until then that is one line.
+  const [adding, setAdding] = useState(have.length > 0);
   const [step, setStep] = useState<PlanStep | null>(null);
   const [error, setError] = useState('');
   const ai = useAi();
   // The setup of an AI, opened by a press of the button without one, or when the AI in use is the problem.
   const [setup, setSetup] = useState(false);
-  const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
-  useEffect(() => keepMaking(want || have ? { want, have } : null), [want, have]);
+  useEffect(() => keepMaking(want || have.length ? { want, have: have.join('\n') } : null), [want, have]);
   useEffect(() => () => abort.current?.abort(), []);
-  const shown = useRef(photos);
-  shown.current = photos;
-  useEffect(() => () => shown.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
-
-  const addPhotos = async (files: File[]) => {
-    setError('');
-    for (const file of files.slice(0, MOST_PHOTOS - photos.length)) {
-      try {
-        const photo = await prepareImage(file);
-        setPhotos((old) => [...old, photo]);
-      } catch (e) {
-        setError(e instanceof ImageError ? e.message : "That image couldn't be opened. Try a JPG or PNG.");
-      }
-    }
-  };
-  const dropPhoto = (photo: PreparedImage) => {
-    URL.revokeObjectURL(photo.url);
-    setPhotos((old) => old.filter((p) => p !== photo));
-  };
-
   const start = async () => {
     if (ai.ready !== 'ready') return setSetup(true);
     setSetup(false);
@@ -88,9 +69,9 @@ export function MakeScreen({ onPlan }: Props) {
     abort.current = ctrl;
     setError('');
     setStep('thinking');
+    window.scrollTo(0, 0);
     try {
-      const images = await Promise.all(photos.map((p) => asBase64(p.blob)));
-      const next = await plan({ want: want.trim(), have: have.trim(), images }, ctrl.signal, (s) => !ctrl.signal.aborted && setStep(s));
+      const next = await plan({ want: want.trim(), have: have.join('\n').slice(0, LONGEST.have), images: [] }, ctrl.signal, (s) => !ctrl.signal.aborted && setStep(s));
       if (ctrl.signal.aborted) return;
       onPlan(next);
     } catch (e) {
@@ -101,6 +82,12 @@ export function MakeScreen({ onPlan }: Props) {
       if (ASKS_SETUP.has(why)) setSetup(true);
     }
     setStep(null);
+  };
+  const wanted = useRef<HTMLTextAreaElement>(null);
+  // The idea lands in the field for it, which may be out of sight on a phone.
+  const pick = (idea: string) => {
+    setWant(idea);
+    wanted.current?.scrollIntoView({ block: 'center' });
   };
   const cancel = () => {
     abort.current?.abort();
@@ -122,13 +109,13 @@ export function MakeScreen({ onPlan }: Props) {
       </section>
     );
   }
-  return (
-    <section className="composer" aria-label="Describe your project">
+  const wish = (
+    <div className="composer-part" key="want">
       <label className="composer-field">
         <span>What do you want to make?</span>
-        <textarea rows={2} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
+        <textarea ref={wanted} rows={2} maxLength={LONGEST.want} value={want} placeholder="A light that turns on when it gets dark" onChange={(e) => setWant(e.target.value)} />
       </label>
-      {!want && (
+      {!want && !fromParts && (
         <div className="composer-ideas" role="group" aria-label="Ideas">
           {IDEAS.map((idea) => (
             <button key={idea} onClick={() => setWant(idea)}>
@@ -137,45 +124,36 @@ export function MakeScreen({ onPlan }: Props) {
           ))}
         </div>
       )}
-      <label className="composer-field composer-have">
-        <span>What do you have?</span>
-        <textarea rows={2} maxLength={LONGEST.have} value={have} placeholder="Raspberry Pi 3B, a few LEDs, 330 Ω resistors, a push button" onChange={(e) => setHave(e.target.value)} />
-      </label>
+    </div>
+  );
+  const parts = !fromParts && !adding ? (
+    <button className="composer-add" key="add" onClick={() => setAdding(true)}>
+      + Add the parts I have
+    </button>
+  ) : (
+    <div className="composer-part" key="have">
+      <h2>What do you have?</h2>
+      <HavePicker value={have} onChange={setHave} />
+      {fromParts && <IdeasFrom have={have} onPick={pick} />}
+    </div>
+  );
+  return (
+    <section className="composer" aria-label="Describe your project">
+      <div className="composer-ways" role="group" aria-label="Where to start">
+        <button aria-pressed={!fromParts} onClick={() => setFromParts(false)}>
+          I have an idea
+        </button>
+        <button aria-pressed={fromParts} onClick={() => setFromParts(true)}>
+          Start from my parts
+        </button>
+      </div>
+      {fromParts ? [parts, wish] : [wish, parts]}
       {error && (
         <div className="field-error" role="alert">
           {error}
         </div>
       )}
       <div className="composer-foot">
-        {photos.map((p, i) => (
-          <div key={p.url} className="make-photo">
-            <img src={p.url} alt={`Your parts, photo ${i + 1}`} />
-            <button aria-label={`Remove photo ${i + 1}`} onClick={() => dropPhoto(p)}>
-              ×
-            </button>
-          </div>
-        ))}
-        {photos.length < MOST_PHOTOS && (
-          <button className="composer-photo" onClick={() => picker.current?.click()}>
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-              <path d="M2.5 6.5h3l1.4-2.3h6.2l1.4 2.3h3v9.6h-15z" />
-              <circle cx="10" cy="11" r="3" />
-            </svg>
-            {photos.length ? 'Add another' : 'Photo of my parts'}
-          </button>
-        )}
-        <input
-          ref={picker}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => {
-            const files = [...(e.target.files ?? [])];
-            e.target.value = '';
-            void addPhotos(files);
-          }}
-        />
         <button className="btn next composer-go" disabled={!canStart} onClick={start}>
           Get my shopping list
         </button>

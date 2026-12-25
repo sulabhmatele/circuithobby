@@ -59,7 +59,8 @@ export interface Plan {
   circuit?: Circuit;
   // What the checks still say about the circuit.
   findings: Finding[];
-  missing: { part: string; why: string }[];
+  // Must: it doesn't work without it. Nice: it makes it better, and can be left out.
+  missing: { part: string; why: string; need: 'must' | 'nice' }[];
   swaps: { usual: string; used: string; effect: string }[];
   leftOut: string[];
   offBoard: string[];
@@ -69,6 +70,70 @@ export interface Plan {
 
 // The answer is one of these on each line; the last one has the plan or the error.
 export type PlanLine = { step: PlanStep } | { plan: Plan } | { error: PlanError };
+
+// And at /api/help: three short questions (help.ts). Which parts are in these photos, what can be made
+// with these parts, and why does this finished build not work.
+export type HelpRequest =
+  | { about: 'parts'; images: string[] }
+  | { about: 'ideas'; have: string }
+  | {
+      about: 'fault';
+      circuit: Circuit;
+      // What it does or doesn't do, in their words.
+      wrong: string;
+      program?: { language: string; code: string };
+      // What they measured or tried, a line each.
+      tried?: string[];
+      // What was said before this, oldest first.
+      before?: { wrong: string; answer: string }[];
+      // Photos of the build.
+      images?: string[];
+    };
+
+export interface FoundPart {
+  // As it is put in the list of parts: "LED, red", "Resistor 330 Ω".
+  name: string;
+  count: number;
+  // It can't be told for certain: they are asked.
+  sure: boolean;
+  // Why not, or how to tell.
+  note?: string;
+  // What else it may be.
+  or: string[];
+  // Its id in the catalog, where it is there.
+  id?: string;
+}
+
+export interface Idea {
+  title: string;
+  about: string;
+  // Must-have parts that are not in their list.
+  needs: string[];
+  level: 'easy' | 'medium' | 'hard';
+}
+
+export interface Cause {
+  title: string;
+  why: string;
+  // How to find out if it is this, and what to do then.
+  check: string;
+  fix: string;
+  // The parts of the circuit it is about.
+  refs: string[];
+}
+
+export interface FaultAnswer {
+  summary: string;
+  // The likeliest first.
+  causes: Cause[];
+  // A small program that tells more.
+  program?: { language: string; code: string; see: string };
+  // What they should answer to get further.
+  ask?: string;
+}
+
+export type HelpAnswer = { parts: FoundPart[]; unclear: string[] } | { ideas: Idea[] } | { fault: FaultAnswer };
+export type HelpLine = HelpAnswer | { error: PlanError };
 
 // And at /api/links: a share code, which gets a short name. The short link is /s/ and that name.
 // With `post`, the circuit is shown on the community page too, under that title.

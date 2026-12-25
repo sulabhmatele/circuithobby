@@ -2,7 +2,7 @@
 // and for everyone together. A network is not a person. A whole lab can be behind one address, so
 // its share is large; what really guards the credit is the limit for everyone.
 
-import type { Look } from './protocol.ts';
+import type { HelpRequest, Look } from './protocol.ts';
 
 // In cents.
 export interface Caps {
@@ -18,6 +18,8 @@ export const PRICE: Record<Look, number> = { 0: 0.1, 1: 0.6, 2: 0.6, 3: 10 };
 
 // A plan (plan.ts) takes several turns of the strongest model.
 export const PLAN_PRICE = 30;
+// The short questions (help.ts): one turn each, the last of them by the strongest model.
+export const HELP_PRICE: Record<HelpRequest['about'], number> = { parts: 5, ideas: 2, fault: 12 };
 
 // A number from the settings. Anything that isn't one leaves the limit as it is.
 export function capsFrom(env: { CENTS_PER_NETWORK?: string; CENTS_PER_DAY?: string }): Caps {

@@ -155,7 +155,7 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, onEdit
         <div className="finish">
           {step.finish.see.length > 0 ? step.finish.see.map((x) => <p key={x} className="finish-see">{x}</p>) : <p className="finish-see">{expect ?? 'See if it does what you built it for.'}</p>}
           <FaultList
-            title={step.finish.see.length > 0 ? "It doesn't do that?" : "It doesn't work?"}
+            title="Go over the wiring once more"
             checks={step.finish.checks}
             checked={checked}
             onCheck={(text, on) => setChecked({ ...checked, [text]: on })}
