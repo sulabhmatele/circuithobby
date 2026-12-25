@@ -4,8 +4,9 @@ CircuitHobbyHub needs no account. This is everything it keeps, and for how long.
 
 ## Files and photos
 
-LTspice, KiCad and netlist files never leave your browser. A photo is sent to Claude (Anthropic) only when you
-press Read; our server keeps nothing, and Anthropic normally deletes it within 30 days without training on it.
+LTspice, KiCad and netlist files never leave your browser. A photo is sent to an AI only when you press
+Read. With this site's own AI that is Claude (Anthropic): our server keeps nothing, and Anthropic normally deletes it
+within 30 days without training on it. With your own key it is the provider you chose, on its terms (see below).
 
 ## Ready projects and the simulation
 
@@ -14,13 +15,25 @@ never sent anywhere.
 
 ## Describing a project
 
-What you type on the Describe screen and the photos you add are sent to Claude (Anthropic) when you press Plan my
-circuit. Our server keeps nothing. What you typed and the plan you got stay in your browser until you close the
-tab.
+What you type on the Describe screen and the photos you add are sent to an AI when you press Plan my circuit: the
+provider of your own key, or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and
+the plan you got stay in your browser until you close the tab.
 
-If you add your own Anthropic API key, your browser sends the key, your words and your photos straight to
-Anthropic, and photos of schematics too. None of it goes through our server. The key is kept in your browser until you close the tab, or until
-you remove it if you tick "Remember it on this device". Anthropic's terms for your own account apply.
+## Your own AI key
+
+Your key is kept in your browser only: until you close the tab, or for 30 days if you choose that. After 30 days it is
+no longer used, and it is deleted the next time you open the site. Remove key deletes it at once. (A browser set to
+reopen your last tabs may bring back a key kept for the tab.)
+
+Your browser sends the key, your words and your photos straight to the provider you chose, photos of schematics too.
+None of it goes through our server. The provider's terms for your own account apply. Some, such as Google's free tier,
+may use what you send to improve their products. OpenRouter passes what you send on to the company that runs the model.
+
+If you sign in with OpenRouter, it sends you back here with a one-time code in the page's address, so our server can see
+that code. It can't be used without a secret that only your browser has, and your browser trades it for the key directly
+with OpenRouter.
+
+## On your own computer
 
 If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
 Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.

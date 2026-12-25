@@ -802,13 +802,7 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .make-photo button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--card); color: var(--text); font-size: 18px; line-height: 1; }
 .make-go { flex: none; }
 .make-go:disabled { opacity: 0.5; }
-.key-panel { border-top: 1px solid var(--line); padding-top: 14px; font-size: 15px; }
-.key-panel[data-has] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.claude-code-steps { margin: 8px 0 10px; padding-left: 22px; line-height: 1.6; }
-.claude-code-steps code { white-space: nowrap; padding: 2px 6px; border-radius: 6px; background: var(--bg); font-family: var(--mono); font-size: 14px; }
-.key-panel summary { font-weight: 600; cursor: pointer; }
-.key-panel form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.key-row { display: flex; gap: 8px; }
+.make-ai { padding-top: 14px; border-top: 1px solid var(--line); }
 .make-findings { padding: 12px 14px; border: 1px solid var(--warn-line); border-radius: 10px; background: var(--warn-soft); color: var(--warn-text); }
 .make-findings ul { margin-top: 6px; }
 .make-code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
