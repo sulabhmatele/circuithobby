@@ -1,5 +1,5 @@
 // The site on Cloudflare Workers, built there from this repository.
-// Build command: npm run build, with SITE_URL set to the site's address. Deploy command: npx wrangler deploy.
+// Build command: npm run build. The site's address is the homepage in package.json. Deploy command: npx wrangler deploy.
 // Everything here is in Cloudflare's free plan: no R2 storage and no paid limits.
 // A key for the site is optional: a secret set on Cloudflare (ANTHROPIC_API_KEY), never a line in here.
 {

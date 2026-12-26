@@ -1,12 +1,13 @@
 // Writes the static pages (src/static-pages.ts) into dist after the app is built: one for every
 // part, one for every ready project, the list of parts, the schematic checker and the sitemap. Run by `npm run build`.
 // Built with SITE_URL set to the site's address (https://…), every page says where it is, and there is a
-// sitemap; without it both are left out.
+// sitemap; without it both are left out, except on Cloudflare, where package.json's homepage stands in.
 // Node reads the catalog and the examples itself, as Vite's import.meta.glob is only there in Vite.
 
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import pkg from '../package.json' with { type: 'json' };
 import { createCatalog } from '../core/src/catalog.ts';
 import type { Circuit } from '../core/src/circuit.ts';
 import { rulesChecked } from '../core/src/findings.ts';
@@ -60,7 +61,8 @@ export async function collect(): Promise<{ pages: Page[]; paths: string[]; examp
 
 async function main() {
   const dist = new URL('dist/', import.meta.url);
-  const site = process.env.SITE_URL?.trim().replace(/\/+$/, '');
+  // On Cloudflare (WORKERS_CI) the address is the homepage in package.json, unless SITE_URL says another.
+  const site = (process.env.SITE_URL?.trim() || (process.env.WORKERS_CI ? pkg.homepage : ''))?.replace(/\/+$/, '');
   if (site && !/^https?:\/\/[^/\s]+$/.test(site)) throw new Error(`SITE_URL is not a site's address: ${site}`);
   const { pages, paths } = await collect();
   for (const page of pages) {

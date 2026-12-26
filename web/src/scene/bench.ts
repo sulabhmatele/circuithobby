@@ -58,8 +58,8 @@ export function room(renderer: THREE.WebGLRenderer, scene: THREE.Scene, strength
 
 type Mood = { floor: number; haze: number; sun: number; sky: number; room: number; shade: number };
 const MOODS: Record<'light' | 'dark', Mood> = {
-  light: { floor: 0xf1f4fb, haze: 0xe8ecf4, sun: 1.75, sky: 0.6, room: 0.6, shade: 0.4 },
-  dark: { floor: 0x1a2040, haze: 0x141933, sun: 1.6, sky: 0.5, room: 0.6, shade: 0.7 },
+  light: { floor: 0xfbfcff, haze: 0xf1f4fa, sun: 1.75, sky: 0.6, room: 0.6, shade: 0.4 },
+  dark: { floor: 0x46507c, haze: 0x343c62, sun: 1.6, sky: 0.5, room: 0.6, shade: 0.7 },
 };
 
 // A soft spot, dark in the middle: the shade a thing lying on the surface leaves round itself.

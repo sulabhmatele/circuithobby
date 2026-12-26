@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Turn the parts you have into a working circuit: pick, describe or draw it, check it, try it, build it.",
+  "homepage": "https://circuithobbyhub.com",
   "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=22.18"

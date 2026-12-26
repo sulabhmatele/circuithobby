@@ -222,8 +222,8 @@ The site is made for Cloudflare's free plan. Fork this repository, then on [Clou
 1. **Workers & Pages**, **Create**, and connect the repository. Name the Worker `circuithobbyhub`, as in
    [`wrangler.jsonc`](wrangler.jsonc).
 2. Build command `npm run build`, deploy command `npx wrangler deploy`.
-3. Under the build's variables, set `SITE_URL` to the site's address, such as `https://example.com`, for search
-   engines and link previews.
+3. Put your site's address in `homepage` in [`package.json`](package.json), or in `SITE_URL` under the build's
+   variables. Search engines and link previews use it.
 4. After the first deploy, add your domain in the Worker's settings, under **Domains & Routes**.
 
 Nothing else is needed. Cloudflare makes the small database for shared links itself on the first deploy. No photos

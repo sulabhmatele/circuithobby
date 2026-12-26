@@ -74,7 +74,7 @@ const CLEAR_MS = 900;
 // How long the last look around the finished board takes.
 const LOOK_MS = 6500;
 // The lamps go down this far for the LEDs of a finished board, in this time.
-const DIMMED_LAMPS = 0.5;
+const DIMMED_LAMPS = 0.8;
 const DIM_MS = 900;
 
 // None of them white: the board is.
@@ -489,14 +489,17 @@ export class BoardScene {
     });
     if (box.isEmpty()) return undefined;
     this.haloMap ??= softDisc();
-    const material = new THREE.SpriteMaterial({ map: this.haloMap, color: lens.userData.ledGlow, transparent: true, opacity: 0.7, depthWrite: false });
+    // White light can't be seen on a pale board, so a white LED's is a little warm.
+    const own = new THREE.Color(lens.userData.ledGlow);
+    const glow = Math.min(own.r, own.g, own.b) > 0.6 ? new THREE.Color(0xffd45e) : own;
+    const material = new THREE.SpriteMaterial({ map: this.haloMap, color: glow, transparent: true, opacity: 0.7, depthWrite: false });
     const sprite = new THREE.Sprite(material);
     sprite.position.copy(box.getCenter(new THREE.Vector3())).add(new THREE.Vector3(0, 0.4, 0));
     sprite.scale.setScalar(9);
     sprite.visible = false;
     this.scene.add(sprite);
     // Its light falls on what is around it.
-    const lamp = new THREE.PointLight(lens.userData.ledGlow, 0, 13, 1.6);
+    const lamp = new THREE.PointLight(glow, 0, 13, 1.6);
     lamp.position.copy(sprite.position).add(new THREE.Vector3(0, 0.8, 0));
     this.scene.add(lamp);
     this.glows.push({ sprite, lamp, key });
