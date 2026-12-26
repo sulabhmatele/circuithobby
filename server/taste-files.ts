@@ -8,7 +8,7 @@ import type { Ready } from './taste.ts';
 export function readReady(dir = new URL('../projects/', import.meta.url)): Ready[] {
   const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
   return [
-    { id: 'first-light', name: 'First light', about: 'One LED that lights. The place to start.' },
+    { id: 'first-light', name: 'Hello LED', about: 'One LED that lights. The place to start.' },
     ...files.map((f) => {
       const { name, about } = JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Ready;
       return { id: f.replace(/\.json$/, ''), name, about };
