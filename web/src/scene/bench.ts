@@ -1,12 +1,12 @@
-// The bench the breadboard lies on, and the camera that looks at it: a wooden desk with daylight from
-// a window on the left, seen through a long lens as in a product photo.
+// The stage the breadboard lies on, and the camera that looks at it: a smooth surface without a
+// horizon under big soft lamps, as in a studio for product photos. It is pale by day and deep
+// blue when the site is dark.
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 // How far the lens is from what it looks at. Near enough that the far side of the board is a little
 // smaller than the near side, and beyond the end of the longest board when it is turned to look along it.
-export const LENS_AWAY = 110;
+export const LENS_AWAY = 84;
 
 // A lens with perspective that is framed like one without: left, right, top and bottom are measured
 // where it looks at, in the units of the board. What lies there is as big as it would be without
@@ -28,122 +28,138 @@ export function throughLens(p: THREE.Vector3): THREE.Vector3 {
   return p.set(p.x * s, p.y * s, p.z);
 }
 
-// The room round the bench, for what shines: metal legs, glossy plastic, the lens of an LED.
+// The lamps round the stage, for what shines: metal legs, glossy plastic, the lens of an LED. Long
+// soft boxes give long clean highlights.
 export function room(renderer: THREE.WebGLRenderer, scene: THREE.Scene, strength: number): () => void {
   const maker = new THREE.PMREMGenerator(renderer);
-  const made = maker.fromScene(new RoomEnvironment(), 0.04);
+  const around = new THREE.Scene();
+  const things: { dispose(): void }[] = [];
+  const shell = new THREE.SphereGeometry(40, 32, 16);
+  const wall = new THREE.MeshBasicMaterial({ color: 0xb4bdd2, side: THREE.BackSide });
+  const box = new THREE.PlaneGeometry(1, 1);
+  things.push(shell, wall, box);
+  around.add(new THREE.Mesh(shell, wall));
+  for (const [x, y, z, w, h, bright] of [[-6, 26, -10, 34, 9, 7], [22, 14, 12, 7, 26, 4], [-26, 12, 8, 6, 24, 3], [0, 8, 32, 40, 4, 1.6]] as const) {
+    const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(bright, bright, bright * 1.03), side: THREE.DoubleSide });
+    things.push(lamp);
+    const mesh = new THREE.Mesh(box, lamp);
+    mesh.scale.set(w, h, 1);
+    mesh.position.set(x, y, z);
+    mesh.lookAt(0, 0, 0);
+    around.add(mesh);
+  }
+  const made = maker.fromScene(around, 0.02);
   maker.dispose();
+  for (const t of things) t.dispose();
   scene.environment = made.texture;
   scene.environmentIntensity = strength;
   return () => made.dispose();
 }
 
-const WOOD = '#cfc3b2';
-const HAZE = 0xc6bbaa;
-// How much of the desk one picture of the wood covers, in pitches.
-const GRAIN = 72;
+type Mood = { floor: number; haze: number; sun: number; sky: number; room: number; shade: number };
+const MOODS: Record<'light' | 'dark', Mood> = {
+  light: { floor: 0xf1f4fb, haze: 0xe8ecf4, sun: 1.75, sky: 0.6, room: 0.6, shade: 0.4 },
+  dark: { floor: 0x1a2040, haze: 0x141933, sun: 1.6, sky: 0.5, room: 0.6, shade: 0.7 },
+};
 
-// Always the same wood, so that a board looks the same each time it is opened.
-function sequence(seed: number): () => number {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-
-function wood(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
-  const size = 1024;
+// A soft spot, dark in the middle: the shade a thing lying on the surface leaves round itself.
+function blot(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+  canvas.width = canvas.height = 256;
   const g = canvas.getContext('2d')!;
-  const next = sequence(7);
-  const planks = 4;
-  const deep = size / planks;
-  for (let p = 0; p < planks; p++) {
-    g.save();
-    g.beginPath();
-    g.rect(0, p * deep, size, deep);
-    g.clip();
-    g.fillStyle = WOOD;
-    g.fillRect(0, p * deep, size, deep);
-    g.fillStyle = next() > 0.5 ? `rgba(255, 236, 210, ${0.06 + next() * 0.1})` : `rgba(94, 52, 18, ${0.04 + next() * 0.08})`;
-    g.fillRect(0, p * deep, size, deep);
-    // The grain: long lines that wave whole times over the picture, so that it repeats unseen.
-    const [wave, sway, turns] = [next() * 6.28, 4 + next() * 7, 1 + Math.floor(next() * 2)];
-    for (let i = 0; i < 90; i++) {
-      const y = p * deep + next() * deep;
-      const dark = next() > 0.35;
-      g.strokeStyle = dark ? `rgba(92, 66, 40, ${0.04 + next() * 0.09})` : `rgba(255, 232, 196, ${0.05 + next() * 0.12})`;
-      g.lineWidth = 0.6 + next() * 2;
-      g.beginPath();
-      for (let x = 0; x <= size; x += 16) {
-        const a = (x / size) * Math.PI * 2;
-        const at = y + Math.sin(a * turns + wave) * sway + Math.sin(a * 3 + i * 0.12) * 1.4;
-        if (x) g.lineTo(x, at);
-        else g.moveTo(x, at);
-      }
-      g.stroke();
-    }
-    // The joint between two planks.
-    g.fillStyle = 'rgba(60, 32, 10, 0.5)';
-    g.fillRect(0, p * deep, size, 2);
-    g.fillStyle = 'rgba(255, 236, 205, 0.3)';
-    g.fillRect(0, p * deep + 2, size, 1.5);
-    g.restore();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return texture;
+  g.filter = 'blur(18px)';
+  g.fillStyle = '#000';
+  g.fillRect(48, 48, 160, 160);
+  return new THREE.CanvasTexture(canvas);
 }
 
-// The desk with its light. `top` is how high its surface is. Returns what frees it.
-export function bench(renderer: THREE.WebGLRenderer, scene: THREE.Scene, top: number): { light: (from: number, to: number) => void; dispose: () => void } {
+export interface Stage {
+  // What lies on it, from one column to another: the shadows are sharp only there.
+  light: (from: number, to: number) => void;
+  // The breadboard's own soft shade.
+  shade: (from: number, to: number, near: number, far: number) => void;
+  mood: (dark: boolean) => void;
+  // How bright the lamps are, 1 as usual: down a little for the LEDs of a finished board.
+  dim: (level: number) => void;
+  dispose: () => void;
+}
+
+// The stage with its light. `top` is how high its surface is.
+export function bench(renderer: THREE.WebGLRenderer, scene: THREE.Scene, top: number): Stage {
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const leave = room(renderer, scene, 0.5);
-  scene.background = new THREE.Color(HAZE);
-  scene.fog = new THREE.Fog(HAZE, LENS_AWAY * 1.7, LENS_AWAY * 4);
+  const leave = room(renderer, scene, 0.6);
+  const haze = new THREE.Color();
+  scene.background = haze;
+  scene.fog = new THREE.Fog(0, LENS_AWAY * 1.1, LENS_AWAY * 2.6);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9b4, 0.75));
-  const sun = new THREE.DirectionalLight(0xfff6ea, 2.5);
+  const sky = new THREE.HemisphereLight(0xffffff, 0xbfc8e6, 1);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
-  sun.shadow.radius = 5;
-  scene.add(sun, sun.target);
-  const back = new THREE.DirectionalLight(0xdfe9ff, 0.5);
-  back.position.set(26, 20, -30);
-  scene.add(back);
+  sun.shadow.radius = 9;
+  const back = new THREE.DirectionalLight(0xa9b8ff, 0.7);
+  back.position.set(30, 18, -34);
+  scene.add(sky, sun, sun.target, back);
 
-  const map = wood(renderer);
-  const wide = GRAIN * 14;
-  map.repeat.set(14, 14);
-  const surface = new THREE.MeshStandardMaterial({ map, roughness: 0.62, metalness: 0 });
+  const wide = 900;
   const plane = new THREE.PlaneGeometry(wide, wide);
-  const desk = new THREE.Mesh(plane, surface);
-  desk.rotation.x = -Math.PI / 2;
-  desk.position.set(0, top, 0);
-  desk.receiveShadow = true;
-  scene.add(desk);
+  plane.rotateX(-Math.PI / 2);
+  const surface = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
+  const floor = new THREE.Mesh(plane, surface);
+  floor.position.y = top;
+  floor.receiveShadow = true;
+  const spot = blot();
+  const soft = new THREE.MeshBasicMaterial({ map: spot, transparent: true, depthWrite: false, toneMapped: false });
+  const square = new THREE.PlaneGeometry(1, 1);
+  square.rotateX(-Math.PI / 2);
+  const under = new THREE.Mesh(square, soft);
+  under.renderOrder = 1;
+  scene.add(floor, under);
+
+  let mood = MOODS.light;
+  let level = 1;
+  const set = () => {
+    sun.intensity = mood.sun * level;
+    sky.intensity = mood.sky * level;
+    scene.environmentIntensity = mood.room * (0.35 + 0.65 * level);
+    haze.setHex(mood.haze).multiplyScalar(0.55 + 0.45 * level);
+    scene.fog!.color.copy(haze);
+    surface.color.setHex(mood.floor);
+    soft.opacity = mood.shade;
+  };
+  set();
   return {
-    // The shadows are sharp only over what is on the desk, from one column to another.
     light(from, to) {
       const middle = new THREE.Vector3((from + to) / 2, 0, 5.5);
       sun.target.position.copy(middle);
-      sun.position.copy(middle).add(new THREE.Vector3(-34, 58, -26));
+      sun.position.copy(middle).add(new THREE.Vector3(-22, 58, -30));
       const half = Math.max(16, (to - from) / 2 + 6);
       Object.assign(sun.shadow.camera, { left: -half, right: half, top: 22, bottom: -22, near: 10, far: 150 });
       sun.shadow.camera.updateProjectionMatrix();
       sun.target.updateMatrixWorld();
     },
+    shade(from, to, near, far) {
+      // The picture's dark middle is 160 of its 256 across.
+      const out = 256 / 160;
+      under.scale.set((to - from) * out, 1, (far - near) * out);
+      under.position.set((from + to) / 2, top + 0.008, (near + far) / 2 + 0.6);
+    },
+    mood(dark) {
+      mood = MOODS[dark ? 'dark' : 'light'];
+      set();
+    },
+    dim(to) {
+      level = to;
+      set();
+    },
     dispose() {
       leave();
-      map.dispose();
-      surface.dispose();
-      plane.dispose();
+      for (const t of [spot, soft, surface, plane, square]) t.dispose();
       sun.shadow.dispose();
     },
   };

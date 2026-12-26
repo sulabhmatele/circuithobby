@@ -1,6 +1,6 @@
 // The reader on your own computer, while developing: /api/read on the Vite server. The key is read
 // from .env.local in the repository root, each time, so a change there needs no restart. The MCP
-// server at /mcp, with the catalog read from its files. And short links, the community and the
+// server at /mcp, with the catalog read from its files. And short links and the
 // usage counts, kept in memory until the dev server stops.
 //
 // Without a key, someone signed in to Claude Code on this computer can use that (claude-code.ts).
@@ -14,7 +14,7 @@ import { readCatalogFiles } from './catalog-files.ts';
 import { askWithClaudeCode, claudeCodeState, lookWithClaudeCode, planWithClaudeCode } from './claude-code.ts';
 import { handleHelp, siteAsk } from './help.ts';
 import { capsFrom, HELP_PRICE, PLAN_PRICE, PRICE, spend } from './limits.ts';
-import { handleCommunity, handleLink, handleMark, openLink } from './links.ts';
+import { handleLink, openLink } from './links.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
 import { handlePlan } from './plan.ts';
 import { handleRead } from './read.ts';
@@ -173,16 +173,6 @@ export function linksInDev(): Plugin {
       const gone = new AbortController();
       await answer(res, await handleLink(await asRequest(req, '/api/links', gone.signal), { db, catalog, take: async () => true }));
     });
-    mount(middlewares, '/api/community/mark', async (req, res) => {
-      const gone = new AbortController();
-      await answer(res, await handleMark(await asRequest(req, '/api/community/mark', gone.signal), { db, catalog, take: async () => true, giveBack: async () => true }));
-    });
-    mount(middlewares, '/api/usage', async (req, res) => {
-      const gone = new AbortController();
-      const day = new Date().toISOString().slice(0, 10);
-      await answer(res, await handleUsage(await asRequest(req, '/api/usage', gone.signal), { db, day, country: 'XX', take: async () => 'again' }));
-    });
-    mount(middlewares, '/api/community', async (req, res) => answer(res, await handleCommunity(new URL(`http://${req.headers.host}/api/community${req.url ?? ''}`), db)));
     middlewares.use('/s', (req, res, next) => {
       const name = /^\/([^/?]*)$/.exec(req.url ?? '')?.[1];
       if (name === undefined) return next();

@@ -1,7 +1,6 @@
 // The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, short
-// links at /api/links and /s/, the circuits people posted at /api/community (and marked at
-// /api/community/mark), the MCP server for AI clients at /mcp, and the day's counts of what is used
-// at /api/usage (usage.ts). The app's own files are answered here too, so that only one that was
+// links at /api/links and /s/, the MCP server for AI clients at /mcp, and the day's counts of what is
+// used at /api/usage (usage.ts). The app's own files are answered here too, so that only one that was
 // found is kept by browsers (assets.ts).
 //
 // It is made to run on Cloudflare's free plan, where a request to the worker gets 10 ms of computing.
@@ -12,7 +11,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { keptIfFound } from './assets.ts';
 import { handleHelp, siteAsk } from './help.ts';
 import { capsFrom, giveBack, HELP_PRICE, nameFor, PLAN_PRICE, PRICE, spend } from './limits.ts';
-import { handleCommunity, handleLink, handleMark, LINK_CAPS, MARK_CAPS, openLink } from './links.ts';
+import { handleLink, LINK_CAPS, openLink } from './links.ts';
 import type { Database } from './links.ts';
 import type { Caps } from './limits.ts';
 import { handleMcp, MCP_CAPS } from './mcp.ts';
@@ -42,7 +41,7 @@ interface Env extends PlanEnv {
 const DAY = 24 * 60 * 60 * 1000;
 
 // What needs the parts catalog, or passes pictures on.
-const HEAVY = ['/api/links', '/api/community/mark', '/api/plan', '/api/help', '/mcp'];
+const HEAVY = ['/api/links', '/api/plan', '/api/help', '/mcp'];
 const isHeavy = (request: Request, pathname: string) => HEAVY.includes(pathname) || (pathname === '/api/read' && request.method === 'POST');
 // Where the request came from, told to the Durable Object. The worker always writes it itself.
 const COUNTRY = 'x-from-country';
@@ -154,18 +153,16 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
     if (opened.headers.get('location') !== '/#/c/') used('open');
     return opened;
   }
-  if (pathname === '/api/community') return handleCommunity(url, env.LINKS);
-  if (!['/api/read', '/api/plan', '/api/help', '/api/links', '/api/community/mark', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
-  // No count, no read: when the counts can't be reached, nothing is spent. `about` counts one
-  // thing for the network apart, such as one post it marked.
+  if (!['/api/read', '/api/plan', '/api/help', '/api/links', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+  // No count, no read: when the counts can't be reached, nothing is spent.
   const networkName = async () => {
     const address = request.headers.get('cf-connecting-ip');
     return address ? nameFor(address, day, await secretOf(env, day)) : undefined;
   };
-  const take = async (counts: string, caps: Caps, amount: number, about = '') => {
+  const take = async (counts: string, caps: Caps, amount: number) => {
     const network = await networkName();
     if (!network) return false;
-    return env.READS.getByName(counts).take(`${network}${about}`, caps, amount);
+    return env.READS.getByName(counts).take(network, caps, amount);
   };
   // Takes as `take` does, and counts `event` when it could.
   const takeAndCount = async (event: UsageEvent, counts: string, caps: Caps, amount: number) => {
@@ -195,22 +192,6 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
         db: env.LINKS,
         catalog: async () => (await libraryOf(env, request.url)).catalog,
         take: () => take(`links ${day}`, LINK_CAPS, 1),
-      }),
-    );
-  }
-  if (pathname === '/api/community/mark') {
-    if (!fromHere(request)) return Response.json({ error: 'bad-request' }, { status: 403 });
-    return usedBy(
-      await handleMark(request, {
-        db: env.LINKS,
-        catalog: async () => (await libraryOf(env, request.url)).catalog,
-        // Once a day for each post and network, and only so many a day for each network.
-        take: async (name, mark) => (await take(`marked ${day}`, { network: 1, everyone: Infinity }, 1, ` ${mark} ${name}`)) && take(`marks ${day}`, MARK_CAPS, 1),
-        // What it may mark today is not given back, so marking and taking back again and again stops.
-        giveBack: async (name, mark) => {
-          const network = await networkName();
-          return !!network && env.READS.getByName(`marked ${day}`).giveBack(`${network} ${mark} ${name}`, 1);
-        },
       }),
     );
   }

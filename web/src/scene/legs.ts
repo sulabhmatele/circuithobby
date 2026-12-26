@@ -12,7 +12,7 @@ export type LegMaterial = (leg: number) => THREE.MeshStandardMaterial;
 // with its pin. Where a model is given none, the header is one plastic for all pins.
 export type HousingMaterial = (leg: number, color: number) => THREE.MeshStandardMaterial;
 
-const METAL = 0xb8bcc2;
+const METAL = 0xdfe3ea;
 const ACCENT = 0x5b3fc4;
 const metal = (kit: ModelKit) => kit.mat(METAL, { metalness: 0.5, roughness: 0.5 });
 

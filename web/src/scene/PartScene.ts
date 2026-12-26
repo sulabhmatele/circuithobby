@@ -240,6 +240,8 @@ export class PartScene {
   private type: Model['type'] = 'chip';
   private frame = 0;
   private view: PartView = 'tilted';
+  // Frees the studio's lamps.
+  private leave: () => void;
   // Whether the shaders of what is shown are ready to draw with.
   private ready = false;
 
@@ -255,7 +257,7 @@ export class PartScene {
     // A phone can take the 3D away while the page is in the background, and give it back.
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.requestRender());
     this.kit = new ModelKit(this.renderer);
-    studio(this.scene);
+    this.leave = studio(this.renderer, this.scene);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = false;
@@ -325,6 +327,7 @@ export class PartScene {
     this.resize.disconnect();
     this.controls.dispose();
     this.kit.dispose();
+    this.leave();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
@@ -398,7 +401,7 @@ export function createPainter(width: number, height: number): Painter {
   return {
     paint(model) {
       const scene = new THREE.Scene();
-      studio(scene);
+      const leave = studio(renderer, scene);
       const { group, height: tall, reach, snug } = build(kit, model);
       scene.add(group);
       // Standing parts hang a little lower than their middle, because of their legs.
@@ -410,6 +413,7 @@ export function createPainter(width: number, height: number): Painter {
       camera.lookAt(0, centre, 0);
       renderer.render(scene, camera);
       const url = renderer.domElement.toDataURL('image/png');
+      leave();
       kit.dispose();
       return url;
     },

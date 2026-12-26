@@ -741,7 +741,7 @@ export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, e
         {!editing && (
           <div className="actions check-actions">
             {buildButton(false)}
-            {sharable && <ShareButton circuit={circuit} community={false} />}
+            {sharable && <ShareButton circuit={circuit} />}
           </div>
         )}
       </section>

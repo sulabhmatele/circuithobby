@@ -62,8 +62,7 @@ Then open http://localhost:5173.
   40-pin header, with a guide to connecting Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
-- **Sharing.** A short link opens the whole circuit, and on the
-  community page you can open, check and build what others posted.
+- **Sharing.** A short link opens the whole circuit.
 
 ## How well photos are read
 
