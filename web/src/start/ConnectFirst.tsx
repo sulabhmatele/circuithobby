@@ -23,7 +23,6 @@ export function ConnectFirst({ onReady }: Props) {
           <b>2</b>
           <span>
             <strong>Say what you want to make</strong>
-            It opens here as soon as your AI is connected.
           </span>
         </li>
       </ol>
@@ -31,7 +30,7 @@ export function ConnectFirst({ onReady }: Props) {
         Connect your AI
       </button>
       <p>
-        No AI? <button onClick={onReady}>Build a ready project</button>. Those work without one.
+        Or <button onClick={onReady}>build a ready project</button> without AI.
       </p>
     </section>
   );

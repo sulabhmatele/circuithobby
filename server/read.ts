@@ -29,6 +29,8 @@ export interface ReadOptions {
   claudeCode?: ClaudeCodeState;
   // And the sign-in with a ChatGPT plan. Only there too.
   chatgpt?: ChatGptState;
+  // A sketch can be had without any key (taste.ts).
+  taste?: boolean;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -156,7 +158,7 @@ export async function lookAt(
 
 export async function handleRead(request: Request, env: ReadEnv, options: ReadOptions): Promise<Response> {
   const key = env.ANTHROPIC_API_KEY?.trim();
-  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}), ...(options.chatgpt ? { chatgpt: options.chatgpt } : {}) });
+  if (request.method === 'GET') return answer({ ready: !!key || !!options.instead, ...(options.taste ? { taste: true as const } : {}), ...(options.claudeCode ? { claudeCode: options.claudeCode } : {}), ...(options.chatgpt ? { chatgpt: options.chatgpt } : {}) });
   if (request.method !== 'POST') return answer({ error: 'bad-request' }, 405);
   if (!fromHere(request)) return answer({ error: 'bad-request' }, 403);
   if (!key && !options.instead) return fail('off');

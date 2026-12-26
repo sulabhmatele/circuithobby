@@ -20,6 +20,12 @@ you can make with them, and with what you typed when you press Get my shopping l
 or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and the plan you got stay in
 your browser until you close the tab.
 
+## The free AI on the start page
+
+Without a key you can ask a small AI for a first idea. What you type there goes through our server to Cloudflare, which
+runs the model, when you press Ask or pick an idea. Our server keeps nothing of it. To share out the free answers of a day, it
+counts what each network used under the keyed hash described under Daily limits, deleted a day later.
+
 ## When a build doesn't work
 
 The voltages, the part tests and the test programs are worked out in your browser, and what you type there stays there
@@ -68,7 +74,7 @@ a day per network, kept under the same kind of keyed hash and deleted a day late
 ## How much it is used
 
 To know how much CircuitHobbyHub is used, and to show people who might support it, the server counts for each day
-and country how many times each thing was done: the app opened, a photo read, a project planned, a file opened, a build started or
+and country how many times each thing was done: the app opened, a photo read, a project planned, an idea sketched by the free AI, a file opened, a build started or
 finished, a circuit shared, posted or said to work, a tool of the MCP server called. It also counts how many
 networks used the app that day, each once, under the same keyed hash as the daily limits, deleted a day later.
 The country comes from Cloudflare. The page tells the server only which thing was done, and for a build what
