@@ -57,7 +57,7 @@ export function MakeScreen({ onPlan }: Props) {
   const [step, setStep] = useState<PlanStep | null>(null);
   const [error, setError] = useState('');
   const ai = useAi();
-  // The setup of an AI, opened by a press of the button without one, or when the AI in use is the problem.
+  // The setup of an AI, opened when the AI in use is the problem. Without any, the start page asks for one first.
   const [setup, setSetup] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
@@ -160,14 +160,8 @@ export function MakeScreen({ onPlan }: Props) {
         </button>
       </div>
       {ai.to && <p className="composer-small">Planned by AI. Your words and photos go to {ai.to}, and we don't keep them.</p>}
-      {ai.ready === 'none' && !setup && (
-        <p className="composer-small">
-          An AI plans it with you. <button onClick={() => setSetup(true)}>Connect yours</button> with a key from any provider. It stays in your browser.
-        </p>
-      )}
       {setup && (
         <div className="composer-ai">
-          {ai.ready === 'none' && <h2>First, connect an AI</h2>}
           <KeySetup />
         </div>
       )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { KeySetup } from './KeySetup.tsx';
+import { onOpenKeys } from './open.ts';
 import { onSignIn, signInAt, signInSeen } from './openrouter.ts';
 import { onPlan, planAt, planSeen } from './plan.ts';
 import { useAi } from './ready.ts';
@@ -16,6 +17,16 @@ export function KeyButton() {
     setOpen(true);
     if (!box.current?.open) box.current?.showModal();
   };
+  // Asked for from the page: it closes again once an AI is connected, so that they can go on there.
+  const [asked, setAsked] = useState(false);
+  useEffect(
+    () =>
+      onOpenKeys(() => {
+        setAsked(true);
+        show();
+      }),
+    [],
+  );
   // Back from signing in: it says there how that went.
   useEffect(() => {
     if (back !== 'no' || plan !== 'no') show();
@@ -37,6 +48,7 @@ export function KeyButton() {
         aria-labelledby="key-sheet-title"
         onClose={() => {
           setOpen(false);
+          setAsked(false);
           planSeen();
           if (signInAt() !== 'working') signInSeen();
         }}
@@ -51,7 +63,7 @@ export function KeyButton() {
               </svg>
             </button>
           </div>
-          {open && <KeySetup />}
+          {open && <KeySetup onChange={asked ? close : undefined} />}
         </div>
       </dialog>
     </>
