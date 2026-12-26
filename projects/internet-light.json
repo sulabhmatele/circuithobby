@@ -1,0 +1,44 @@
+{
+  "name": "Is the internet down?",
+  "about": "Green while the internet works, red when it does not. One look tells you if it is the internet or your computer.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "notes": [
+    "It asks two well-known addresses every 10 seconds. If either answers, the light is green."
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from time import sleep",
+      "from gpiozero import LED, PingServer",
+      "",
+      "green = LED(17)",
+      "red = LED(27)",
+      "servers = [PingServer(\"1.1.1.1\"), PingServer(\"8.8.8.8\")]",
+      "",
+      "while True:",
+      "    online = any(server.is_active for server in servers)",
+      "    green.value = online",
+      "    red.value = not online",
+      "    sleep(10)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Is the internet down?",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "green" },
+      { "ref": "D2", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "P1", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "L1", "pins": ["R1.2", "D1.A"] },
+      { "name": "P2", "pins": ["U1.GP27", "R2.1"] },
+      { "name": "L2", "pins": ["R2.2", "D2.A"] },
+      { "name": "GND", "pins": ["U1.GND", "D1.K", "D2.K"] }
+    ]
+  }
+}

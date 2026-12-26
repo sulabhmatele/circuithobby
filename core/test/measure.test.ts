@@ -46,12 +46,12 @@ test('parts tested the same way share one line, and a resistor says what it shou
 
 test('a pin is an output only where it drives something', () => {
   const use = (name: string) => Object.fromEntries(usedPins(project(name), catalog, 'U1').map((p) => [p.name, p.use]));
-  assert.deepEqual(use('pi-button-light'), { GP17: 'output', GP27: 'input' });
-  assert.deepEqual(use('jetson-button-light'), { GPIO09: 'output', GPIO12: 'input' });
-  assert.deepEqual(use('pico-dimmer'), { GP15: 'output', GP26: 'analog' });
+  assert.deepEqual(use('pi-reaction-game'), { GP17: 'output', GP27: 'input', GP22: 'input' });
+  assert.deepEqual(use('jetson-visitor-light'), { GPIO09: 'output' });
+  assert.deepEqual(use('tea-light'), { A0: 'analog', D8: 'output', D9: 'output', D10: 'output' });
   // Joined to a chip, whose own output may be on it.
   const chip: Circuit = {
-    ...project('pi-button-light'),
+    ...project('pi-reaction-game'),
     parts: [{ ref: 'U1', kind: 'ic', part: 'RPI-3B' }, { ref: 'U2', kind: 'ic', part: 'SN74HC00N' }],
     nets: [{ name: 'A', pins: ['U1.GP17', 'U2.1A'] }, { name: 'GND', pins: ['U1.GND', 'U2.GND'] }],
   };
@@ -61,12 +61,12 @@ test('a pin is an output only where it drives something', () => {
 
 test('each board gets its own programs, with the pins of the circuit', () => {
   const programs = (name: string) => testPrograms(project(name), catalog);
-  assert.deepEqual(programs('pi-camera-button').map((t) => t.id), ['board', 'outputs', 'inputs', 'i2c', 'camera', 'camera-program']);
-  assert.match(programs('pi-camera-button')[1].code, /17: "LED D1"/);
-  assert.match(programs('pi-camera-button')[2].code, /27: \("button S1", True\)/);
+  assert.deepEqual(programs('photo-booth').map((t) => t.id), ['board', 'outputs', 'inputs', 'i2c', 'camera', 'camera-program']);
+  assert.match(programs('photo-booth')[1].code, /17: "LED D1"/);
+  assert.match(programs('photo-booth')[2].code, /23: \("button S1", True\)/);
   // The Jetson counts the pins of its header.
   assert.match(programs('jetson-blink')[1].code, /7: "MOSFET Q1"/);
   assert.ok(programs('jetson-blink').find((t) => t.id === 'camera')!.wrong.some((w) => /IMX708/.test(w)));
-  assert.match(programs('arduino-relay')[1].code, /PINS\[\] = \{7\}/);
+  assert.match(programs('auto-off-switch')[1].code, /PINS\[\] = \{7\}/);
   assert.deepEqual(testPrograms(project('night-light'), catalog), []);
 });

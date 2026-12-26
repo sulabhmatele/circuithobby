@@ -7,12 +7,17 @@ import { fromShareCode } from '../../core/src/share.ts';
 import { loadCatalogEntries, loadFixture } from '../../core/test/helpers.ts';
 import { rulesChecked } from '../../core/src/findings.ts';
 import { collect } from '../build-pages.ts';
-import { EXAMPLES, MISTAKES } from '../src/examples.ts';
+import { MISTAKES } from '../src/examples.ts';
 import { routeOf } from '../src/route.ts';
 import { addressed, CHECKER_DESCRIPTION, CHECKER_TITLE, esc, kitWords, LETTERED, otherNames, sitemap, slugOf } from '../src/static-pages.ts';
 import type { LibraryItem } from '../src/parts/library.ts';
 
 const { pages, paths: listed, examples } = await collect();
+// The circuits those pages are made from: the hello LED, then projects/*.json.
+const ready: { name: string; circuit: Circuit }[] = [
+  { name: 'Hello LED', circuit: loadFixture('first-light') as Circuit },
+  ...readdirSync(new URL('../../projects/', import.meta.url)).map((f) => JSON.parse(readFileSync(new URL(`../../projects/${f}`, import.meta.url), 'utf8'))),
+];
 const page = (path: string) => pages.find((p) => p.path === path)?.html ?? assert.fail(`no page ${path}`);
 const repoFile = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const plain = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -30,7 +35,7 @@ test('every part and every example has a page of its own, at an address no other
   assert.equal(paths.filter((p) => p.startsWith('parts/')).length, catalogParts + basics);
   assert.deepEqual(
     paths.filter((p) => p.startsWith('examples/')),
-    EXAMPLES.map((e) => `examples/${slugOf(e.name)}`),
+    ready.map((e) => `examples/${slugOf(e.name)}`),
   );
   for (const p of paths) assert.match(p, /^((parts|examples)(\/[a-z0-9]+(-[a-z0-9]+)*)?|schematic-checker)$/, p);
   assert.ok(paths.includes('schematic-checker'));
@@ -77,19 +82,19 @@ test('the other names of a logic chip are its bare numbers, not its own', () => 
 test('a basic part says how its legs are told apart, and a part with no direction says so', () => {
   assert.ok(plain(page('parts/resistor')).includes('No direction. Both legs are the same.'));
   const led = plain(page('parts/led'));
-  assert.ok(!led.includes('No direction') && led.includes('Built step by step') && led.includes('First light'));
+  assert.ok(!led.includes('No direction') && led.includes('Built step by step') && led.includes('Hello LED'));
 });
 
 test('an example page has every build step, the parts list, and a link that opens the same circuit', async () => {
   const catalog = createCatalog(loadCatalogEntries(), { minReviews: 2 });
-  for (const e of EXAMPLES) {
+  for (const e of ready) {
     const shown = examples.find((x) => x.name === e.name)!;
     const html = page(`examples/${slugOf(e.name)}`);
     assert.equal(html.match(/<h3>/g)?.length, shown.steps.length, e.name);
     for (const s of shown.steps) assert.ok(html.includes(esc(s.title)), s.title);
     for (const k of shown.steps[0].kit!) assert.ok(html.includes(`<li>${esc(kitWords(k))}</li>`), kitWords(k));
     const code = /#\/c\/([^"]+)"/.exec(html)![1];
-    const { doubts: _, ...drawn } = loadFixture(e.file) as Circuit;
+    const { doubts: _, ...drawn } = e.circuit as Circuit & { doubts?: unknown };
     assert.deepEqual(await fromShareCode(code, catalog), await fromShareCode(shown.share, catalog));
     assert.equal((await fromShareCode(code, catalog)).parts.length, drawn.parts.length);
     // The holes are named for a board with row a at the top, and the page says so.
@@ -101,8 +106,8 @@ test('an example page has every build step, the parts list, and a link that open
 });
 
 test('the checklist line that asks to compare pins links to the datasheet', () => {
-  const { compare } = examples.find((x) => x.name === 'Arduino blink')!.steps.find((s) => s.compare)!;
-  const html = page('examples/arduino-blink');
+  const { compare } = examples.find((x) => x.name === 'Secret code lock')!.steps.find((s) => s.compare)!;
+  const html = page('examples/secret-code-lock');
   assert.ok(html.includes(`<li>${esc(compare!.line)} <a href="${esc(compare!.sheets[0].url)}">U1 board datasheet</a></li>`));
 });
 

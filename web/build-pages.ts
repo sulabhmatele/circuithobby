@@ -1,5 +1,5 @@
 // Writes the static pages (src/static-pages.ts) into dist after the app is built: one for every
-// part, one for every example circuit, the list of parts, the schematic checker and the sitemap. Run by `npm run build`.
+// part, one for every ready project, the list of parts, the schematic checker and the sitemap. Run by `npm run build`.
 // Built with SITE_URL set to the site's address (https://…), every page says where it is, and there is a
 // sitemap; without it both are left out.
 // Node reads the catalog and the examples itself, as Vite's import.meta.glob is only there in Vite.
@@ -33,11 +33,12 @@ export async function collect(): Promise<{ pages: Page[]; paths: string[]; examp
   const catalog = createCatalog(files, { minReviews: 2 });
 
   const examples: ExamplePage[] = [];
-  for (const e of EXAMPLES) {
-    const circuit = json(`fixtures/circuits/${e.file}.json`) as Circuit;
+  const projects = readdirSync(new URL('projects/', root)).map((f) => json(`projects/${f}`) as { name: string; circuit: Circuit });
+  const ready = [...EXAMPLES.map((e) => ({ name: e.name, circuit: json(`fixtures/circuits/${e.file}.json`) as Circuit })), ...projects];
+  for (const { name, circuit } of ready) {
     const parts = circuit.parts.map((p) => (p.part ? catalog.entry(p.part)?.id : basics.find((b) => b.kind === p.kind)?.id)).filter((id): id is string => !!id);
     examples.push({
-      name: e.name,
+      name,
       title: circuit.title,
       steps: buildSteps(circuit, catalog, placeCircuit(circuit, catalog)),
       share: await toShareCode(circuit),

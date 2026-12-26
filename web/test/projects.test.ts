@@ -18,7 +18,7 @@ const byId = (id: string) => projects.find((p) => p.id === id)!;
 const catalog = createCatalog(loadCatalogEntries(), { minReviews: 2 });
 
 test('every ready project passes every check and fits a breadboard, on each of its boards', () => {
-  assert.ok(projects.length >= 14);
+  assert.ok(projects.length >= 20);
   for (const p of projects) {
     if (p.boards) assert.ok(p.circuit.parts.some((x) => x.part === p.boards![0]), p.id);
     for (const board of p.boards ?? ['']) {
@@ -34,17 +34,25 @@ test('every ready project passes every check and fits a breadboard, on each of i
 
 test('every ready project does what it says when it is tried', () => {
   const lit = (id: string, ref: string, choices = {}) => simulate(byId(id).circuit, catalog, choices)!.parts.find((p) => p.ref === ref)!.lit;
-  assert.equal(lit('button-light', 'D1'), 'off');
-  assert.equal(lit('button-light', 'D1', { S1: 'closed' }), 'lit');
+  assert.equal(lit('goodnight-light', 'D1'), 'off');
+  assert.equal(lit('goodnight-light', 'D1', { S1: 'closed' }), 'lit');
   assert.equal(lit('night-light', 'D1'), 'off');
   assert.equal(lit('night-light', 'D1', { R2: 'dark' }), 'lit');
   assert.equal(lit('jetson-blink', 'D1', { 'U1.GPIO09': 'high' }), 'lit');
   assert.equal(lit('jetson-blink', 'D1', { 'U1.GPIO09': 'low' }), 'off');
-  assert.equal(lit('arduino-relay', 'D2', { 'U1.D7': 'high' }), 'lit');
-  assert.equal(lit('arduino-relay', 'D2', { 'U1.D7': 'low' }), 'off');
-  // The Jetson reads its button: 3.3 V, and 0 V when it is pressed.
-  const read = (s1: string) => simulate(byId('jetson-button-light').circuit, catalog, { S1: s1 })!.wires.find((w) => w.net === 'BUTTON')!.volts!;
-  assert.ok(read('open') > 3.2 && read('closed') < 0.1);
+  assert.equal(lit('auto-off-switch', 'D2', { 'U1.D7': 'high' }), 'lit');
+  assert.equal(lit('auto-off-switch', 'D2', { 'U1.D7': 'low' }), 'off');
+  for (const [pin, led] of [['GPIO09', 'D1'], ['GPIO12', 'D2'], ['GPIO11', 'D3']]) assert.equal(lit('jetson-heat-light', led, { [`U1.${pin}`]: 'high' }), 'lit');
+  // There is no model of a buzzer, so a resistor that takes about as much stands in for the alarm's: it gets
+  // nearly all of the 6 V in the light, and next to nothing in the dark.
+  const { circuit: alarm } = byId('cookie-jar-alarm');
+  const loaded = {
+    ...alarm,
+    parts: alarm.parts.map((p) => (p.ref === 'BZ1' ? { ref: 'BZ1', kind: 'resistor' as const, value: '180' } : p)),
+    nets: alarm.nets.map((n) => ({ ...n, pins: n.pins.map((x) => (x === 'BZ1.+' ? 'BZ1.1' : x === 'BZ1.-' ? 'BZ1.2' : x)) })),
+  };
+  const sounds = (r1: string) => 6 - simulate(loaded, catalog, { R1: r1 })!.wires.find((w) => w.net === 'BUZZ')!.volts!;
+  assert.ok(sounds('bright') > 5 && sounds('dark') < 0.5);
 });
 
 test('a program uses the pins its circuit is wired to', () => {
@@ -62,7 +70,7 @@ test('a program uses the pins its circuit is wired to', () => {
 });
 
 test('the parts asked about are those the projects need, and all have a name', () => {
-  const examples = ['first-light', 'ne555-blinker', 'two-led-flasher', 'arduino-blink'].map(loadFixture);
+  const examples = [loadFixture('first-light')];
   const needed = new Set([...projects.flatMap((p) => (p.boards ?? ['']).flatMap((b) => onBoard(p, b).parts)), ...examples.flatMap((c) => c.parts)].map(kindOf));
   assert.deepEqual([...needed].sort(), Object.keys(PARTS).sort());
 });
@@ -71,7 +79,7 @@ test('what can be made with the parts at hand comes first, on the board at hand'
   const have = new Set(['RPI-5', 'led', 'resistor', 'B3F-1000']);
   const [first] = matches(projects, have);
   assert.deepEqual(first.missing, []);
-  assert.equal(matchOf(byId('pi-button-light'), have).board, 'RPI-5');
+  assert.equal(matchOf(byId('pi-reaction-game'), have).board, 'RPI-5');
   assert.deepEqual(matchOf(byId('jetson-blink'), have).missing, ['JETSON-ORIN-NANO', '2N7000']);
 });
 

@@ -1,0 +1,31 @@
+{
+  "name": "Cookie jar alarm",
+  "about": "It is silent in a dark jar, drawer or cupboard, and buzzes as soon as someone opens it. No program.",
+  "notes": [
+    "Four AA batteries in a holder give 6 V. Do not use a 9 V battery: the buzzer takes 7 V at most.",
+    "A bigger R2 makes it go off in weaker light, a smaller one only in brighter light.",
+    "A PN2222A and a P2N2222A have their legs in opposite order. Check which one is printed on yours."
+  ],
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Cookie jar alarm",
+    "supplies": [
+      { "net": "VCC", "volts": 6 },
+      { "net": "GND", "volts": 0 }
+    ],
+    "parts": [
+      { "ref": "R1", "kind": "photoresistor" },
+      { "ref": "R2", "kind": "resistor", "value": "4.7k" },
+      { "ref": "R3", "kind": "resistor", "value": "10k" },
+      { "ref": "Q1", "kind": "ic", "part": "PN2222A" },
+      { "ref": "BZ1", "kind": "ic", "part": "AI-1223-TWT-5V-2-R" }
+    ],
+    "nets": [
+      { "name": "VCC", "pins": ["R1.1", "BZ1.+"] },
+      { "name": "LIGHT", "pins": ["R1.2", "R2.1", "R3.1"] },
+      { "name": "BASE", "pins": ["R3.2", "Q1.B"] },
+      { "name": "BUZZ", "pins": ["BZ1.-", "Q1.C"] },
+      { "name": "GND", "pins": ["R2.2", "Q1.E"] }
+    ]
+  }
+}

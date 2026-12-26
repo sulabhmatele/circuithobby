@@ -1,0 +1,78 @@
+{
+  "name": "Jetson heat light",
+  "about": "Shows how hot your Jetson runs while it works on AI: green is cool, yellow is warm, red is hot.",
+  "notes": [
+    "Start a model or a game on it and watch the lights change. Set WARM and HOT to what is usual for yours.",
+    "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If an LED stays dark, start with this."
+  ],
+  "links": [
+    { "title": "NVIDIA forum: GPIO output on JetPack 6", "url": "https://forums.developer.nvidia.com/t/failed-to-setup-jetson-orin-nano-gpio-output-in-jetpack-6-x/313701" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import time",
+      "from pathlib import Path",
+      "import Jetson.GPIO as GPIO",
+      "",
+      "GREEN, YELLOW, RED = 7, 15, 31  # numbers of the pins on the header",
+      "WARM = 55  # degrees Celsius",
+      "HOT = 70",
+      "",
+      "def hottest():",
+      "    degrees = []",
+      "    for zone in Path(\"/sys/class/thermal\").glob(\"thermal_zone*/temp\"):",
+      "        try:",
+      "            degrees.append(int(zone.read_text()) / 1000)",
+      "        except (OSError, ValueError):",
+      "            pass  # a sensor of a part that is switched off",
+      "    return max(degrees)",
+      "",
+      "GPIO.setmode(GPIO.BOARD)",
+      "GPIO.setup([GREEN, YELLOW, RED], GPIO.OUT, initial=GPIO.LOW)",
+      "try:",
+      "    while True:",
+      "        now = hottest()",
+      "        print(f\"{now:.1f} C\")",
+      "        GPIO.output(GREEN, now < WARM)",
+      "        GPIO.output(YELLOW, WARM <= now < HOT)",
+      "        GPIO.output(RED, now >= HOT)",
+      "        time.sleep(2)",
+      "finally:",
+      "    GPIO.cleanup()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Jetson heat light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R4", "kind": "resistor", "value": "100k" },
+      { "ref": "D1", "kind": "led", "value": "green" },
+      { "ref": "Q2", "kind": "ic", "part": "2N7000" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "R5", "kind": "resistor", "value": "100k" },
+      { "ref": "D2", "kind": "led", "value": "yellow" },
+      { "ref": "Q3", "kind": "ic", "part": "2N7000" },
+      { "ref": "R3", "kind": "resistor", "value": "330" },
+      { "ref": "R6", "kind": "resistor", "value": "100k" },
+      { "ref": "D3", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "R1.1", "R2.1", "R3.1"] },
+      { "name": "LED1", "pins": ["R1.2", "D1.A"] },
+      { "name": "DRAIN1", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GATE1", "pins": ["U1.GPIO09", "Q1.G", "R4.2"] },
+      { "name": "LED2", "pins": ["R2.2", "D2.A"] },
+      { "name": "DRAIN2", "pins": ["D2.K", "Q2.D"] },
+      { "name": "GATE2", "pins": ["U1.GPIO12", "Q2.G", "R5.2"] },
+      { "name": "LED3", "pins": ["R3.2", "D3.A"] },
+      { "name": "DRAIN3", "pins": ["D3.K", "Q3.D"] },
+      { "name": "GATE3", "pins": ["U1.GPIO11", "Q3.G", "R6.2"] },
+      { "name": "GND", "pins": ["U1.GND", "Q1.S", "R4.1", "Q2.S", "R5.1", "Q3.S", "R6.1"] }
+    ]
+  }
+}

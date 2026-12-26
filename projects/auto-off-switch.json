@@ -1,46 +1,60 @@
 {
-  "name": "Arduino relay switch",
-  "about": "The Arduino clicks a relay every two seconds, and the relay switches an LED. Low voltage only: never put mains on a breadboard.",
+  "name": "Auto-off switch",
+  "about": "Press the button and a relay switches a lamp on, then off again by itself. For the things you forget to turn off.",
   "boards": ["ARDUINO-UNO", "ARDUINO-NANO"],
   "notes": [
+    "The white LED stands in for the lamp. Low voltage only: never put mains on a breadboard.",
+    "Press again while it is on to start the time over.",
     "A PN2222A and a P2N2222A have their legs in opposite order. Check which one is printed on yours."
   ],
   "program": {
     "language": "Arduino",
     "code": [
+      "const int BUTTON = 2;",
+      "const int RELAY = 7;",
+      "const unsigned long ON_FOR = 60000UL;  // milliseconds: one minute",
+      "",
+      "unsigned long pressedAt = 0;",
+      "bool on = false;",
+      "",
       "void setup() {",
-      "  pinMode(7, OUTPUT);",
+      "  pinMode(BUTTON, INPUT_PULLUP);",
+      "  pinMode(RELAY, OUTPUT);",
       "}",
       "",
       "void loop() {",
-      "  digitalWrite(7, HIGH);",
-      "  delay(2000);",
-      "  digitalWrite(7, LOW);",
-      "  delay(2000);",
+      "  if (digitalRead(BUTTON) == LOW) {",
+      "    pressedAt = millis();",
+      "    on = true;",
+      "  }",
+      "  if (on && millis() - pressedAt >= ON_FOR) on = false;",
+      "  digitalWrite(RELAY, on ? HIGH : LOW);",
       "}"
     ]
   },
   "circuit": {
     "format": "circuitplan/circuit@0",
-    "title": "Arduino relay switch",
+    "title": "Auto-off switch",
     "supplies": [],
     "parts": [
       { "ref": "U1", "kind": "ic", "part": "ARDUINO-UNO" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
       { "ref": "K1", "kind": "ic", "part": "G5V-2" },
       { "ref": "Q1", "kind": "ic", "part": "PN2222A" },
       { "ref": "R1", "kind": "resistor", "value": "1k" },
       { "ref": "R2", "kind": "resistor", "value": "330" },
       { "ref": "D1", "kind": "diode" },
-      { "ref": "D2", "kind": "led", "value": "green" }
+      { "ref": "D2", "kind": "led", "value": "white" }
     ],
     "nets": [
       { "name": "5V", "pins": ["U1.5V", "K1.COIL1", "D1.K", "K1.COM1"] },
+      { "name": "BUTTON", "pins": ["U1.D2", "S1.1"] },
       { "name": "PIN", "pins": ["U1.D7", "R1.1"] },
       { "name": "BASE", "pins": ["R1.2", "Q1.B"] },
       { "name": "COIL", "pins": ["Q1.C", "K1.COIL2", "D1.A"] },
       { "name": "SWITCHED", "pins": ["K1.NO1", "R2.1"] },
       { "name": "LED", "pins": ["R2.2", "D2.A"] },
-      { "name": "GND", "pins": ["U1.GND", "Q1.E", "D2.K"] }
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "Q1.E", "D2.K"] }
     ]
   }
 }

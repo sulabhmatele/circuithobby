@@ -1,0 +1,65 @@
+{
+  "name": "Umbrella light",
+  "about": "Blue means take an umbrella, yellow means leave it at home. The Raspberry Pi looks up today's forecast every hour.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "notes": [
+    "Put your own place in LATITUDE and LONGITUDE. The Pi needs to be online.",
+    "The forecast comes from Open-Meteo, which needs no account and is free for personal use."
+  ],
+  "links": [
+    { "title": "Open-Meteo: the forecast it reads", "url": "https://open-meteo.com/en/docs" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import json",
+      "from time import sleep",
+      "from urllib.request import urlopen",
+      "from gpiozero import LED",
+      "",
+      "LATITUDE = 51.5",
+      "LONGITUDE = -0.13",
+      "RAIN = 50  # percent: lower it to be warned sooner",
+      "",
+      "URL = (\"https://api.open-meteo.com/v1/forecast\"",
+      "       f\"?latitude={LATITUDE}&longitude={LONGITUDE}\"",
+      "       \"&daily=precipitation_probability_max&forecast_days=1&timezone=auto\")",
+      "",
+      "umbrella = LED(17)",
+      "dry = LED(27)",
+      "",
+      "while True:",
+      "    try:",
+      "        with urlopen(URL, timeout=20) as answer:",
+      "            chance = json.load(answer)[\"daily\"][\"precipitation_probability_max\"][0]",
+      "        print(f\"Chance of rain today: {chance}%\")",
+      "        umbrella.value = chance >= RAIN",
+      "        dry.value = chance < RAIN",
+      "        sleep(3600)",
+      "    except (OSError, ValueError, KeyError, TypeError) as error:",
+      "        print(\"No forecast, trying again in a minute:\", error)",
+      "        umbrella.off()",
+      "        dry.off()",
+      "        sleep(60)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Umbrella light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "blue" },
+      { "ref": "D2", "kind": "led", "value": "yellow" }
+    ],
+    "nets": [
+      { "name": "P1", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "L1", "pins": ["R1.2", "D1.A"] },
+      { "name": "P2", "pins": ["U1.GP27", "R2.1"] },
+      { "name": "L2", "pins": ["R2.2", "D2.A"] },
+      { "name": "GND", "pins": ["U1.GND", "D1.K", "D2.K"] }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Morse messenger",
+  "about": "Type a message on your computer. The Arduino beeps and flashes it in Morse code.",
+  "boards": ["ARDUINO-UNO", "ARDUINO-NANO"],
+  "notes": [
+    "Open the Serial Monitor at 9600 baud, type a message and send it.",
+    "A PN2222A and a P2N2222A have their legs in opposite order. Check which one is printed on yours."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "const int BUZZER = 7;",
+      "const int LED = 8;",
+      "const int DOT = 120;  // milliseconds: smaller is faster",
+      "",
+      "const char* LETTERS[] = {",
+      "  \".-\", \"-...\", \"-.-.\", \"-..\", \".\", \"..-.\", \"--.\", \"....\", \"..\", \".---\", \"-.-\", \".-..\", \"--\",",
+      "  \"-.\", \"---\", \".--.\", \"--.-\", \".-.\", \"...\", \"-\", \"..-\", \"...-\", \".--\", \"-..-\", \"-.--\", \"--..\"",
+      "};",
+      "const char* DIGITS[] = {",
+      "  \"-----\", \".----\", \"..---\", \"...--\", \"....-\", \".....\", \"-....\", \"--...\", \"---..\", \"----.\"",
+      "};",
+      "",
+      "void setup() {",
+      "  Serial.begin(9600);",
+      "  pinMode(BUZZER, OUTPUT);",
+      "  pinMode(LED, OUTPUT);",
+      "  Serial.println(\"Type a message.\");",
+      "}",
+      "",
+      "void send(const char* code) {",
+      "  for (; *code; code++) {",
+      "    digitalWrite(BUZZER, HIGH);",
+      "    digitalWrite(LED, HIGH);",
+      "    delay(*code == '.' ? DOT : 3 * DOT);",
+      "    digitalWrite(BUZZER, LOW);",
+      "    digitalWrite(LED, LOW);",
+      "    delay(DOT);",
+      "  }",
+      "  delay(2 * DOT);",
+      "}",
+      "",
+      "void loop() {",
+      "  if (!Serial.available()) return;",
+      "  char c = toupper(Serial.read());",
+      "  if (c >= 'A' && c <= 'Z') send(LETTERS[c - 'A']);",
+      "  else if (c >= '0' && c <= '9') send(DIGITS[c - '0']);",
+      "  else if (c == ' ') delay(4 * DOT);",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Morse messenger",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "ARDUINO-UNO" },
+      { "ref": "Q1", "kind": "ic", "part": "PN2222A" },
+      { "ref": "R1", "kind": "resistor", "value": "1k" },
+      { "ref": "BZ1", "kind": "ic", "part": "AI-1223-TWT-5V-2-R" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "yellow" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "BZ1.+"] },
+      { "name": "BUZZER", "pins": ["U1.D7", "R1.1"] },
+      { "name": "BASE", "pins": ["R1.2", "Q1.B"] },
+      { "name": "BUZZ", "pins": ["BZ1.-", "Q1.C"] },
+      { "name": "LIGHT", "pins": ["U1.D8", "R2.1"] },
+      { "name": "LED", "pins": ["R2.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "Q1.E", "D1.K"] }
+    ]
+  }
+}

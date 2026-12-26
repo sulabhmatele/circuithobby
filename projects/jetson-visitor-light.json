@@ -1,0 +1,65 @@
+{
+  "name": "Jetson visitor light",
+  "about": "A webcam watches the room, and the light comes on when the Jetson sees a person. Nothing leaves the Jetson.",
+  "notes": [
+    "You also need a USB webcam, plugged into the Jetson and not on the breadboard.",
+    "It looks for a whole standing person, so place the camera a few metres away. It sometimes misses one, or takes something else for a person.",
+    "If cv2 is missing: sudo apt install python3-opencv",
+    "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If an LED stays dark, start with this."
+  ],
+  "links": [
+    { "title": "NVIDIA forum: GPIO output on JetPack 6", "url": "https://forums.developer.nvidia.com/t/failed-to-setup-jetson-orin-nano-gpio-output-in-jetpack-6-x/313701" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import time",
+      "import cv2",
+      "import Jetson.GPIO as GPIO",
+      "",
+      "LED = 7  # the number of the pin on the header",
+      "STAY_ON = 10  # seconds after the last person was seen",
+      "",
+      "finder = cv2.HOGDescriptor()",
+      "finder.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())",
+      "camera = cv2.VideoCapture(0)",
+      "",
+      "GPIO.setmode(GPIO.BOARD)",
+      "GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)",
+      "seen = None",
+      "try:",
+      "    while True:",
+      "        ok, picture = camera.read()",
+      "        if not ok:",
+      "            print(\"No picture. Is the webcam plugged in?\")",
+      "            time.sleep(2)",
+      "            continue",
+      "        people, _ = finder.detectMultiScale(cv2.resize(picture, (640, 480)), winStride=(8, 8))",
+      "        if len(people):",
+      "            seen = time.monotonic()",
+      "        GPIO.output(LED, seen is not None and time.monotonic() - seen < STAY_ON)",
+      "finally:",
+      "    camera.release()",
+      "    GPIO.cleanup()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Jetson visitor light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "100k" },
+      { "ref": "D1", "kind": "led", "value": "white" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "R1.1"] },
+      { "name": "LED1", "pins": ["R1.2", "D1.A"] },
+      { "name": "DRAIN1", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GATE1", "pins": ["U1.GPIO09", "Q1.G", "R2.2"] },
+      { "name": "GND", "pins": ["U1.GND", "Q1.S", "R2.1"] }
+    ]
+  }
+}

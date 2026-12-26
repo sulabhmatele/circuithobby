@@ -96,7 +96,7 @@ measured it again.
 AI is used for reading photos, for planning a project from your words, for ideas, and
 for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
-- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
+- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 21
   circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
   program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.

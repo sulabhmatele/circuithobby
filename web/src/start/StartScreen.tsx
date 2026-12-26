@@ -17,7 +17,7 @@ interface Props {
 }
 
 // Shown here, one of each kind; the rest are a page further.
-const SHOWN = ['first-light', 'pi-traffic-light', 'night-light', 'arduino-thermometer', 'pico-dimmer', 'pi-reaction-game'];
+const SHOWN = ['first-light', 'pocket-organ', 'tea-light', 'memory-game', 'umbrella-light', 'jetson-visitor-light'];
 
 // The first screen: say what you want to make. Under it, projects that need no AI, and a way in for a
 // circuit someone already has.
