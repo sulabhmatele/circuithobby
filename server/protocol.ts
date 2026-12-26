@@ -7,6 +7,8 @@ import type { Circuit } from '../core/src/circuit.ts';
 
 export interface ReadStatus {
   ready: boolean;
+  // Someone without a key can ask for a sketch of their idea (/api/taste).
+  taste?: true;
   // Only on a site that someone runs on their own computer, and only for them: whether the Claude Code
   // there can be used. With 'ready' it is used, and no key is.
   claudeCode?: ClaudeCodeState;
@@ -137,6 +139,18 @@ export interface FaultAnswer {
 
 export type HelpAnswer = { parts: FoundPart[]; unclear: string[] } | { ideas: Idea[] } | { fault: FaultAnswer };
 export type HelpLine = HelpAnswer | { error: PlanError };
+
+// And at /api/taste, without a key: what someone wants to make, in a few words, which gets a short sketch
+// of it (taste.ts). ready: the ready project that comes closest.
+export interface Taste {
+  title: string;
+  how: string;
+  parts: string[];
+  ready?: string;
+}
+// limit: today's free answers are used up. not-this: it isn't something to build with electronics.
+export type TasteError = 'off' | 'limit' | 'busy' | 'bad-request' | 'not-this' | 'failed';
+export type TasteAnswer = { taste: Taste } | { error: TasteError };
 
 // And at /api/links: a share code, which gets a short name. The short link is /s/ and that name.
 // With `post`, the circuit is shown on the community page too, under that title.

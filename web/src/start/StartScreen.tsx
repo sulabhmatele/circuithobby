@@ -9,6 +9,7 @@ import type { Project } from '../projects/projects.ts';
 import { ConnectFirst } from './ConnectFirst.tsx';
 import { Demo } from './Demo.tsx';
 import { SchematicDrop } from './SchematicDrop.tsx';
+import { TasteBox } from './Taste.tsx';
 
 interface Props {
   onPlan: (plan: Plan) => void;
@@ -27,7 +28,7 @@ const SHOWN = ['first-light', 'pi-traffic-light', 'night-light', 'arduino-thermo
 // circuit someone already has.
 export function StartScreen({ onPlan, onProject, onProjects, onFiles, onDraw, onParts, imageError }: Props) {
   const shown = SHOWN.flatMap((id) => projects.find((p) => p.id === id) ?? []);
-  const { ready } = useAi();
+  const { ready, site } = useAi();
   const readyOnes = useRef<HTMLElement>(null);
   return (
     <main className="home">
@@ -36,7 +37,10 @@ export function StartScreen({ onPlan, onProject, onProjects, onFiles, onDraw, on
           <h1>Say it. Shop for it. Build it.</h1>
           <p>Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire goes.</p>
           {ready === 'none' ? (
-            <ConnectFirst onReady={() => readyOnes.current?.scrollIntoView({ behavior: 'smooth' })} />
+            <>
+              <ConnectFirst onReady={() => readyOnes.current?.scrollIntoView({ behavior: 'smooth' })} />
+              {site?.taste && <TasteBox projects={projects} onProject={onProject} />}
+            </>
           ) : (
             <img src="/projects/night-light.webp" alt="A finished night light on a breadboard, as the 3D guide shows it" width={960} height={640} />
           )}
