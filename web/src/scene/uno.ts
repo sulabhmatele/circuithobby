@@ -104,7 +104,7 @@ export function buildUno(
     width * px,
     (ctx, ink) => {
     const at = (u: number, v: number) => [u * px, v * px] as const;
-    ctx.fillStyle = ink('#07626d');
+    ctx.fillStyle = ink('#128a96');
     ctx.fillRect(0, 0, length * px, width * px);
     // A ring of gold round each mounting hole.
     ctx.fillStyle = ink('#f0c65a');
@@ -153,7 +153,7 @@ export function buildUno(
     { linear: true },
   );
   const face = mat(0xffffff, { map: print, roughness: 0.55 });
-  const edge = mat(0x05444c, { roughness: 0.6 });
+  const edge = mat(0x0c6470, { roughness: 0.6 });
   const pcb = new THREE.Mesh(kit.track(new THREE.ExtrudeGeometry(outline, { depth: UNO_THICK, bevelEnabled: false, curveSegments: 24 })), [face, edge]);
   // The shape is drawn in u and v: lying flat, its y has to point along +z, so it is turned
   // a quarter about x and its depth then rises from the underside.
@@ -169,7 +169,7 @@ export function buildUno(
     length * px,
     width * px,
     (ctx, ink) => {
-      ctx.fillStyle = ink('#07626d');
+      ctx.fillStyle = ink('#128a96');
       ctx.fillRect(0, 0, length * px, width * px);
       ctx.fillStyle = ink('#f0c65a');
       for (const [u, v] of HOLES) {
