@@ -1,0 +1,75 @@
+/* The example beside the headline, and the card that asks to connect an AI first. */
+.demo { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px rgba(20, 24, 43, 0.45); }
+.demo header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 14px; }
+.demo h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.demo-tag { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--text-2); font-size: 13px; font-weight: 600; }
+.demo-stage { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; aspect-ratio: 3 / 2; padding: 22px 28px; overflow: hidden; background: var(--bg); box-sizing: border-box; animation: demo-in 0.5s ease-out; }
+@keyframes demo-in { from { opacity: 0; } }
+.demo-stage p { margin: 0; }
+.demo-stage :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.demo-label { font-size: 15px; font-weight: 700; }
+.demo-you { position: relative; min-height: 1.45em; padding: 14px 18px; border-radius: 16px; background: var(--card); font-size: 19px; line-height: 1.45; }
+.demo-whole { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-typing]::after { content: ''; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--accent); }
+.demo-have { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-have li { padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.demo-have li, .demo-list li { opacity: 0; transform: translateY(6px); transition: opacity 0.45s, transform 0.45s; }
+.demo-have li[data-in], .demo-list li[data-in] { opacity: 1; transform: none; }
+.demo-plan { display: flex; flex-direction: column; gap: 18px; font-size: 20px; font-weight: 600; }
+.demo-plan li, .demo-list li { display: flex; align-items: center; gap: 12px; }
+.demo-plan li { transition: opacity 0.4s; }
+.demo-plan li[data-state='later'] { opacity: 0.35; }
+.demo-mark { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--line-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.demo-mark[data-done] { stroke: #2f9e5b; }
+.demo-plan li[data-state='now'] .demo-mark { stroke: var(--accent); stroke-dasharray: 34 17; animation: demo-turn 1.4s linear infinite; }
+@keyframes demo-turn { to { transform: rotate(1turn); } }
+.demo-list { display: flex; flex-direction: column; gap: 4px; }
+.demo-list li { padding: 8px 14px; border-radius: 12px; background: var(--card); font-size: 16px; }
+.demo-list span { flex: 1; font-weight: 600; }
+.demo-list em { font-style: normal; font-size: 14px; color: var(--text-2); }
+.demo-ai { padding: 14px 18px; border-radius: 16px; background: var(--accent-soft); font-size: 17px; line-height: 1.5; animation: demo-in 0.4s; }
+.demo-ai strong { display: block; color: var(--accent-text); font-size: 14px; }
+.demo-stage[data-kind='build'] { gap: 0; padding: 0; }
+/* Low enough in its frame that the holes at the front of the board stay in it. */
+.demo-stage img { flex: 1; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 85%; }
+.demo-step { display: flex; flex-direction: column; gap: 2px; padding: 12px 22px; background: var(--accent-soft); font-size: 16px; line-height: 1.4; }
+.demo-step strong { font-family: var(--head); font-size: 19px; }
+.demo-bar { display: flex; gap: 4px; padding: 14px 22px 0; }
+.demo-bar i { flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.demo-bar b { display: block; height: 100%; background: var(--accent); }
+.demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 0 22px; }
+.demo-foot p { display: flex; flex-direction: column; margin: 0; font-weight: 600; line-height: 1.35; }
+.demo-foot p span { color: var(--text-2); font-size: 13px; font-weight: 400; }
+.demo-keys { display: flex; flex: none; }
+.demo-keys button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--text); }
+.demo-keys button:hover:not(:disabled) { background: var(--soft); }
+.demo-keys button:disabled { opacity: 0.3; }
+.demo-keys svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.demo-written { margin: 0; padding: 6px 22px 18px; color: var(--text-2); font-size: 14px; }
+
+.connect-first { display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }
+.home .connect-first ol { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.connect-first li { display: flex; gap: 12px; font-size: 17px; line-height: 1.4; }
+.connect-first li > b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--text-2); font-size: 14px; }
+.connect-first li[data-now] > b { background: var(--accent); color: var(--on-accent); }
+.connect-first li:not([data-now]) { color: var(--text-2); }
+.connect-first li strong { display: block; }
+.connect-first .btn { min-height: 54px; border-radius: 14px; font-size: 18px; font-weight: 700; }
+.home .connect-first p { max-width: none; font-size: 15px; }
+.connect-first p button { padding: 4px 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.connect-wait { min-height: 420px; border-radius: 24px; background: var(--card); }
+@media (max-width: 559px) {
+  .demo header { padding: 16px 16px 12px; }
+  .demo h2 { font-size: 18px; }
+  .demo-stage { aspect-ratio: auto; height: 330px; padding: 16px; }
+  .demo-you { font-size: 17px; }
+  .demo-ai { font-size: 16px; }
+  .demo-bar { padding-inline: 16px; }
+  .demo-foot { padding: 8px 6px 0 16px; }
+  .demo-written { padding-inline: 16px; }
+  .demo-step { padding: 10px 16px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-stage, .demo-ai, .demo-mark { animation: none !important; }
+  .demo-have li, .demo-list li { transition: none; }
+}
