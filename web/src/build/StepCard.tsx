@@ -7,12 +7,6 @@ import { FinishTick } from '../FinishTick.tsx';
 import { CreditLine } from './CreditLine.tsx';
 import { FaultList } from './FaultList.tsx';
 import { PartIcon } from './PartIcon.tsx';
-import { useUpright } from '../phone.ts';
-import { edgesOf, RailPicker, rowsDown } from './RailPicker.tsx';
-import type { BoardLook } from './RailPicker.tsx';
-import { WirePicker } from './WirePicker.tsx';
-import type { WireStyle } from '../../../core/src/place.ts';
-import type { FlatChoice } from './WirePicker.tsx';
 
 interface Props {
   steps: BuildStep[];
@@ -21,19 +15,15 @@ interface Props {
   onNext: () => void;
   // The steps go by on their own.
   passing?: boolean;
-  // The student's board, as much as they have said of it. Building starts once they have said
-  // all of what it looks like.
-  board: Partial<BoardLook>;
-  onBoard: (look: BoardLook) => void;
-  // And which wires they build with, and whether flat ones fit.
-  wires: WireStyle;
-  onWires: (wires: WireStyle) => void;
-  flat: FlatChoice;
+  // Opens what their board looks like. Only there while that is still a guess.
+  onEditBoard?: () => void;
   // On the last step: the line of the list of what to check that the board shows the part of.
   pointed?: FaultCheck;
   // Neither is there when the board can't be shown.
   onPoint?: (check: FaultCheck | undefined) => void;
   onPicture?: () => void;
+  // What the project should do now, where the checks can't tell.
+  expect?: string;
   // Asked on the last step: did it work?
   feedback?: ReactNode;
   onNew: () => void;
@@ -47,29 +37,14 @@ const wireKind = (k: KitItem, jumper: string) => (female(k) ? `female-to-male ${
 const colourOf = (k: KitItem) => (k.colour === 'other' ? 'Other colour' : k.colour![0].toUpperCase() + k.colour!.slice(1));
 const kitLabel = (k: KitItem) => (k.kind !== 'wire' ? k.label : `${colourOf(k)} ${wireKind(k, 'wire')}`);
 
-// One step, read the way a flat-pack manual is read: the big number, the part you need
-// in your hand, where it goes, and as few words as possible.
-export function StepCard({ steps, index, onBack, onNext, passing = false, board, onBoard, wires, onWires, flat, pointed, onPoint, onPicture, feedback, onNew }: Props) {
+// One step: what to pick up, where it goes, and as few words as possible. The list of parts comes before
+// the first one and isn't counted.
+export function StepCard({ steps, index, onBack, onNext, passing = false, onEditBoard, pointed, onPoint, onPicture, expect, feedback, onNew }: Props) {
   const step = steps[index];
-  const { rails, lettering } = board;
-  const ready = !!rails && !!lettering;
   const groups = groupOrder(steps);
   const currentGroup = groups.indexOf(step.group);
   const last = index === steps.length - 1;
-  // Going on before the board is told: the picker comes into view and says what it still needs,
-  // and the keys go to the first question left.
-  const [nudge, setNudge] = useState(0);
-  const showPicker = () => {
-    setNudge((n) => n + 1);
-    const picker = document.querySelector('.rails-pick');
-    picker?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    picker?.querySelector<HTMLButtonElement>('.edge[data-open] button')?.focus({ preventScroll: true });
-  };
   const [checked, setChecked] = useState<Record<string, boolean>>({});
-  // A phone asks about the board on a screen of its own, before the parts.
-  const upright = useUpright();
-  const [told, setTold] = useState(ready);
-  const asking = index === 0 && upright && !told;
   // The card stays, with its bar and its buttons; what it says is new, from the top.
   const card = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -86,22 +61,21 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
         ))}
       </div>
       <div className="progress" aria-hidden="true">
-        <div style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
+        <div style={{ width: `${(index / (steps.length - 1)) * 100}%` }} />
       </div>
 
       <Fragment key={index}>
       <div className="step-head">
         {step.finish ? (
           <FinishTick />
-        ) : (
-          <div className="step-num" aria-label={`Step ${index + 1} of ${steps.length}`}>
-            {index + 1}
-            <span>/{steps.length}</span>
+        ) : index > 0 && (
+          <div className="step-num" aria-label={`Step ${index} of ${steps.length - 1}`}>
+            Step {index} <span>of {steps.length - 1}</span>
           </div>
         )}
         <div>
-          <h1 className="title">{asking ? 'Your breadboard' : step.title}</h1>
-          <div className="detail">{asking ? 'So the pictures look like yours' : step.detail}</div>
+          <h1 className="title">{step.title}</h1>
+          <div className="detail">{step.detail}</div>
         </div>
       </div>
 
@@ -131,21 +105,12 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
         )}
       </div>
 
-      {index === 0 && (asking || !upright) && (
-        <>
-          <RailPicker chosen={board} onChoose={onBoard} nudge={nudge} />
-          <WirePicker chosen={wires} onChoose={onWires} flat={flat} />
-        </>
+      {index === 1 && onEditBoard && (
+        <p className="board-guess">
+          This shows the most common breadboard. <button onClick={onEditBoard}>Mine looks different</button>
+        </p>
       )}
-      {index === 0 && upright && !asking && rails && lettering && (
-        <button className="board-told" onClick={() => setTold(false)}>
-          <span>
-            {edgesOf(rails).top === 'red' ? 'Red' : 'Blue'} at the top edge, {edgesOf(rails).bottom} at the bottom, rows {rowsDown(lettering)} from the top. {wires === 'flat' ? 'Flat' : 'Jumper'} wires.
-          </span>
-          <span className="board-change">Change</span>
-        </button>
-      )}
-      {step.kit && !asking && (
+      {step.kit && (
         <ul className="kit">
           {step.kit.map((k) => (
             <li key={k.kind + k.label + (k.colour ?? '')}>
@@ -188,9 +153,9 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
       )}
       {step.finish && (
         <div className="finish">
-          {step.finish.see.length > 0 ? step.finish.see.map((x) => <p key={x} className="finish-see">{x}</p>) : <p className="finish-see">Compare it with what your lab sheet says.</p>}
+          {step.finish.see.length > 0 ? step.finish.see.map((x) => <p key={x} className="finish-see">{x}</p>) : <p className="finish-see">{expect ?? 'See if it does what you built it for.'}</p>}
           <FaultList
-            title={step.finish.see.length > 0 ? "It doesn't do that?" : "It doesn't work?"}
+            title="Go over the wiring once more"
             checks={step.finish.checks}
             checked={checked}
             onCheck={(text, on) => setChecked({ ...checked, [text]: on })}
@@ -209,10 +174,10 @@ export function StepCard({ steps, index, onBack, onNext, passing = false, board,
       </Fragment>
       <div className="actions">
         <button className="btn back" onClick={onBack} disabled={index === 0}>
-          Back
+          {index === 1 ? 'Parts' : 'Back'}
         </button>
-        <button className="btn next" onClick={!ready ? showPicker : asking ? () => setTold(true) : last ? onNew : onNext}>
-          {last ? 'Make something else' : asking ? 'Next' : !ready ? 'Set up your board' : index === 0 ? 'Start building' : 'Next'}
+        <button className="btn next" onClick={last ? onNew : onNext}>
+          {last ? 'Make something else' : index === 0 ? 'Start building' : 'Next'}
         </button>
       </div>
     </section>

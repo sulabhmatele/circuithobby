@@ -1,0 +1,58 @@
+/* Connecting an AI: the setup itself, the button in the top bar and the sheet it opens. */
+.keys, .keys-add { display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.5; }
+.keys p, .keys ul, .keys ol, .keys h3 { margin: 0; }
+.keys ul, .keys ol { padding-left: 20px; }
+.keys li + li { margin-top: 6px; }
+.keys h3 { font-size: 15px; font-weight: 600; }
+.keys a, .keys-link { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.keys-link { padding: 0; border: 0; background: none; font: inherit; text-align: left; }
+.keys .field-error { margin: 0; font-size: 14px; }
+.keys :is(input:not([type='radio']), select) { flex: 1; width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--text); font-family: inherit; font-size: 16px; }
+.keys :is(input:not([type='radio']), select):focus { outline: 2px solid var(--accent); border-color: transparent; }
+.keys-go { flex: none !important; min-height: 48px; font-weight: 600; }
+.keys .btn:not(.next):disabled { color: var(--text-2); opacity: 0.7; }
+.keys-row { display: flex; gap: 8px; }
+.keys-row .btn { flex: none; min-width: 76px; }
+.keys-field { display: flex; flex-direction: column; gap: 6px; }
+.keys-field > span { font-weight: 600; font-size: 14px; }
+.keys-or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 14px; }
+.keys-or::before, .keys-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.keys-keep { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.keys-keep legend { margin-bottom: 6px; padding: 0; font-weight: 600; font-size: 14px; }
+.keys-keep label { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line-2); border-radius: 10px; font-weight: 600; line-height: 1.35; cursor: pointer; }
+.keys-keep label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.keys-keep label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.keys-keep input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.keys-keep small, .keys-on small { display: block; margin-top: 2px; color: var(--text-2); font-size: 13px; font-weight: 400; }
+.keys-promise { display: flex; gap: 10px; padding: 12px; border-radius: 10px; background: var(--soft); font-size: 14px; }
+.keys-promise svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.keys-on { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line-2); border-radius: 10px; }
+.keys-on > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.keys-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #2f9e5b; }
+.keys-more summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
+.keys-more > :not(summary) { margin-top: 8px; }
+.keys-local { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--line-2); border-radius: 10px; }
+.keys-local code { padding: 2px 6px; border-radius: 6px; background: var(--soft); font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+
+.key-button { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.key-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.key-button[data-on] svg { color: #2f9e5b; }
+.key-sheet { width: min(480px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); margin: auto; padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--text); overscroll-behavior: contain; }
+.key-sheet::backdrop { background: rgba(22, 25, 29, 0.5); }
+.key-sheet-in { padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); }
+.key-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.key-sheet-head h2 { margin: 0; font-size: 21px; font-weight: 700; }
+.key-sheet-head button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--text-2); }
+.key-sheet-head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html:has(.key-sheet[open]) { overflow: hidden; }
+@media (max-width: 600px) {
+  .key-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .key-button { padding: 0 12px; }
+}
+@media (max-width: 380px) {
+  .keys-keep { grid-template-columns: 1fr; }
+}
+.keys-local ol { margin: 0; }
+.keys-local code { white-space: normal; overflow-wrap: anywhere; }
+.keys-plans > .keys-go { width: 100%; }
+.keys optgroup { font-weight: 600; }

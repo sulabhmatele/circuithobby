@@ -69,15 +69,14 @@ test('the README, the About page and llms.txt say how many parts there are', () 
 
 test('the start page as plain HTML says what the app says', () => {
   const page = plain(repoFile('web/index.html'));
-  const app = ['web/src/start/StartScreen.tsx', 'web/src/start/HowItWorks.tsx', 'web/src/Footer.tsx'].map(repoFile).join('\n');
+  const app = ['web/src/start/StartScreen.tsx', 'web/src/Footer.tsx'].map(repoFile).join('\n');
   const said = [
     ...[...app.matchAll(/\bd: '([^']+)'/g)].map((m) => m[1]),
     ...[...app.matchAll(/<p>([^<{]+)<\/p>/g)].map((m) => m[1]),
-    'Got parts?',
-    'Make something.',
+    'Say it. Shop for it. Build it.',
     'Includes work by Sulabh, https://github.com/sulabhmatele',
   ];
-  assert.ok(said.length >= 7, said.join(' | '));
+  assert.ok(said.length >= 6, said.join(' | '));
   for (const s of said) assert.ok(page.includes(plain(s)), `index.html doesn't say: ${s}`);
   const title = /START_TITLE = '([^']+)'/.exec(repoFile('web/src/App.tsx'))![1];
   assert.ok(repoFile('web/index.html').includes(`<title>${title}</title>`), `index.html's title isn't: ${title}`);

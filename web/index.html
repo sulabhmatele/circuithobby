@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F6F5FA" />
+    <meta name="theme-color" content="#EEF1F6" />
     <script>
       // Before anything is drawn: light, or dark if the visitor picked it (src/theme.ts).
       (function () {
@@ -46,12 +46,12 @@
       );
     </script>
     <style>
-      html { background: #f6f5fa; }
-      html[data-theme='dark'] { background: #121517; }
+      html { background: #eef1f6; }
+      html[data-theme='dark'] { background: #0f1222; }
       /* The page as plain text, until the app replaces it. It shows only if the app still hasn't
          started after 4 seconds, so that a first visit, which takes about a second, never sees it
          flash; and at once where JavaScript is off (below). */
-      .plain { max-width: 640px; margin: 0 auto; padding: 48px 20px; color: #16191d; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; opacity: 0; animation: plain-in 0.2s 4s forwards; }
+      .plain { max-width: 640px; margin: 0 auto; padding: 48px 20px; color: #14182b; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; opacity: 0; animation: plain-in 0.2s 4s forwards; }
       html[data-theme='dark'] .plain { color: #eceeec; }
       .plain a { color: #5b3fc4; }
       html[data-theme='dark'] .plain a { color: #ab97ff; }
@@ -62,20 +62,20 @@
         .plain { opacity: 1; animation: none; }
       </style>
     </noscript>
-    <title>CircuitHobbyHub: Make Something with the Parts You Have</title>
-    <meta name="description" content="Pick a project for your Raspberry Pi, Jetson, Arduino or Pico, describe your own, or draw a circuit. It is checked, tried out and built on a breadboard step by step. Free and open source." />
+    <title>CircuitHobbyHub: Describe It, Shop for It, Build It</title>
+    <meta name="description" content="Describe an electronics project in your own words, get the shopping list, and build it on a breadboard with a 3D guide. For Raspberry Pi, Jetson, Arduino, Pico and plain parts. Free and open source." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- The preview when the link is shared. The build gives the picture its whole
          address if it knows the site's (SITE_URL, build-pages.ts). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CircuitHobbyHub" />
-    <meta property="og:title" content="CircuitHobbyHub: Got parts? Make something." />
-    <meta property="og:description" content="Projects for the parts you have, checked, tried out and built on a breadboard step by step. Free and open source." />
+    <meta property="og:title" content="CircuitHobbyHub: Say it. Shop for it. Build it." />
+    <meta property="og:description" content="Describe a project, get the shopping list, and build it on a breadboard with a 3D guide. Free and open source." />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CircuitHobbyHub: Got parts? Make something. A breadboard with a Raspberry Pi circuit on it" />
+    <meta property="og:image:alt" content="CircuitHobbyHub: Say it. Shop for it. Build it. A breadboard with a Raspberry Pi circuit on it" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- What the site is, for search engines and AI assistants (schema.org). -->
     <script type="application/ld+json">
@@ -83,7 +83,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "CircuitHobbyHub",
-        "description": "Helps you make something with the electronic parts you have: ready projects, circuits described in words, drawn or read from a schematic, checked, simulated and laid out on a breadboard step by step in 3D.",
+        "description": "Helps people build electronics projects: they describe what they want, get a shopping list, and place every part and wire on a breadboard with a 3D guide beside the circuit diagram. Ready projects, own drawings and schematics work too.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any (runs in a web browser)",
         "isAccessibleForFree": true,
@@ -99,21 +99,15 @@
     <div id="root">
       <!-- What the start page says, for a reader that doesn't run JavaScript, as search and AI
            crawlers mostly don't. The app replaces it when it starts: keep it in step with
-           StartScreen.tsx, HowItWorks.tsx and Footer.tsx (core/test/library.test.ts checks). -->
+           StartScreen.tsx and Footer.tsx (core/test/library.test.ts checks). -->
       <main class="plain">
-        <h1>CircuitHobbyHub: Got parts? Make something.</h1>
-        <p>Pick a project for the board on your desk, describe your own idea, or draw a circuit. It is checked, tried out and built with you, step by step.</p>
+        <h1>CircuitHobbyHub: Say it. Shop for it. Build it.</h1>
+        <p>Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire goes.</p>
+        <h2>Or build one of these</h2>
         <p>There are ready projects for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano and Arduino, and some that need no board.</p>
-        <h2>How it works</h2>
-        <p>Three steps from an idea to a working circuit.</p>
-        <ol>
-          <li><strong>Start.</strong> Pick a ready project, describe your idea, draw a circuit, or bring a schematic as a photo or a file.</li>
-          <li><strong>Check.</strong> See what is wrong before anything burns, fix it, and try the circuit without any parts.</li>
-          <li><strong>Build.</strong> Place one part at a time. Purple rings show where.</li>
-        </ol>
-        <h2>Start your way</h2>
-        <p>With AI or without. Both go through the same checks.</p>
-        <p>From the parts you have to a working circuit: pick, describe or draw it, check it, try it, build it step by step. Free and open source.</p>
+        <h2>Already have a circuit?</h2>
+        <p>A photo or screenshot (read by AI), or an LTspice, KiCad or SPICE netlist file (no AI). Or draw it.</p>
+        <p>From an idea to a working circuit: say it, shop for it, build it step by step. Free and open source.</p>
         <p>Or try <a href="/examples/first-light">First light</a> · <a href="/examples/led-blinker">LED blinker</a> · <a href="/examples/two-led-flasher">Two-LED flasher</a> · <a href="/examples/arduino-blink">Arduino blink</a></p>
         <p>No breadboard yet? Find mistakes in a schematic first. <a href="/schematic-checker">Schematic check</a></p>
         <p><a href="/parts">Parts</a> · <a href="/about">About CircuitHobbyHub</a> · <a href="https://github.com/sulabhmatele/circuithobby">Source code</a></p>

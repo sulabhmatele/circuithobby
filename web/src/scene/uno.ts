@@ -23,7 +23,7 @@ export const UNO_SOCKET_TOP = UNO_THICK + UNO_HEADER;
 export const UNO_TOP = UNO_THICK + 4.3;
 
 const PWM = new Set(['D3', 'D5', 'D6', 'D9', 'D10', 'D11']);
-const PLASTIC = 0x2a2d3f;
+const PLASTIC = 0x16181f;
 
 export interface UnoPin {
   number: number;
@@ -83,10 +83,10 @@ export function buildUno(
 
   const top = UNO_THICK;
   // Without anything shiny around to reflect, metal looks dark: these are lit as matte.
-  const tin = mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
+  const tin = mat(0xdfe3ea, { metalness: 0.35, roughness: 0.4 });
   const plastic = mat(PLASTIC, { roughness: 0.8 });
   const black = mat(0x050506, { roughness: 1 });
-  const chipMat = mat(0x2c2f42, { roughness: 0.7 });
+  const chipMat = mat(0x1a1c26, { roughness: 0.7 });
 
   // The board, its outline cut at the far end as on the drawing, with its print on top.
   const outline = new THREE.Shape();
@@ -104,10 +104,10 @@ export function buildUno(
     width * px,
     (ctx, ink) => {
     const at = (u: number, v: number) => [u * px, v * px] as const;
-    ctx.fillStyle = ink('#1a7fa3');
+    ctx.fillStyle = ink('#07626d');
     ctx.fillRect(0, 0, length * px, width * px);
     // A ring of gold round each mounting hole.
-    ctx.fillStyle = ink('#e6bd5a');
+    ctx.fillStyle = ink('#f0c65a');
     for (const [u, v] of HOLES) {
       ctx.beginPath();
       ctx.arc(...at(u, v), 0.82 * px, 0, Math.PI * 2);
@@ -153,7 +153,7 @@ export function buildUno(
     { linear: true },
   );
   const face = mat(0xffffff, { map: print, roughness: 0.55 });
-  const edge = mat(0x145f7b, { roughness: 0.6 });
+  const edge = mat(0x05444c, { roughness: 0.6 });
   const pcb = new THREE.Mesh(kit.track(new THREE.ExtrudeGeometry(outline, { depth: UNO_THICK, bevelEnabled: false, curveSegments: 24 })), [face, edge]);
   // The shape is drawn in u and v: lying flat, its y has to point along +z, so it is turned
   // a quarter about x and its depth then rises from the underside.
@@ -169,9 +169,9 @@ export function buildUno(
     length * px,
     width * px,
     (ctx, ink) => {
-      ctx.fillStyle = ink('#1a7fa3');
+      ctx.fillStyle = ink('#07626d');
       ctx.fillRect(0, 0, length * px, width * px);
-      ctx.fillStyle = ink('#e6bd5a');
+      ctx.fillStyle = ink('#f0c65a');
       for (const [u, v] of HOLES) {
         ctx.beginPath();
         ctx.arc(u * px, (width - v) * px, 0.82 * px, 0, Math.PI * 2);
@@ -271,7 +271,7 @@ export function buildUno(
   g.add(barrel);
 
   // The ATmega328P: a socket, the chip in it with its legs along both sides, its notch and name.
-  box(CHIP.length + 1, 0.4, CHIP.width + 0.9, mat(0x2d2f33, { roughness: 0.8 }), CHIP.u, top, CHIP.v);
+  box(CHIP.length + 1, 0.4, CHIP.width + 0.9, mat(0x1c1e26, { roughness: 0.8 }), CHIP.u, top, CHIP.v);
   box(CHIP.length, 0.6, CHIP.width, chipMat, CHIP.u, top + 0.4, CHIP.v);
   const legGeo = kit.track(new THREE.BoxGeometry(0.26, 0.42, 0.22));
   for (let i = 0; i < 14; i++) {

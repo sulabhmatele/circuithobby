@@ -1,12 +1,12 @@
-/* Lab notebook identity: calm neutral paper, white cards, one accent (the purple of a hobby circuit board) used only
-   for "do this now": the target rings and the Next button. Red/blue stay for rails,
-   amber for "not sure", red for errors. Monospace only for values and hole names. */
+/* A dark ink frame, a cool light page and white cards. One accent, purple, only for "do this now": the
+   target rings and the Next button. Red/blue stay for rails, amber for "not sure" and for what is lit, red
+   for errors. Monospace only for values and hole names. The frame and the pages are in look.css. */
 :root {
-  --bg: #f6f5fa;
+  --bg: #eef1f6;
   --card: #ffffff;
-  --text: #16191d;
-  --text-2: #5c6168;
-  --line: #e2e4e0;
+  --text: #14182b;
+  --text-2: #555d72;
+  --line: #dbe0ea;
   --accent: #5b3fc4;
   --accent-soft: #eeeafb;
   --on-accent: #ffffff;
@@ -14,12 +14,12 @@
   --rail-minus: #2f6fd6;
   --unsure: #e0a100;
   --error: #c62828;
-  --ink: #16191d;
-  --nav: #41474e;
-  --line-2: #cfd3cc;
-  --faint: #9aa098;
-  --off: #c6cac3;
-  --soft: #ebedea;
+  --ink: #14182b;
+  --nav: #3d455c;
+  --line-2: #c5ccda;
+  --faint: #8d95a8;
+  --off: #c2c8d5;
+  --soft: #e8ecf3;
   /* The blinking logo's LED (LitLogo): off, lit and the glow around it. */
   --led-off: #5a3300;
   --led-lit: #f59e0b;
@@ -28,8 +28,8 @@
   --sheet: #ffffff;
   --dot: rgba(22, 25, 29, 0.1);
   /* Behind the 3D: light enough that black parts stand out. */
-  --stage: #ffffff;
-  --fold: #d9dcd5;
+  --stage: #d9dde4;
+  --fold: #d5dbe6;
   --accent-text: #43298f;
   --accent-line: #d9d1f3;
   --warn-soft: #fdf3d6;
@@ -55,21 +55,22 @@
   /* On a photo of paper, whatever the theme. */
   --on-photo: #5b3fc4;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --radius: 12px;
+  --radius: 16px;
   --side: 20px;
   --top-h: 64px;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --head: 'Bricolage Grotesque Variable', var(--sans);
+  --sans: 'Figtree Variable', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   /* A browser that darkens light pages by itself leaves this one as the visitor wants it. */
   color-scheme: only light;
 }
 /* The dark theme (theme.ts). The board stays off-white, like the real one. */
 :root[data-theme='dark'] {
-  --bg: #121517;
-  --card: #1c2124;
-  --text: #eceeec;
-  --text-2: #a7adb2;
-  --line: #333a3e;
+  --bg: #0f1222;
+  --card: #1a1e33;
+  --text: #edeff7;
+  --text-2: #a6adc3;
+  --line: #2c3250;
   --accent: #ab97ff;
   --accent-soft: #2a2348;
   --on-accent: #170b3d;
@@ -77,20 +78,20 @@
   --rail-minus: #6b9ff2;
   --unsure: #e8b02a;
   --error: #ff8f86;
-  --ink: #eceeec;
-  --nav: #c5cacd;
-  --line-2: #4a5257;
-  --faint: #757d82;
-  --off: #4f575c;
-  --soft: #2b3236;
+  --ink: #edeff7;
+  --nav: #c3c8da;
+  --line-2: #434b70;
+  --faint: #747c98;
+  --off: #4d5574;
+  --soft: #262c47;
   --led-off: #6b4413;
   --led-lit: #fbbf24;
   --led-glow: #fbbf24;
   --dot: #343b40;
-  --sheet: #1c2124;
+  --sheet: #1a1e33;
   --dot: rgba(255, 255, 255, 0.07);
-  --stage: #374046;
-  --fold: #3a4247;
+  --stage: #2a2f45;
+  --fold: #39415f;
   --accent-text: #cfc3ff;
   --accent-line: #51447f;
   --warn-soft: #33290f;
@@ -175,28 +176,11 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .share-button:not(:disabled):hover { border-color: var(--accent); }
 .share-box { display: flex; flex-direction: column; gap: 5px; width: 260px; max-width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13px; color: var(--text-2); }
 .share-box input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: 13px var(--mono); color: var(--text); }
-/* After a share: the link, and a way to post the circuit to the community. */
+/* After a share: the link. */
 .share-panel { width: 300px; gap: 8px; box-shadow: 0 10px 28px rgba(22, 25, 29, 0.14); }
 .share-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--text); }
 .share-close { display: grid; place-items: center; width: 26px; height: 26px; margin: -4px -6px -4px 0; border: 0; border-radius: 8px; background: none; color: var(--text-2); }
 .share-close:hover { background: var(--soft); color: var(--text); }
-.share-post { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--accent-text); font-size: 13px; font-weight: 600; }
-.share-post:hover { text-decoration: underline; }
-.share-form { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.share-form label { display: flex; flex-direction: column; gap: 4px; }
-.share-box .share-form input { font-family: inherit; font-size: 14px; }
-.share-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.share-form legend { margin-bottom: 6px; padding: 0; }
-.share-topics { display: flex; flex-wrap: wrap; gap: 5px; }
-.share-topics button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 12.5px; }
-.share-topics button:not(:disabled):hover { border-color: var(--accent); }
-.share-topics button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.share-topics button:disabled { color: var(--off); }
-.share-note { margin: 0; font-size: 12px; line-height: 1.4; }
-.share-why { margin: 0; color: var(--error); line-height: 1.4; }
-.share-form .btn { align-self: flex-end; }
-.share-done { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text); }
-.share-done a { color: var(--accent-text); font-weight: 600; }
 .views button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 13px; color: var(--text-2); }
 .views button[aria-pressed="true"] { background: var(--text); color: var(--card); }
 
@@ -704,20 +688,15 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 
 .theme-button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; color: var(--text-2); }
 .theme-button:hover { background: var(--card); color: var(--text); }
-.app[data-page] .topbar > .theme-button { margin-left: auto; }
 .topbar-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 
-/* Start screen: what the site is for, beside the LED project; on a phone the project comes under it. */
-.start { flex: 1; width: 100%; max-width: 1256px; margin: 0 auto; padding: 0 var(--side) 48px; }
 .gh-star { display: inline-flex; align-items: center; gap: 9px; padding: 8px 15px 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
 .gh-star:hover { border-color: #e0b100; }
 .gh-star-icon { fill: none; stroke: var(--text-2); transition: fill 0.2s, stroke 0.2s, transform 0.2s; }
 .gh-star:hover .gh-star-icon { fill: #f5c518; stroke: #d9a800; transform: rotate(-14deg) scale(1.15); }
 .gh-star-count { margin-left: -3px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .feedback .gh-star { margin-left: auto; }
-.start h1, .gallery h1 { margin: 0; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800; }
-.start h1 { font-size: clamp(38px, 5.2vw, 68px); }
-.start h1 span { display: inline-block; }
+.gallery h1 { margin: 0; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800; }
 .nowrap { white-space: nowrap; }
 .gallery h1 { font-size: 34px; }
 /* A long one scrolls, so that the button under it stays in view. */
@@ -731,149 +710,20 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .sheet-drop { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 22px; font-weight: 800; pointer-events: none; }
 .sch.mini .lit path, .sch.mini .lit rect:not(.scan-box), .sch.mini polyline.lit { stroke: var(--accent); stroke-width: 3; }
 .sch.mini .lit text { fill: var(--accent); }
-.try-it { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 14px; }
-.try-it > summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
-.try-it-in { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
-.try-it h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
-.try-it p { margin: 0; }
-.try-it .field-error { margin: 0; }
-.try-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 5px 0; }
-.try-row select { min-height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
-.try-pick { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.try-pick button { min-height: 38px; padding: 0 12px; border: 0; background: none; color: var(--text-2); font: inherit; }
-.try-pick button + button { border-left: 1px solid var(--line); }
-.try-pick button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
-.try-it table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.try-it :is(th, td) { padding: 6px 0 6px 10px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; vertical-align: top; }
-.try-it :is(th, td):first-child { padding-left: 0; text-align: left; overflow-wrap: anywhere; }
-.try-it thead th { border-top: 0; font-size: 12px; color: var(--text-2); }
-.try-it td.none { color: var(--text-2); }
-.try-lit { font-weight: 600; }
-.try-lit[data-lit='too much'] { color: var(--error); }
-@media (pointer: coarse) { .try-row select, .try-pick button, .try-it > summary { min-height: 44px; } }
-/* The two ways to use the site, beside each other or, on a phone, one above the other. */
-.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.mode { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.mode h2 { margin: 0; font-size: 18px; font-weight: 700; }
-.mode p { margin: 0; flex: 1; font-size: 14px; line-height: 1.45; color: var(--text-2); }
-.mode-go { display: flex; flex-wrap: wrap; gap: 8px; }
-.mode-go .btn { padding-inline: 14px; font-size: 15px; font-weight: 600; flex: 1 1 auto; white-space: nowrap; }
-.boards { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.boards h2 { margin: 0; font-size: 15px; font-weight: 700; }
-@media (max-width: 640px) { .modes { grid-template-columns: minmax(0, 1fr); gap: 10px; } .mode { padding: 14px; } }
 /* The ready projects, and the parts someone has. */
-.projects { max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
 .have { display: flex; flex-wrap: wrap; gap: 8px; }
 .have button { min-height: 40px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
 .have button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .credit-line { margin: 14px 0 0; font-size: 14px; color: var(--text-2); }
 .credit-line button { border: 0; background: none; padding: 6px 0; color: var(--accent-text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .have-now button { border: 0; background: none; padding: 6px 4px; color: var(--accent-text); font: inherit; text-decoration: underline; }
-.project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.project-list > li { display: grid; min-width: 0; }
-.project { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; }
-.project h2 { margin: 0; font-size: 17px; }
-.project p { margin: 0; font-size: 14px; line-height: 1.45; }
-.project > .btn { flex: none; margin-top: auto; }
-.project-ready { font-weight: 600; color: var(--accent-text); }
-.project-needs { color: var(--warn-text); }
-.project-board { font-size: 14px; }
-.project-board select { min-height: 38px; margin-left: 4px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
-.project .fold { font-size: 14px; }
-.project .fold ul { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
-.project .fold p { margin: 8px 0; }
-.project h3 { margin: 0; font-size: 14px; }
-@media (pointer: coarse) { .have button, .have-now button, .project-board select { min-height: 44px; } }
-.make { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 var(--side) 40px; }
-.make-panel { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
-.make-panel p, .make-panel ul { margin: 0; }
-.make-panel ul { padding-left: 20px; }
-.make-panel li + li { margin-top: 4px; }
-.make-panel h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-.make-panel li, .make-panel p { line-height: 1.5; overflow-wrap: anywhere; }
-.make-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-.make-input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--text); font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.45; resize: vertical; }
-.make-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-.make-ideas { display: flex; flex-wrap: wrap; gap: 8px; }
-.make-ideas .btn { text-align: left; }
-.make-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .make-photo { position: relative; }
 .make-photo img { display: block; width: 84px; height: 84px; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; }
 .make-photo button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--card); color: var(--text); font-size: 18px; line-height: 1; }
-.make-go { flex: none; }
-.make-go:disabled { opacity: 0.5; }
-.key-panel { border-top: 1px solid var(--line); padding-top: 14px; font-size: 15px; }
-.key-panel[data-has] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.claude-code-steps { margin: 8px 0 10px; padding-left: 22px; line-height: 1.6; }
-.claude-code-steps code { white-space: nowrap; padding: 2px 6px; border-radius: 6px; background: var(--bg); font-family: var(--mono); font-size: 14px; }
-.key-panel summary { font-weight: 600; cursor: pointer; }
-.key-panel form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.key-row { display: flex; gap: 8px; }
 .make-findings { padding: 12px 14px; border: 1px solid var(--warn-line); border-radius: 10px; background: var(--warn-soft); color: var(--warn-text); }
 .make-findings ul { margin-top: 6px; }
-.make-code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.make-code-head h2 { margin: 0; }
 .make-code { max-height: 380px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--mono); font-size: 13px; line-height: 1.5; }
-.pages { display: flex; gap: 4px; margin-left: 8px; }
-.how { margin: 40px 0 110px; scroll-margin-top: calc(var(--top-h) + 24px); }
-.how h2 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
-.how-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
-.how-head p { margin: 0; font-size: 16px; color: var(--text-2); }
-.how-steps { --art-h: clamp(176px, 15vw, 214px); --gap: 28px; list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.how-steps li { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 1px 2px rgba(22, 25, 29, 0.04), 0 18px 34px -22px rgba(22, 25, 29, 0.16); }
-/* Each step's drawing on a panel of dotted paper; card shadows may run past the drawing. */
-.how-art { height: var(--art-h); padding: 16px 0 12px; overflow: hidden; border-bottom: 1px solid var(--line); border-radius: 21px 21px 0 0; background: radial-gradient(circle, var(--dot) 1px, transparent 1.3px) 9px 9px / 18px 18px, color-mix(in srgb, var(--bg) 65%, var(--card)); }
-.how-art .art { height: 100%; overflow: visible; }
-.how-text { padding: 18px 24px 24px; }
-.how-steps h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.015em; }
-.how-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); font-size: 14px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.how-steps p { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--text-2); }
-/* From one card to the next. */
-.how-next { position: absolute; z-index: 1; top: calc(var(--art-h) / 2 - 16px); left: calc(var(--gap) / -2 - 16px); display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); box-shadow: 0 4px 12px rgba(22, 25, 29, 0.08); color: var(--text-2); }
-.how-next svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* The hero: the words at the left, the LED project on its purple mat at the right. */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center; gap: 28px 52px; padding: clamp(16px, 4vh, 48px) 0 0; margin-bottom: 84px; }
-.hero-say { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.hero-say > p { margin: 0; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
-.hero-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.hero-go .btn { flex: none; padding-inline: 26px; }
-
-/* The LED project (LedProject.tsx, LedArt.tsx). The mat and what lies on it keep their colours in both themes. */
-.led { --mat-text: #f4f0ff; --mat-soft: #cbbff2; min-width: 0; padding: 18px 20px 20px; border-radius: 26px; color: var(--mat-text); background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / 20px 20px, linear-gradient(155deg, #4c31a8, #2a1868); box-shadow: 0 24px 44px -26px rgba(42, 24, 104, 0.75); }
-.led-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.led-head h2 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -0.01em; }
-.led-play { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: inherit; cursor: pointer; }
-.led-play:hover { background: rgba(255, 255, 255, 0.24); }
-.led-play svg { width: 17px; height: 17px; fill: currentColor; }
-.led-art { display: block; width: 100%; height: auto; max-height: 46vh; }
-.led-say { min-height: 84px; margin-top: 12px; }
-.led-say h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -0.01em; }
-.led-n { font-size: 24px; font-weight: 800; color: #fcd34d; font-variant-numeric: tabular-nums; }
-.led-n small { font-size: 13px; font-weight: 600; color: var(--mat-soft); }
-.led-at { padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0; }
-.led-say p { margin: 5px 0 0; font-size: 15px; line-height: 1.45; color: var(--mat-soft); }
-.led-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.led-go button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.36); border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.led-go button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
-.led-go button:disabled { opacity: 0.4; cursor: default; }
-.led-go .led-build { margin-left: auto; border-color: transparent; background: #fbbf24; color: #2a1a00; }
-.led-go .led-build:hover:not(:disabled) { background: #fcd34d; }
-.led :is(button):focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
-.led-leg { fill: none; stroke: #8f8aa3; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.led-shine { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 3; stroke-linecap: round; }
-.led-wire { fill: none; stroke-width: 6; stroke-linecap: round; }
-.led-mark { fill: #8f87ad; font-family: var(--mono); font-size: 11px; text-anchor: middle; }
-.led-lead { fill: #fff; font-family: var(--sans); font-size: 13px; font-weight: 700; text-anchor: middle; }
-.led-meter { fill: #fcd34d; font-family: var(--mono); font-size: 15px; font-weight: 600; text-anchor: middle; }
-.led-strip { fill: #5b3fc4; opacity: 0.13; }
-.led-ring { fill: rgba(91, 63, 196, 0.2); stroke: #5b3fc4; stroke-width: 3; }
-.led-flow { fill: none; stroke: #f59e0b; stroke-width: 3.5; stroke-dasharray: 2 11; stroke-linecap: round; }
-
 /* A schematic someone already has (SchematicDrop.tsx). */
-.start-ways { display: flex; flex-direction: column; gap: 16px; margin-bottom: 84px; }
-.start-ways .how-head { margin-bottom: 10px; }
-.start-ways h2#ways-title { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
 .drop { position: relative; display: flex; align-items: center; gap: 18px 32px; padding: 20px 24px; border: 2px dashed var(--accent-line); border-radius: 18px; background: var(--card); overflow: hidden; }
 .drop-art { flex: none; width: 220px; }
 .drop-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -886,51 +736,8 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .drop-wire { fill: none; stroke: #ff6b64; stroke-width: 4; stroke-linecap: round; }
 .drop-led { fill: #fbbf24; }
 
-/* The drawings of "How it works" (HowArt.tsx). */
-.how-draw { display: block; width: 100%; height: 100%; }
-.hd-card { fill: var(--card); stroke: var(--line-2); stroke-width: 1.5; }
-.hd-on { fill: var(--accent); }
-.hd-off { fill: none; stroke: var(--line-2); stroke-width: 2; }
-.hd-tick { fill: none; stroke: var(--on-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.hd-text { fill: var(--line-2); }
-.hd-purple { fill: #4c31a8; }
-.hd-said { fill: none; stroke: #cbbff2; stroke-width: 5; stroke-linecap: round; }
-.hd-amber { fill: #fbbf24; }
-.hd-line { fill: none; stroke: var(--text-2); stroke-width: 2.6; stroke-linecap: round; }
-.hd-screen { fill: #17103a; }
-.hd-read { fill: #fcd34d; font-family: var(--mono); font-size: 15px; font-weight: 600; text-anchor: end; }
-.hd-dial { fill: #2a1868; }
-.hd-hand, .hd-arrow { fill: none; stroke: #fcd34d; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.hd-arrow { stroke: var(--accent); stroke-width: 3; }
-.hd-dot { fill: #cbbff2; }
-.hd-bang { fill: none; stroke: #2a1a00; stroke-width: 2.4; stroke-linecap: round; }
-.hd-hole { fill: var(--line-2); }
-.hd-wire { fill: none; stroke: #e0443e; stroke-width: 4.5; stroke-linecap: round; }
-.hd-ring { fill: none; stroke: var(--accent); stroke-width: 2.6; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .led-new { animation: led-in 0.55s cubic-bezier(0.3, 1.3, 0.5, 1); }
-  .led-ring { transform-box: fill-box; transform-origin: center; animation: led-ring 1.2s infinite ease-in-out; }
-  .led-flow { animation: led-flow 0.7s infinite linear; }
-  .led-glow { animation: led-glow 0.5s ease-out; }
-  .hd-drop { animation: hd-drop 3s infinite ease-in-out; }
-}
-@keyframes led-in { from { opacity: 0; transform: translateY(-34px); } }
-@keyframes led-ring { 50% { transform: scale(1.28); } }
-@keyframes led-flow { to { stroke-dashoffset: -13; } }
-@keyframes led-glow { from { opacity: 0; } }
-@keyframes hd-drop { 0%, 25% { transform: none; } 55%, 80% { transform: translateY(17px); } 100% { transform: none; } }
-@media (max-width: 900px) {
-  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 6px; margin-bottom: 56px; }
-  .start-ways { margin-bottom: 48px; }
-  .start-ways h2#ways-title { font-size: 28px; }
-  .led { padding: 14px; border-radius: 20px; }
-}
 @media (max-width: 560px) {
   .drop { flex-direction: column; align-items: flex-start; padding: 18px; }
-  .led-say { min-height: 108px; }
-  .led-go button { flex: 1 1 0; padding: 0 10px; }
-  .led-go .led-build { flex: 1 1 100%; margin-left: 0; }
 }
 
 .part-legend { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; font-size: 14px; color: var(--text-2); }
@@ -983,62 +790,7 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .cat-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .cat-pic .cat-state { position: absolute; top: 10px; right: 10px; }
 .cat-text { display: flex; flex: 1; flex-direction: column; gap: 2px; padding: 12px 14px 14px; }
-/* The community page: a card is a circuit, its schematic drawn as the picture. */
 a.cat-card { color: inherit; text-decoration: none; }
-/* A finger drawn sideways across the picture turns it, as the arrow does; up and down still
-   scrolls the page. While it moves, the picture follows it a little (--swipe, from swipe.ts). */
-.post-pic { background: var(--card); touch-action: pan-y pinch-zoom; }
-.post-pic .sch.mini { position: absolute; left: 12px; top: 12px; width: calc(100% - 24px); height: calc(100% - 24px); transition: opacity 0.25s, translate 0.25s ease-out; }
-.post-board { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.25s, translate 0.25s ease-out; }
-.post-pic[data-board] .post-board { opacity: 1; }
-.post-pic[data-board] .sch.mini { opacity: 0; }
-/* The side going out stays where the finger left it while it fades, and goes back once unseen. */
-.post-pic[data-board] .sch.mini, .post-pic:not([data-board]) .post-board { transition: opacity 0.25s, translate 0s 0.25s; }
-.post-pic[data-swiping] :is(.sch.mini, .post-board, .post-drawing) { translate: var(--swipe, 0) 0; transition: opacity 0.25s; }
-.post-bar { flex-wrap: wrap; row-gap: 8px; margin: 4px 0 18px; }
-.post-topic { padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--text); font-size: 12px; }
-.community .cat-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-.post-card .cat-text { gap: 4px; padding: 14px 16px 12px; }
-.post-card .cat-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }
-.post-card .cat-sub { min-height: calc(2 * 1.35em); }
-.post-bottom { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 10px; }
-.post-topics { display: flex; flex-wrap: wrap; gap: 6px; }
-.post-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
-.post-day { flex: none; }
-.post-built { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); font-weight: 600; }
-.post { position: relative; }
-/* Share and report, at the top right; a report asked twice widens to the left. */
-.post-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
-/* Share wears the card's own colours, so the red flag stays the one that stands out. */
-.post-share { display: flex; align-items: center; justify-content: center; height: 30px; min-width: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--text); font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 3px rgba(22, 25, 29, 0.12); opacity: 0; transition: opacity 0.15s, border-color 0.15s, color 0.15s; }
-.post-share span:not(:empty) { margin: 0 2px 0 5px; }
-.post:hover .post-share, .post-share:focus-visible, .post-share[data-done] { opacity: 1; }
-.post-share:hover, .post-share[data-done] { border-color: var(--accent); color: var(--accent-text); }
-/* The same red in both themes, so the white flag always stands out. */
-.post-report { display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; min-width: 30px; padding: 0 8px; border: 0; border-radius: 999px; background: #d93025; color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 3px rgba(22, 25, 29, 0.18); opacity: 0; transition: opacity 0.15s, background 0.15s; }
-.post:hover .post-report, .post-report:focus-visible, .post-report[data-sure] { opacity: 1; }
-.post-report:hover, .post-report[data-sure] { background: #b3261e; }
-.post-turns { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 10 / 7; pointer-events: none; }
-.post-turn { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--text); box-shadow: 0 1px 3px rgba(22, 25, 29, 0.12); pointer-events: auto; transition: border-color 0.15s, color 0.15s; }
-.post-turn[data-side='right'] { right: 8px; }
-.post-turn[data-side='left'] { left: 8px; }
-.post-turn:hover { border-color: var(--accent); color: var(--accent-text); }
-.post-dots { position: absolute; left: 50%; bottom: 9px; translate: -50% 0; display: flex; gap: 5px; }
-.post-dots i { width: 6px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text-2) 35%, transparent); }
-.post-dots i[data-on] { background: var(--accent); }
-/* While the board is drawn, the schematic goes and the logo blinks in its place: only after a
-   moment, so that a board drawn at once goes straight from the one to the other. */
-.post-pic[data-drawing] .sch.mini { opacity: 0; transition-delay: 0.25s; }
-.post-drawing { position: absolute; inset: 0; transition: translate 0.25s ease-out; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-2); animation: post-drawing-in 0.2s ease-out 0.25s backwards; }
-@keyframes post-drawing-in { from { opacity: 0; } }
-@media (hover: none) { .post-report, .post-share { opacity: 1; } }
-.post-gone { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 120px; padding: 20px; border: 1.5px dashed color-mix(in srgb, var(--text-2) 40%, transparent); border-radius: 16px; font-size: 13.5px; line-height: 1.4; color: var(--text-2); text-align: center; }
-.post-gone .btn { border-color: color-mix(in srgb, var(--text-2) 45%, transparent); color: var(--text); font-weight: 600; }
-.post-sort { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.post-sort button { padding: 4px 10px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font-size: 13px; font-weight: 600; }
-.post-sort button[aria-pressed='true'] { background: var(--soft); color: var(--text); }
-.post-empty { margin: 28px 0; font-size: 15px; color: var(--text-2); }
-.post-more { display: block; margin: 22px auto 0; }
 .cat-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
 .cat-sub { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13.5px; line-height: 1.35; color: var(--text-2); }
 .cat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; padding-top: 10px; font-size: 12.5px; color: var(--text-2); }
@@ -1098,8 +850,6 @@ a.cat-card { color: inherit; text-decoration: none; }
 .part-foot [data-state='ai'] { color: var(--warn-text); }
 .part-foot button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; }
 .snap-note button, .snap-note a { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.snap-keep { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
-.snap-keep input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .photo-tools { display: flex; flex: none; gap: 8px; padding-top: 12px; }
 .photo-tools[data-off] { visibility: hidden; }
 .photo-tools button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 14px; }
@@ -1578,7 +1328,6 @@ html:has(.menu[open]) { overflow: hidden; }
   .ask .btn { padding: 10px 6px; white-space: nowrap; }
   .editor { padding: 10px; }
   .editor > .next { position: sticky; bottom: -12px; z-index: 1; box-shadow: 0 8px 0 8px var(--card); }
-  .start h1 { font-size: 30px; }
 }
 
 /* Where a finger taps, nothing is smaller than it can hit. */
@@ -1596,7 +1345,7 @@ html:has(.menu[open]) { overflow: hidden; }
   /* The names of the legs are small, but a finger may land beside them. */
   .pin-label::after { content: ''; position: absolute; inset: calc(-1px * var(--reach, 0)) -6px; }
   .stages button { min-height: 44px; }
-  .gh-star, .share-button, .nav-link, .kinds button, .btn.small, .fold summary, .finish summary, .read-notes summary, .photo-tools button, .part-foot button, .finish-picture, .snap-keep { min-height: 44px; }
+  .gh-star, .share-button, .nav-link, .kinds button, .btn.small, .fold summary, .finish summary, .read-notes summary, .photo-tools button, .part-foot button, .finish-picture { min-height: 44px; }
   .kinds button, .btn.small { padding-inline: 16px; font-size: 15px; }
   .fold summary, .finish summary, .read-notes summary { display: list-item; padding: 11px 0; }
   .fold summary { margin: -8px 0; }

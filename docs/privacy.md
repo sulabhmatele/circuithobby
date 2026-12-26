@@ -4,36 +4,60 @@ CircuitHobbyHub needs no account. This is everything it keeps, and for how long.
 
 ## Files and photos
 
-LTspice, KiCad and netlist files never leave your browser. A photo is sent to Claude (Anthropic) only when you
-press Read; our server keeps nothing, and Anthropic normally deletes it within 30 days without training on it.
+LTspice, KiCad and netlist files never leave your browser. A photo is sent to an AI only when you press
+Read. With this site's own AI that is Claude (Anthropic): our server keeps nothing, and Anthropic normally deletes it
+within 30 days without training on it. With your own key it is the provider you chose, on its terms (see below).
 
-## Ready projects and the simulation
+## Ready projects
 
-Both work in your browser and use no AI. The parts you tick are kept in your browser until you clear them, and are
+They work in your browser and use no AI. The parts you tick are kept in your browser until you clear them, and are
 never sent anywhere.
 
 ## Describing a project
 
-What you type on the Describe screen and the photos you add are sent to Claude (Anthropic) when you press Plan my
-circuit. Our server keeps nothing. What you typed and the plan you got stay in your browser until you close the
-tab.
+Photos of your parts are sent to an AI as soon as you take or choose them. Your list of parts is sent when you ask what
+you can make with them, and with what you typed when you press Get my shopping list. They go to the provider of your own key,
+or else this site's own AI, Claude (Anthropic). Our server keeps nothing. What you typed and the plan you got stay in
+your browser until you close the tab.
 
-If you add your own Anthropic API key, your browser sends the key, your words and your photos straight to
-Anthropic, and photos of schematics too. None of it goes through our server. The key is kept in your browser until you close the tab, or until
-you remove it if you tick "Remember it on this device". Anthropic's terms for your own account apply.
+## When a build doesn't work
+
+The voltages, the part tests and the test programs are worked out in your browser, and what you type there stays there
+until you ask the AI. When you press Find the fault with AI, your words, your circuit, its program, what you measured and
+the photos you added are sent to the same AI as above. Our server keeps nothing.
+
+## Your own AI key
+
+Your key is kept in your browser only: until you close the tab, or for 30 days if you choose that. After 30 days it is
+no longer used, and it is deleted the next time you open the site. Remove key deletes it at once. (A browser set to
+reopen your last tabs may bring back a key kept for the tab.)
+
+Your browser sends the key, your words and your photos straight to the provider you chose, photos of schematics too.
+None of it goes through our server. The provider's terms for your own account apply. Some, such as Google's free tier,
+may use what you send to improve their products. OpenRouter passes what you send on to the company that runs the model.
+
+If you sign in with OpenRouter, it sends you back here with a one-time code in the page's address, so our server can see
+that code. It can't be used without a secret that only your browser has, and your browser trades it for the key directly
+with OpenRouter.
+
+## A model on your own computer
+
+If you connect Ollama, LM Studio or another model on your computer or network, your browser asks it directly. Nothing
+goes through our server. An `http` address on your own network isn't encrypted there.
+
+## On your own computer
+
+If you run this site on your own computer and sign in with your ChatGPT plan there, your words and photos go from that
+computer to OpenAI, under your own account. The sign-in is kept in a file on that computer that only you can read, and
+includes an account number but not your password. Sign out deletes it and tells OpenAI.
 
 If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
 Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.
 
-## Shared links and community posts
+## Shared links
 
 When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it
-was first shared and nothing that says who shared it. A circuit you post to the community is shown to everyone
-with its title and topics, still with nothing that says who posted it; we take off posts that don't belong
-there.
-
-Pressing "It works" at the end of a build of a circuit opened from someone's link sends that circuit, so it is
-counted if it is a community post.
+was first shared and nothing that says who shared it.
 
 ## Daily limits
 

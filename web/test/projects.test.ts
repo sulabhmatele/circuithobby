@@ -7,8 +7,9 @@ import { placeCircuit } from '../../core/src/place.ts';
 import { allChecks, simulate } from '../../core/src/simulate.ts';
 import { supplyIssues, validateCircuit } from '../../core/src/validate.ts';
 import { loadCatalogEntries, loadFixture } from '../../core/test/helpers.ts';
-import { kindOf, matches, matchOf, onBoard, PARTS, shoppingOf } from '../src/projects/projects.ts';
+import { kindOf, matches, matchOf, onBoard, PARTS } from '../src/projects/projects.ts';
 import type { Project } from '../src/projects/projects.ts';
+import { linesOf } from '../src/list/items.ts';
 import { hashOf, routeOf } from '../src/route.ts';
 
 const dir = new URL('../../projects/', import.meta.url);
@@ -72,10 +73,21 @@ test('what can be made with the parts at hand comes first, on the board at hand'
   assert.deepEqual(first.missing, []);
   assert.equal(matchOf(byId('pi-button-light'), have).board, 'RPI-5');
   assert.deepEqual(matchOf(byId('jetson-blink'), have).missing, ['JETSON-ORIN-NANO', '2N7000']);
-  assert.deepEqual(shoppingOf(byId('pi-traffic-light').circuit).slice(0, 2), ['Raspberry Pi 3B', '3 × resistor 330 Ω']);
+});
+
+test('a shopping list has each part once, the board first, and what every build needs last', () => {
+  const list = (id: string) => linesOf(byId(id).circuit, catalog).map((l) => `${l.count} ${l.name}`);
+  const pi = list('pi-traffic-light');
+  assert.equal(pi[0], '1 Raspberry Pi 3B');
+  assert.ok(pi.includes('3 330 Ω resistor'), pi.join());
+  assert.deepEqual(pi.slice(-2), ['1 Breadboard', '1 Jumper wires']);
+  // A board brings its own power; a circuit without one needs a battery.
+  assert.ok(!pi.some((x) => /battery/.test(x)));
+  assert.ok(list('night-light').includes('1 9 V battery or power supply'));
 });
 
 test('the projects have an address', () => {
   assert.equal(routeOf('#/projects').screen, 'projects');
   assert.equal(hashOf({ screen: 'projects' }), '#/projects');
+  assert.equal(routeOf('#/list').screen, 'list');
 });

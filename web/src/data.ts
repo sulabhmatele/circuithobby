@@ -42,7 +42,7 @@ export type { Laid, Prepared } from './build/prepare.ts';
 // The circuit laid out with this catalog (prepare.ts), for a picture of it, centred on the board it
 // is shown on; and what to ask a worker for, to have it laid out there (aside.ts).
 export const prepare = (circuit: Circuit, shown?: { board: BoardProfile; centred: boolean }, wires: WireStyle = 'jumper') => prepareWith(catalog, circuit, shown, wires);
-export const askFor = (circuit: Circuit, wires: WireStyle): Ask => askWith(catalog, circuit, wires);
+export const askFor = (circuit: Circuit, wires: WireStyle, half = false): Ask => askWith(catalog, circuit, wires, half);
 
 // Whether flat wires fit a circuit, and its board laid out for them if they do.
 export type FlatFit = { kind: 'checking' } | Laid;

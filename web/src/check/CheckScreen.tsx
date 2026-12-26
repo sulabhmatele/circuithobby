@@ -39,7 +39,6 @@ import type { PartGeo } from './schematic.ts';
 import { Schematic } from './Schematic.tsx';
 import { inPhotoOrder, seenAll, seenAt, seenNear, stackedBetter } from './seen.ts';
 import type { Spot } from './seen.ts';
-import { TryIt } from './TryIt.tsx';
 import { UndoRedo } from './UndoRedo.tsx';
 import { useEditor } from './useEditor.ts';
 import type { Unsure } from '../work.ts';
@@ -738,12 +737,11 @@ export function CheckScreen({ circuit, onChange, onBuild, photo, same, onSame, e
           </div>
         )}
 
-        {!editing && end && !waiting && !issues.length && <TryIt circuit={circuit} />}
 
         {!editing && (
           <div className="actions check-actions">
             {buildButton(false)}
-            {sharable && <ShareButton circuit={circuit} community={false} />}
+            {sharable && <ShareButton circuit={circuit} />}
           </div>
         )}
       </section>

@@ -120,7 +120,7 @@ export function buildEsp32(
   };
 
   const top = ESP32_PCB_TOP;
-  const tin = mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
+  const tin = mat(0xdfe3ea, { metalness: 0.35, roughness: 0.4 });
   const plastic = mat(PLASTIC, { roughness: 0.8 });
   const chipMat = mat(0x15151f, { roughness: 0.7 });
 

@@ -22,7 +22,6 @@ import { cardSays, flaggedBy, wholeSays } from './says.ts';
 import { drawSchematic } from './schematic.ts';
 import type { Pt } from './schematic.ts';
 import { Schematic } from './Schematic.tsx';
-import { TryIt } from './TryIt.tsx';
 import { UndoRedo } from './UndoRedo.tsx';
 import { useEditor } from './useEditor.ts';
 
@@ -390,7 +389,6 @@ export function DrawScreen({ circuit, onChange, onBuild }: Props) {
         )}
 
         {!editing && anything && <FindingList checks={checks} unchecked={unchecked} onPick={(ref) => select({ kind: 'part', ref })} />}
-        {!editing && ready && <TryIt circuit={circuit} />}
         {!editing && !empty && (
           <div className="todo" data-ready={ready ? '' : undefined} data-found={ready && anything ? says.tone : undefined} role="group" aria-label="Still to do">
             {ready && anything ? (

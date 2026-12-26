@@ -556,8 +556,7 @@ export function report(s: Snapshot, before?: Before): string {
     const part = weeks.filter((w) => w.days < 7).length;
     sections.push(`<div class="tiles">
       ${tile('Circuits shared', whole(shares), `since ${longDay(s.shares[0].day)}`)}
-      ${tile('Posted to the community', whole(posts))}
-      ${tile('Builds said to work', whole(works), 'on community posts')}
+      ${posts ? tile('Posted to the community', whole(posts)) + tile('Builds said to work', whole(works), 'on community posts') : ''}
     </div>`);
     sections.push(card('Circuits shared each week', `Each circuit counted once, in the week it was first shared.${part ? ` Weeks that began before the first share, or have not ended, are short.` : ''}`, columnChart(weeks, 'Circuits shared each week') + table(['Week of', 'Shared'], weeks.map((w) => [w.label, w.value])), true));
   }

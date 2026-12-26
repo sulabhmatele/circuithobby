@@ -15,7 +15,7 @@
       })();
     </script>
     <title>About CircuitHobbyHub: make something with the parts you have</title>
-    <meta name="description" content="Pick a project for your Raspberry Pi, Jetson, Arduino or Pico, describe your own, or draw a circuit. It is checked, tried out and built on a breadboard step by step. Free and open source." />
+    <meta name="description" content="Describe an electronics project, get the shopping list, and build it on a breadboard with a 3D guide. Free and open source, for Raspberry Pi, Jetson, Arduino, Pico and plain parts." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CircuitHobbyHub" />
@@ -31,15 +31,14 @@
         "@type": "FAQPage",
         "mainEntity": [
           { "@type": "Question", "name": "Is CircuitHobbyHub free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. There is no account and nothing to pay, and the source code is open under the AGPL-3.0 license. If you use your own AI key, its maker charges you for that." } },
-          { "@type": "Question", "name": "Do I need AI?", "acceptedAnswer": { "@type": "Answer", "text": "No. Only reading a photo and describing a project in words use it. Ready projects, drawing, opening files, the checks, the simulation and the build guide work without it." } },
+          { "@type": "Question", "name": "Do I need AI?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is used for reading photos, planning a project from your words, ideas, and looking into a fault when you ask it. Ready projects, drawing, opening files, the checks and the build guide work without it." } },
           { "@type": "Question", "name": "Do I have to credit CircuitHobbyHub?", "acceptedAnswer": { "@type": "Answer", "text": "Not for what you build: your circuits, photos and projects are yours, and a mention is only a kindness. If you share or run a changed version of CircuitHobbyHub itself, the license requires you to keep the credits and share your source." } },
           { "@type": "Question", "name": "What can CircuitHobbyHub read?", "acceptedAnswer": { "@type": "Answer", "text": "A photo or screenshot of a schematic, an LTspice .asc file, a KiCad .kicad_sch file or a SPICE netlist (.cir, .net, .sp) from Multisim, PSpice, ngspice or a lab sheet. A chip in a netlist needs its model (.subckt) in the file or opened with it, since only the model says which leg is which. You can also draw the circuit in the app." } },
-          { "@type": "Question", "name": "How is a photo read?", "acceptedAnswer": { "@type": "Answer", "text": "Photos are read with Claude, an AI by Anthropic. You then check each part against your photo and fix anything read wrong before you build. Files are read in your browser without AI." } },
+          { "@type": "Question", "name": "How is a photo read?", "acceptedAnswer": { "@type": "Answer", "text": "Photos are read by an AI: Claude, by Anthropic, or the one you connect with your own key. You then check each part against your photo and fix anything read wrong before you build. Files are read in your browser without AI." } },
           { "@type": "Question", "name": "Which parts does it know?", "acceptedAnswer": { "@type": "Answer", "text": "470 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice. It also knows the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano and two ESP32 boards." } },
-          { "@type": "Question", "name": "Is it a simulator?", "acceptedAnswer": { "@type": "Answer", "text": "Partly. Try it works out the steady voltages, currents and heat of common parts, with the buttons and pins as you set them. It doesn't run a program or show how things change over time, and it can't tell whether the circuit does what you want." } },
-          { "@type": "Question", "name": "Which breadboards does it use?", "acceptedAnswer": { "@type": "Answer", "text": "Full-size breadboards with 830 holes, for now." } },
+          { "@type": "Question", "name": "Which breadboards does it use?", "acceptedAnswer": { "@type": "Answer", "text": "The long ones with 830 holes and the short ones with 400." } },
           { "@type": "Question", "name": "What does it check before the power goes on?", "acceptedAnswer": { "@type": "Answer", "text": "The mistakes that burn parts or leave a lab circuit dead: an LED the wrong way round or without a resistor, a reversed electrolytic capacitor, a chip with no power." } },
-          { "@type": "Question", "name": "Can I share a circuit?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Share gives a short link that opens the whole circuit, so a lab partner can open it. The circuit is kept on our server under that link, not the photo, with nothing that says who shared it. You can also post it to the Community page, where anyone can find it, build it and say it works." } }
+          { "@type": "Question", "name": "Can I share a circuit?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Share gives a short link that opens the whole circuit, so a lab partner can open it. The circuit is kept on our server under that link, not the photo, with nothing that says who shared it." } }
         ]
       }
     </script>
@@ -49,16 +48,16 @@
       <header><a href="/">CircuitHobbyHub</a></header>
 
       <h1>About CircuitHobbyHub</h1>
-      <p class="lead">CircuitHobbyHub is a free, open-source web app that helps you make something with the electronic parts you have. Pick a project, describe your idea or draw a circuit, and it is checked, tried out and built on a breadboard with you, one step at a time.</p>
+      <p class="lead">CircuitHobbyHub is a free, open-source web app that helps you make something with the electronic parts you have. Pick a project, describe your idea or draw a circuit, and it is checked and built on a breadboard with you, one step at a time.</p>
       <a class="open" href="/">Open CircuitHobbyHub</a>
 
       <h2>How it works</h2>
       <ol>
         <li><strong>Start.</strong> Tick the parts you have and pick a ready project, describe what you want to make, draw a circuit, or bring a schematic: a photo, or an LTspice <code>.asc</code>, KiCad <code>.kicad_sch</code> or SPICE netlist (<code>.cir</code>, <code>.net</code>) file.</li>
-        <li><strong>Check.</strong> See the mistakes that burn parts or leave a circuit dead. Then try it: press the buttons, set the pins, and read every voltage and current.</li>
-        <li><strong>Build.</strong> Every leg gets a hole. The parts go in one by one in 3D, and a checklist comes before the power goes on.</li>
+        <li><strong>Check.</strong> See the mistakes that burn parts or leave a circuit dead.</li>
+        <li><strong>Build.</strong> Every leg gets a hole. The parts go in one by one in 3D, the circuit diagram beside them lights up what each one connects, and a checklist comes before the power goes on.</li>
       </ol>
-      <p>It works without AI. Reading a photo and describing a project use Claude, with the site's key or your own, and what comes back goes through the same checks.</p>
+      <p>It works without AI. Reading photos, planning a project from your words, ideas and looking into a fault use an AI: the site's, or one you connect with a key from OpenRouter, Google Gemini, OpenAI, Anthropic or another provider. Your key stays in your browser, and what comes back goes through the same checks.</p>
 
       <h2>What it knows</h2>
       <ul>
@@ -71,15 +70,13 @@
 
       <h2>Limits</h2>
       <ul>
-        <li>The simulation covers steady voltages and currents of common parts, not a board's program or anything that changes over time.</li>
         <li>The ready projects pass the checks, but have not been tried on real boards yet.</li>
-        <li>Full-size (830-hole) breadboards only for now.</li>
         <li>Hand-drawn and printed schematics have had little testing. Check those carefully.</li>
         <li>Early version. Compare each step with your schematic before you power on.</li>
       </ul>
 
       <h2>Privacy</h2>
-      <p>No account needed. LTspice, KiCad and netlist files never leave your browser. A photo is sent to Claude (Anthropic) only when you press Read; our server keeps nothing, and Anthropic normally deletes it within 30 days without training on it. When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it was first shared and nothing that says who shared it. To allow at most 50 links a day from one network, the server keeps a count under a keyed hash of the date and your network's address, never the address itself, and deletes it a day later. The server also counts, for each day and country, how often each thing is done (a photo read, a build finished, a circuit shared), never who did it.</p>
+      <p>No account needed. LTspice, KiCad and netlist files never leave your browser. A photo of a schematic is sent to an AI only when you press Read, one of your parts when you add it, and one of your build when you ask for help. With the site's own AI that is Claude (Anthropic): our server keeps nothing, and Anthropic normally deletes it within 30 days without training on it. With your own key, your browser sends the key and the photo straight to the provider you chose, never through our server, and that provider's terms apply. The key is kept in your browser only, until you close the tab or for 30 days, as you choose. A model on your own computer, such as Ollama, is asked by your browser directly. When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it was first shared and nothing that says who shared it. To allow at most 50 links a day from one network, the server keeps a count under a keyed hash of the date and your network's address, never the address itself, and deletes it a day later. The server also counts, for each day and country, how often each thing is done (a photo read, a build finished, a circuit shared), never who did it.</p>
 
       <h2 id="license">License and credit</h2>
       <p>CircuitHobbyHub is made by <a href="https://github.com/sulabhmatele">Sulabh</a>. It is based on <a href="https://github.com/boraiks/circuitplan.com">CircuitPlan</a> by boraiks, who does not make or endorse it. © 2026 Sulabh and © 2026 boraiks.</p>
@@ -95,23 +92,21 @@
       <h3>Is CircuitHobbyHub free?</h3>
       <p>Yes. There is no account and nothing to pay, and the source code is open under the AGPL-3.0 license. If you use your own AI key, its maker charges you for that.</p>
       <h3>Do I need AI?</h3>
-      <p>No. Only reading a photo and describing a project in words use it. Ready projects, drawing, opening files, the checks, the simulation and the build guide work without it.</p>
+      <p>No. It is used for reading photos, planning a project from your words, ideas, and looking into a fault when you ask it. Ready projects, drawing, opening files, the checks and the build guide work without it.</p>
       <h3>Do I have to credit CircuitHobbyHub?</h3>
       <p>Not for what you build: your circuits, photos and projects are yours, and a mention is only a kindness. If you share or run a changed version of CircuitHobbyHub itself, the license requires you to keep the credits and share your source.</p>
       <h3>What can CircuitHobbyHub read?</h3>
       <p>A photo or screenshot of a schematic, an LTspice <code>.asc</code> file, a KiCad <code>.kicad_sch</code> file or a SPICE netlist (<code>.cir</code>, <code>.net</code>, <code>.sp</code>) from Multisim, PSpice, ngspice or a lab sheet. A chip in a netlist needs its model (<code>.subckt</code>) in the file or opened with it, since only the model says which leg is which. You can also draw the circuit in the app.</p>
       <h3>How is a photo read?</h3>
-      <p>Photos are read with Claude, an AI by Anthropic. You then check each part against your photo and fix anything read wrong before you build. Files are read in your browser without AI.</p>
+      <p>Photos are read by an AI: Claude, by Anthropic, or the one you connect with your own key. You then check each part against your photo and fix anything read wrong before you build. Files are read in your browser without AI.</p>
       <h3>Which parts does it know?</h3>
       <p>470 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice. It also knows the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano and two ESP32 boards.</p>
-      <h3>Is it a simulator?</h3>
-      <p>Partly. Try it works out the steady voltages, currents and heat of common parts, with the buttons and pins as you set them. It doesn't run a program or show how things change over time, and it can't tell whether the circuit does what you want.</p>
       <h3>Which breadboards does it use?</h3>
-      <p>Full-size breadboards with 830 holes, for now.</p>
+      <p>The long ones with 830 holes and the short ones with 400.</p>
       <h3>What does it check before the power goes on?</h3>
       <p>The mistakes that burn parts or leave a lab circuit dead: an LED the wrong way round or without a resistor, a reversed electrolytic capacitor, a chip with no power.</p>
       <h3>Can I share a circuit?</h3>
-      <p>Yes. Share gives a short link that opens the whole circuit, so a lab partner can open it. The circuit is kept on our server under that link, not the photo, with nothing that says who shared it. You can also post it to the Community page, where anyone can find it, build it and say it works.</p>
+      <p>Yes. Share gives a short link that opens the whole circuit, so a lab partner can open it. The circuit is kept on our server under that link, not the photo, with nothing that says who shared it.</p>
 
       <footer>
         <p><a href="/">Open CircuitHobbyHub</a> · <a href="https://github.com/sulabhmatele/circuithobby">Source code</a> · <a href="https://github.com/sulabhmatele/circuithobby/issues">Report a problem</a> · <a href="https://github.com/sulabhmatele/circuithobby/blob/main/LICENSE">AGPL-3.0 license</a></p>

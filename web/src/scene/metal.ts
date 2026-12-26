@@ -82,7 +82,7 @@ export function archPoints(a: THREE.Vector3, b: THREE.Vector3, low: number, high
 export function springPoints(a: THREE.Vector3, b: THREE.Vector3, low: number, bow: number): THREE.Vector3[] {
   const [ay, by] = [a.y + low, b.y + low];
   const run = Math.hypot(b.x - a.x, b.z - a.z);
-  const lean = (0.3 + 0.1 * bow) * Math.hypot(run, ay - by);
+  const lean = (0.3 + 0.05 * bow) * Math.hypot(run, ay - by);
   // In the upright plane through both ends: along the floor from a, and up.
   const guess = (t: number): Point2 => [
     run * (3 * t * t - 2 * t ** 3),
@@ -91,6 +91,19 @@ export function springPoints(a: THREE.Vector3, b: THREE.Vector3, low: number, bo
   // Should the shape not settle, the guess is close to it.
   const shape = elastica(guess) ?? Array.from({ length: 65 }, (_, i) => guess(i / 64));
   return shape.map(([s, y]) => a.clone().lerp(b, run > 0 ? s / run : 0).setY(y));
+}
+
+// The same wire leaning over to one side by `side` in its middle, and not at its ends.
+export function leaning(points: THREE.Vector3[], side: number): THREE.Vector3[] {
+  if (!side) return points;
+  const n = points.length - 1;
+  const [a, b] = [points[0], points[n]];
+  const run = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  const [x, z] = [-(b.z - a.z) / run, (b.x - a.x) / run];
+  return points.map((p, i) => {
+    const out = side * Math.sin((i / n) * Math.PI) ** 2;
+    return new THREE.Vector3(p.x + x * out, p.y, p.z + z * out);
+  });
 }
 
 // Those points drawn as one smooth line, cut finer (smoothed in core/src/elastica.ts), so that the
@@ -112,6 +125,30 @@ export function arch(kit: ModelKit, points: THREE.Vector3[], radius: number, mat
   const tube = new THREE.TubeGeometry(curve, Math.max(64, Math.ceil(len * 10)), radius, sides, false);
   const down = new THREE.Vector3(0, -1, 0);
   return new THREE.Mesh(joined(kit, [tube, cap(points[0], down, radius, sides, 0.3), cap(points[n], down, radius, sides, 0.3)]), material);
+}
+
+// A sleeve round the first `high` of a wire along those points, a little rounded at its ends.
+export function collar(kit: ModelKit, points: THREE.Vector3[], high: number, radius: number, material: THREE.Material): THREE.Mesh {
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+  const share = Math.min(0.45, high / curve.getLength());
+  const part = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => curve.getPointAt((i / 8) * share)), false, 'centripetal');
+  const [along, sides] = [20, 20];
+  const geo = kit.track(new THREE.TubeGeometry(part, along, radius, sides, false));
+  // Narrower towards both ends, down to the wire itself.
+  const at = geo.getAttribute('position');
+  const p = new THREE.Vector3();
+  for (let i = 0; i <= along; i++) {
+    const middle = part.getPointAt(i / along);
+    const end = Math.min(i, along - i) / 3;
+    const size = end >= 1 ? 1 : 0.6 + 0.4 * Math.sqrt(1 - (1 - end) ** 2);
+    for (let k = 0; k <= sides; k++) {
+      const n = i * (sides + 1) + k;
+      p.fromBufferAttribute(at, n).sub(middle).multiplyScalar(size).add(middle);
+      at.setXYZ(n, p.x, p.y, p.z);
+    }
+  }
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, material);
 }
 
 // How close two wires come, each a line through its points: the distance, and where on each.

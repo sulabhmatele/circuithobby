@@ -100,7 +100,7 @@ export function supplyLead(
   size: { radius: number; tip: number; clip: boolean },
 ): { group: THREE.Group; mark: THREE.Vector3; far: THREE.Vector3 } {
   const group = new THREE.Group();
-  const metal = kit.mat(0xc9ccd1, { metalness: 0.5, roughness: 0.5 });
+  const metal = kit.mat(0xdfe3ea, { metalness: 0.5, roughness: 0.5 });
   materials.push(metal);
   const point = (out: number, y: number) => new THREE.Vector3(at.x, y, at.z + (side === 'far' ? -out : out));
   const way = (size.clip ? CLIPPED : THIN)[side].map(([out, y]) => point(out, y));
@@ -131,8 +131,8 @@ export function supplyLead(
 // x = 0, the plug and cable on the side of -x. `far` is how much of the cable the picture should hold.
 export function usbPlug(kit: ModelKit, s: UsbShape, materials: THREE.MeshStandardMaterial[]): { group: THREE.Group; mark: THREE.Vector3; far: THREE.Vector3 } {
   const group = new THREE.Group();
-  const plastic = kit.mat(0x2c2f42, { roughness: 0.65 });
-  const metal = kit.mat(0xc9ccd1, { metalness: 0.6, roughness: 0.4 });
+  const plastic = kit.mat(0x1a1c26, { roughness: 0.65 });
+  const metal = kit.mat(0xdfe3ea, { metalness: 0.6, roughness: 0.4 });
   materials.push(plastic, metal);
   const add = (length: number, height: number, width: number, x: number, radius: number, material: THREE.Material) => {
     const mesh = new THREE.Mesh(kit.track(new RoundedBoxGeometry(length, height, width, 3, radius)), material);
@@ -145,6 +145,6 @@ export function usbPlug(kit: ModelKit, s: UsbShape, materials: THREE.MeshStandar
   add(2.4, height, width, -1.45, 0.3, plastic);
   add(0.9, height * 0.6, height * 0.6, -2.9, 0.2, plastic);
   const mark = new THREE.Vector3(-5.4, -0.08, 0);
-  group.add(fading(kit, [new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(-4.2, 0, 0), mark, new THREE.Vector3(-8.6, -0.6, 0)], 0.36, 0x2c2f42, materials));
+  group.add(fading(kit, [new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(-4.2, 0, 0), mark, new THREE.Vector3(-8.6, -0.6, 0)], 0.36, 0x1a1c26, materials));
   return { group, mark, far: new THREE.Vector3(-7.4, -0.35, 0) };
 }

@@ -1,5 +1,5 @@
 // The 3D breadboard. Built from a placement, one group per placed item, so a step can
-// show what is already in (dimmed), what goes in now (full colour, target rings) and
+// show what is already in, what goes in now (with rings on its holes) and
 // hide what comes later. Renders only when something changes: idle means no GPU work.
 //
 // Units: one hole pitch (2.54 mm) = 1. x runs along the columns, z down the rows
@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { ALL_ROWS, BOTTOM_ROWS, DEFAULT_RAIL_ORDER, FULL_830, RAILS, TOP_ROWS, flatLine, isRailHoleColumn, pointKey, printedHole, printedRow, railColumn, railHalf, railLines, railY, rowY } from '../../../core/src/board.ts';
+import { ALL_ROWS, DEFAULT_RAIL_ORDER, FULL_830, flatLine, pointKey, printedHole, printedRow, railColumn, railHalf, railY, rowY } from '../../../core/src/board.ts';
 import type { BoardProfile, Hole, Lettering, Point, RailOrder } from '../../../core/src/board.ts';
 import { BESIDE, malePins, OUTLINE } from '../../../core/src/beside.ts';
 import type { LedBehaviour } from '../../../core/src/expect.ts';
@@ -28,8 +28,12 @@ import { buildDevice, DEVICE_HEIGHT } from './device.ts';
 import { ModelKit } from './kit.ts';
 import { supplyLead, usbPlug } from './lead.ts';
 import { plainLegs } from './legs.ts';
-import { arch, archPoints, closest, springPath, springPoints, wire } from './metal.ts';
-import { CERAMIC, SLEEVE, studio } from './look.ts';
+import { arch, archPoints, collar, closest, leaning, springPath, springPoints, wire } from './metal.ts';
+import { BOARD_BOTTOM, BOARD_LEFT, BOARD_TOP, buildBreadboard } from './breadboard.ts';
+import type { Breadboard } from './breadboard.ts';
+import { bench, BenchCamera, LENS_AWAY, throughLens } from './bench.ts';
+import type { Stage } from './bench.ts';
+import { CERAMIC, SLEEVE } from './look.ts';
 import { buildPart, capacitanceText, LED_HEX } from './part.ts';
 import { buildEsp32, ESP32_HEADER } from './esp32.ts';
 import { buildHeader40 } from './header40.ts';
@@ -45,25 +49,10 @@ const ACCENT = 0x5b3fc4;
 // A hole's name beside its ring, in screen pixels.
 const TAG_HEIGHT = 22;
 // The red and the blue of the rails, for plus and minus.
-const PLUS = 0xd93b3b;
-const MINUS = 0x2f6fd6;
-// The board: a light top, as on a real one, on a violet base, with a tinted channel so that its two
-// halves are seen apart.
-// Where the board's left end is, in columns.
-const BOARD_LEFT = -0.6;
-const BOARD_FACE = 0xeef0f8;
-const BOARD_SIDE = 0xdedaf0;
-const BOARD_BASE = 0x6d5cc4;
-const BOARD_CHANNEL = 0xcfc8ec;
-// Behind every other five columns, so that they can be counted at a glance.
-const BOARD_BAND = 'rgba(91, 63, 196, 0.09)';
-// The colour of the numbers and letters printed on the board.
-const BOARD_PRINT = '#6b6489';
-// The + and - printed past the ends of the red and blue lines: how wide, how thick their strokes,
-// and how far their middle is from the line's end, in pitches.
-const SIGN = { size: 0.44, stroke: 0.08, out: 0.5 };
+const PLUS = 0xe5383b;
+const MINUS = 0x2563eb;
 // A black wire.
-const BLACK = 0x222428;
+const BLACK = 0x2b2f3b;
 // Which leg is plus and which is minus on polarized parts.
 const POLARITY: Partial<Record<PlacedPart['kind'], Record<string, '+' | '-'>>> = {
   led: { A: '+', K: '-' },
@@ -75,10 +64,6 @@ const POLARITY: Partial<Record<PlacedPart['kind'], Record<string, '+' | '-'>>> =
   microphone: { '+': '+', '-': '-' },
 };
 
-// The board's long edges, in z.
-const BOARD_TOP = 5.5 - 10.25;
-const BOARD_BOTTOM = 5.5 + 10.25;
-
 const DROP_HEIGHT = 6;
 const MOVE_MS = 360;
 // How far out a USB plug starts, in line with its socket, and how long it takes to go in.
@@ -88,9 +73,12 @@ const PLUG_MS = 1000;
 const CLEAR_MS = 900;
 // How long the last look around the finished board takes.
 const LOOK_MS = 6500;
+// The lamps go down this far for the LEDs of a finished board, in this time.
+const DIMMED_LAMPS = 0.5;
+const DIM_MS = 900;
 
 // None of them white: the board is.
-const SIGNAL_WIRES = [0x12a594, 0xf76b15, 0xd6409f, 0xeab308, 0x0ea5e9];
+const SIGNAL_WIRES = [0x14c4a8, 0xff7a1a, 0xf0479f, 0xffc61a, 0x2bb3ff];
 
 
 // Where each body starts and ends above the board, in pitches, as drawn below. A wire can
@@ -117,8 +105,10 @@ const BODY_HEIGHT: Record<PartKind, { bottom: number; top: number }> = {
 const WIRE_RADIUS = WIRE.radius;
 // How far a jumper wire's metal end shows above its hole before the insulation starts.
 const WIRE_TIP = WIRE.tip;
+// The moulded sleeve round the first bit of a wire, above its metal end.
+const COLLAR = { high: 0.95, radius: 0.24 };
 // The black plastic of a jumper wire's end, female or male.
-const END_PLASTIC = 0x141517;
+const END_PLASTIC = 0x181a22;
 // A wire's end, female or male, drawn smaller than a real one (a Dupont housing is 2.5 mm square
 // and 14 mm long) so that what it goes onto or into stays in sight: its plastic narrower than the
 // pitch and short, standing a little above the board or the hole with a metal pin seen under it,
@@ -136,6 +126,12 @@ const WIRE_MAX = WIRE.most;
 // this long on each side.
 const FLAT_Y = WIRE_RADIUS + 0.01;
 const HUMP = 0.45;
+
+// The ways a wire to a board beside the breadboard can go: how much wider its curve is and how far
+// it leans to a side, the plainest first.
+const WAYS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6.5]
+  .flatMap((h) => [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.4, -3.4, 4.6, -4.6].map((side) => ({ h, side })))
+  .sort((p, q) => p.h * 1.2 + Math.abs(p.side) - q.h * 1.2 - Math.abs(q.side));
 
 type Obstacle = { fp: Footprint; bottom: number; top: number };
 
@@ -164,6 +160,8 @@ interface WireShape {
   // A wire to a board beside the breadboard, which bends in one smooth curve instead of arching
   // over the breadboard; for it, `h` is how much wider the curve is (springPoints).
   springy: boolean;
+  // How far that curve leans over to one side, to pass another wire.
+  side: number;
   // A flat wire, lying on the board along `line` (its ends and bends) and never raised.
   flat?: boolean;
   line?: THREE.Vector3[];
@@ -172,6 +170,8 @@ interface WireShape {
 // 1.5 mm up, on the solder under it, where the breadboard's bottom is at -2.4.
 const BESIDE_Y = -1.8;
 const TABLE = BESIDE_Y - 0.6;
+// The surface is a hair lower, so that the underside of what lies on it never shows through.
+const DESK = TABLE - 0.02;
 // How high a wire's end in a socket of such a board is.
 const SOCKET_Y = BESIDE_Y + UNO_SOCKET_TOP;
 // An ESP32 board stands on the table on its pins. A wire's female end is drawn pushed down onto a
@@ -267,6 +267,16 @@ const moveTo = (items: readonly Item[], out: number): void => {
   for (const { thing, rest, away } of items.flatMap((i) => i.moves)) thing.position.copy(rest).addScaledVector(away, out);
 };
 
+// What is solid throws a shadow; what is printed on it, and clear plastic, does not.
+function shadowed(thing: THREE.Object3D): void {
+  thing.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const material = (Array.isArray(o.material) ? o.material[0] : o.material) as THREE.Material;
+    o.receiveShadow = true;
+    o.castShadow = !(o.geometry instanceof THREE.PlaneGeometry) && !(material instanceof THREE.MeshBasicMaterial);
+  });
+}
+
 // Some parts, like an LED's lens, always are.
 function seeThrough(m: THREE.Material, on: boolean): void {
   const transparent = on || m.userData.alwaysTransparent === true;
@@ -276,9 +286,9 @@ function seeThrough(m: THREE.Material, on: boolean): void {
 
 const supplyColour = (volts: number): number => (volts > 0 ? PLUS : volts === 0 ? BLACK : MINUS);
 
-// What is in already, while the next item goes in: faint enough that the new one stands out, clear
-// enough to see where each part sits.
-const DIMMED = 0.36;
+// Everything else, while one part is looked at on its own: faint enough that it stands out, clear enough
+// to see where the rest sits.
+const DIMMED = 0.3;
 
 // A round spot that fades out, for the light around an LED.
 function softDisc(): THREE.Texture {
@@ -296,12 +306,7 @@ function softDisc(): THREE.Texture {
 
 const UP = new THREE.Vector3(0, 1, 0);
 // Which way the tilted camera looks at the middle of the board.
-const TILTED = new THREE.Vector3(-18, 38, 55);
-// How far the camera sits from what it looks at. Seen without perspective the picture is the
-// same from any distance, so it stays well back: turned to look along the breadboard, with a
-// board beside it moving the middle of the picture over, the breadboard's nearest end would
-// otherwise be behind the camera and cut away.
-const CAMERA_AWAY = 300;
+const TILTED = new THREE.Vector3(-13, 46, 46);
 // The least room between a hole that is used and the edge of the picture.
 const EDGE = 1.2;
 // The outer lines of the rails, with some air.
@@ -316,11 +321,16 @@ export class BoardScene {
   private host: HTMLElement;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, CAMERA_AWAY * 3);
+  private camera = new BenchCamera(-1, 1, 1, -1, 8, LENS_AWAY * 5);
   private controls: OrbitControls;
   private items = new Map<string, Item>();
   private rings = new THREE.Group();
   private kit: ModelKit;
+  private bench: Stage;
+  // The stage is pale or deep blue with the rest of the site.
+  private themed = new MutationObserver(() => this.mood());
+  // The lamps on their way down for the LEDs of a finished board, or up again.
+  private lamps = new Glide([1], [1]);
   private resize: ResizeObserver;
   private bounds = { minX: 0, maxX: 10, minZ: -4.5, maxZ: 15.5 };
   // Every body on the board, seen from above, with its height: wires arch over them.
@@ -368,9 +378,9 @@ export class BoardScene {
   // Called on a tap on the board, which takes the place of what the list picked.
   onPicked: () => void = () => {};
   private ledTimers: number[] = [];
-  private glows: { sprite: THREE.Sprite; key: string }[] = [];
+  private glows: { sprite: THREE.Sprite; lamp: THREE.PointLight; key: string }[] = [];
   // What this step shows, and the item the student tapped to look at on its own.
-  private showing: { current?: string; all: boolean; leaving: Set<string> } = { all: false, leaving: new Set() };
+  private showing: { current?: string; all: boolean } = { all: false };
   private alone: string | undefined;
   // On the finished board: the step whose part is picked from the list of what to check.
   private pointed: BuildStep | undefined;
@@ -381,12 +391,12 @@ export class BoardScene {
   private around: { home: THREE.Vector3; angle: (now: number) => number; over: (now: number) => boolean } | undefined;
   // Whether a finger stopped that on its way, which leaves the board turned.
   private askew = false;
-  private dimDone = true;
   private whole = false;
   // A demo of either kind: nothing to drag, tap or read beside the holes.
   private demo = false;
   private columns = 0;
   private board: BoardProfile = FULL_830;
+  private plate: Breadboard | undefined;
   // Where a board beside the breadboard begins, if there is one; its scene items; the corners
   // of its box; and whether it is out yet. The picture makes room for it only once it is.
   private besideLeft: number | undefined;
@@ -422,7 +432,6 @@ export class BoardScene {
   // `close` frames only what the circuit uses, as the build guide does, for a small panel.
   setDemoMode(on: boolean, close = false): void {
     this.demo = on;
-    this.dimDone = !on;
     this.whole = on && !close;
     // The demo can't be dragged or zoomed, but hovering a part still shows what it is,
     // and a finger landing on it scrolls the page as usual.
@@ -432,10 +441,15 @@ export class BoardScene {
   }
 
   // Lights the LEDs the way the finished circuit does; without any, all go dark.
-  private runLeds(leds: Record<string, LedBehaviour>): void {
+  // `show` lights the rest too for a while, the ones that wait for a button or a program: it is what
+  // the board looks like at work.
+  private runLeds(leds: Record<string, LedBehaviour>, show = false): void {
     this.ledTimers.forEach(clearTimeout);
     this.ledTimers = [];
-    for (const glow of this.glows) glow.sprite.removeFromParent();
+    for (const glow of this.glows) {
+      glow.sprite.removeFromParent();
+      glow.lamp.removeFromParent();
+    }
     this.glows = [];
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     for (const [key, item] of this.items) {
@@ -444,13 +458,17 @@ export class BoardScene {
       const halo = this.halo(key, item.group, lens);
       const set = (on: boolean) => {
         lens.emissive.setHex(on ? lens.userData.ledGlow : lens.userData.ledRest);
-        lens.emissiveIntensity = on ? 1.8 : 1;
-        if (halo) halo.visible = on;
+        lens.emissiveIntensity = on ? 0.95 : 1;
+        if (halo) {
+          halo.sprite.visible = on;
+          halo.lamp.intensity = on ? 42 : 0;
+        }
         this.requestRender();
       };
       const does = key.startsWith('part:') ? leds[key.slice(5)] : undefined;
       if (!does || does.kind === 'on' || still) {
-        set(!!does);
+        set(!!does || show);
+        if (!does && show && !this.demo) this.ledTimers.push(window.setTimeout(() => set(false), LOOK_MS));
         continue;
       }
       // Never more than three flashes a second, however fast the real one is.
@@ -464,21 +482,25 @@ export class BoardScene {
   }
 
   // A soft light around a lit LED.
-  private halo(key: string, group: THREE.Group, lens: THREE.MeshStandardMaterial): THREE.Sprite | undefined {
+  private halo(key: string, group: THREE.Group, lens: THREE.MeshStandardMaterial): { sprite: THREE.Sprite; lamp: THREE.PointLight } | undefined {
     const box = new THREE.Box3();
     group.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material === lens) box.expandByObject(o);
     });
     if (box.isEmpty()) return undefined;
     this.haloMap ??= softDisc();
-    const material = new THREE.SpriteMaterial({ map: this.haloMap, color: lens.userData.ledGlow, transparent: true, opacity: 0.6, depthWrite: false });
+    const material = new THREE.SpriteMaterial({ map: this.haloMap, color: lens.userData.ledGlow, transparent: true, opacity: 0.7, depthWrite: false });
     const sprite = new THREE.Sprite(material);
     sprite.position.copy(box.getCenter(new THREE.Vector3())).add(new THREE.Vector3(0, 0.4, 0));
-    sprite.scale.setScalar(7);
+    sprite.scale.setScalar(9);
     sprite.visible = false;
     this.scene.add(sprite);
-    this.glows.push({ sprite, key });
-    return sprite;
+    // Its light falls on what is around it.
+    const lamp = new THREE.PointLight(lens.userData.ledGlow, 0, 13, 1.6);
+    lamp.position.copy(sprite.position).add(new THREE.Vector3(0, 0.8, 0));
+    this.scene.add(lamp);
+    this.glows.push({ sprite, lamp, key });
+    return { sprite, lamp };
   }
 
   // Once around a little and back, to look the finished board over. Any touch ends it.
@@ -537,7 +559,7 @@ export class BoardScene {
 
   constructor(host: HTMLElement) {
     this.host = host;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(this.renderer.domElement);
@@ -545,8 +567,10 @@ export class BoardScene {
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.requestRender());
     this.kit = new ModelKit(this.renderer);
 
-    studio(this.scene);
+    this.bench = bench(this.renderer, this.scene, DESK);
     this.scene.add(this.rings);
+    this.mood();
+    this.themed.observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = false;
@@ -573,6 +597,18 @@ export class BoardScene {
     canvas.addEventListener('pointerleave', this.handleLeave);
     canvas.addEventListener('pointerdown', this.handleDown);
     canvas.addEventListener('pointerup', this.handleUp);
+  }
+
+  private mood(): void {
+    this.bench.mood(document.documentElement.dataset.theme === 'dark');
+    this.requestRender();
+  }
+
+  // Turns the lamps to this, 1 being as usual.
+  private dim(to: number, slowly: boolean): void {
+    const now = performance.now();
+    this.lamps = this.lamps.turn([to], now, slowly ? DIM_MS : 0);
+    this.requestRender();
   }
 
   private handleMove = (e: PointerEvent) => {
@@ -630,7 +666,8 @@ export class BoardScene {
       if (this.look?.over(now)) this.look = undefined;
       if (this.around?.over(now)) this.around = undefined;
     }
-    return !!(this.anim || this.lens || this.look || this.around);
+    this.bench.dim(this.lamps.at(now)[0]);
+    return !!(this.anim || this.lens || this.look || this.around) || !this.lamps.over(now);
   }
 
   private handleDown = (e: PointerEvent) => {
@@ -657,10 +694,10 @@ export class BoardScene {
     this.onHover({ tip: hit.tip, x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
-  // Full colour for what matters now, see-through for the rest.
+  // Everything as it is, but for a part looked at on its own: then the rest is see-through.
   private paint(): void {
-    const { current, all, leaving } = this.showing;
-    const dimmed = (key: string) => (this.alone ? key !== this.alone && !(this.pointed && this.boards.has(key)) : !all && key !== current && !leaving.has(key) && this.dimDone && !this.passing && !this.boards.has(key));
+    const { current, all } = this.showing;
+    const dimmed = (key: string) => !!this.alone && key !== this.alone && !(this.pointed && this.boards.has(key));
     // The wire picked or wired in this step has its female ends purple, with the pins under them.
     const picked = this.alone ?? (all ? undefined : current);
     for (const [key, item] of this.items) {
@@ -677,13 +714,15 @@ export class BoardScene {
         m.depthWrite = !dim;
       }
     }
-    for (const g of this.glows) g.sprite.material.opacity = dimmed(g.key) ? 0.15 : 0.6;
+    for (const g of this.glows) g.sprite.material.opacity = dimmed(g.key) ? 0.15 : 0.7;
   }
 
   private pick(clientX: number, clientY: number): { key: string; tip: Tip } | undefined {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
+    this.camera.updateMatrixWorld();
+    const eye = new THREE.Vector3().setFromMatrixPosition(this.camera.matrixWorld);
+    this.raycaster.set(eye, new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(this.camera).sub(eye).normalize());
     const groups = [...this.items.values()].map((i) => i.group).filter((g) => g.visible);
     for (const hit of this.raycaster.intersectObjects(groups, true)) {
       let tip: Tip | undefined;
@@ -715,8 +754,9 @@ export class BoardScene {
       ...placement.jumpers.map((j): [string, Point[]] => [`jumper:${j.id}`, [j.from, j.to]]),
     ]);
     this.marks = {
-      ringGeo: this.track(new THREE.RingGeometry(0.32, 0.5, 32)),
-      ringMat: this.track(new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide })),
+      ringGeo: this.track(new THREE.RingGeometry(0.34, 0.54, 40)),
+      // Never hidden: a wire or a part over a hole must not cover which one it is.
+      ringMat: this.track(new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide, transparent: true, depthTest: false, toneMapped: false })),
       litMetal: this.mat(ACCENT, { metalness: 0.5, roughness: 0.5, emissive: ACCENT, emissiveIntensity: 0.6 }),
       litPlastic: this.mat(ACCENT, { roughness: 0.8, emissive: ACCENT, emissiveIntensity: 0.35 }),
     };
@@ -783,6 +823,7 @@ export class BoardScene {
     this.besideKeys = new Set(placement.beside.map((b) => `ic:${b.ref}`));
     this.besideShown = this.besideKeys.size > 0;
     this.powerShown = false;
+    this.bench.light(Math.min(-1, this.besideLeft ?? 0), this.columns + 2);
     this.frameBounds();
     const top = new THREE.Box3();
     this.used = [...this.feet].flatMap(([key, feet]) => {
@@ -843,7 +884,12 @@ export class BoardScene {
   // In the tilted view the board's depth is foreshortened by the camera angle.
   private seenDepth(): number {
     const depth = this.bounds.maxZ - this.bounds.minZ;
-    return this.view === 'top' ? depth : depth * 0.55 + 5;
+    return this.view === 'top' ? depth : depth * 0.7 + 4;
+  }
+
+  // On a computer the finished build is seen as one thing, in the middle of the picture.
+  private finished(): boolean {
+    return !this.demo && !this.onPhone() && this.view !== 'top' && !!this.steps[this.lastIndex]?.finish;
   }
 
   // The holes and sockets this step uses. Getting the parts ready, the last look and the finished
@@ -917,7 +963,7 @@ export class BoardScene {
     const leaving = new Set(backward ? steps.slice(index + 1, this.lastIndex + 1).flatMap((s) => keyOf(s) ?? []) : []);
     this.lastIndex = index;
 
-    this.showing = { current, all: showAll, leaving };
+    this.showing = { current, all: showAll };
     this.alone = this.pointed = undefined;
     this.onHover(null);
     const on = (key: string) => (showAll && key !== POWER) || key === current || done.has(key) || leaving.has(key);
@@ -942,7 +988,7 @@ export class BoardScene {
 
     const besideShown = [...this.besideKeys].some((k) => showAll || k === current || done.has(k));
     const powerShown = current === POWER || done.has(POWER);
-    if (besideShown !== this.besideShown || powerShown !== this.powerShown || this.onPhone()) {
+    if (besideShown !== this.besideShown || powerShown !== this.powerShown || this.onPhone() || !!steps[index]?.finish !== !!steps[was]?.finish) {
       this.besideShown = besideShown;
       this.powerShown = powerShown;
       this.reframe(was >= 0 && !reduceMotion);
@@ -950,9 +996,17 @@ export class BoardScene {
 
     const finish = steps[index]?.finish;
     this.runLeds({});
+    const lamps = finish && [...this.partsByRef.values()].some((p) => p.kind === 'led') ? DIMMED_LAMPS : 1;
     // On the way in, the LEDs wait for the tick.
-    if (finish && was >= 0 && was !== index && !reduceMotion) this.ledTimers.push(window.setTimeout(() => this.runLeds(finish.leds), FINISH_MS));
-    else if (finish) this.runLeds(finish.leds);
+    if (finish && was >= 0 && was !== index && !reduceMotion) {
+      this.ledTimers.push(window.setTimeout(() => {
+        this.runLeds(finish.leds, true);
+        this.dim(lamps, true);
+      }, FINISH_MS));
+    } else {
+      if (finish) this.runLeds(finish.leds, this.demo);
+      this.dim(lamps, was >= 0 && !reduceMotion);
+    }
     if (was !== index) {
       if (finish) this.lookAround();
       else if (this.around) this.lookBack();
@@ -1007,10 +1061,10 @@ export class BoardScene {
     const cz = (this.bounds.minZ + this.bounds.maxZ) / 2;
     this.controls.target.set(cx, 0, cz);
     // Straight down for the top view (nudged so row a stays at the top of the screen);
-    // for the tilted and free views, about 33 degrees up and a little from the left,
+    // for the tilted and free views, about 45 degrees up and a little from the left,
     // enough to read the parts' height without losing the rows.
-    if (view === 'top') this.camera.position.set(cx, CAMERA_AWAY, cz + CAMERA_AWAY / 1600);
-    else this.camera.position.copy(TILTED).setLength(CAMERA_AWAY).add(new THREE.Vector3(cx, 0, cz));
+    if (view === 'top') this.camera.position.set(cx, LENS_AWAY, cz + LENS_AWAY / 1600);
+    else this.camera.position.copy(TILTED).setLength(LENS_AWAY).add(new THREE.Vector3(cx, 0, cz));
     this.camera.lookAt(cx, 0, cz);
     this.controls.enableRotate = view === 'free';
     // One finger moves the board, where it doesn't turn it.
@@ -1033,8 +1087,10 @@ export class BoardScene {
     canvas.removeEventListener('pointerdown', this.handleDown);
     canvas.removeEventListener('pointerup', this.handleUp);
     this.resize.disconnect();
+    this.themed.disconnect();
     this.controls.dispose();
     this.clear();
+    this.bench.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.rowNames?.remove();
@@ -1059,10 +1115,10 @@ export class BoardScene {
     const turn = new THREE.Matrix4().lookAt(TILTED, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).invert();
     const [cx, cz] = [(this.bounds.minX + this.bounds.maxX) / 2, (this.bounds.minZ + this.bounds.maxZ) / 2];
     const seen = new THREE.Box3();
-    if (this.whole && this.columns) {
+    if ((this.whole || this.finished()) && this.columns) {
       // The board's corners, with air around them, cut to a few columns past the circuit.
       const ends = [(this.besideShown ? this.besideLeft : undefined) ?? Math.max(-0.5, this.bounds.minX - DEMO_SPARE), Math.min(this.columns + 1.5, this.bounds.maxX + DEMO_SPARE)];
-      for (const x of ends) for (const z of [-4.75, 15.75]) for (const y of [-2.4, 2]) seen.expandByPoint(new THREE.Vector3(x - cx, y, z - cz).applyMatrix4(turn));
+      for (const x of ends) for (const z of [-4.75, 15.75]) for (const y of [-2.4, 2]) seen.expandByPoint(throughLens(new THREE.Vector3(x - cx, y, z - cz).applyMatrix4(turn)));
       halfH = Math.max((seen.max.y - seen.min.y) / 2, ((seen.max.x - seen.min.x) / 2) * (h / w)) * 1.1;
       midX = (seen.min.x + seen.max.x) / 2;
       midY = (seen.min.y + seen.max.y) / 2;
@@ -1070,7 +1126,7 @@ export class BoardScene {
       // On a small screen: nothing that is used is past an edge, or under the buttons at the top.
       const shown = this.view === 'top' ? new THREE.Matrix4().makeRotationX(Math.PI / 2) : turn;
       const used = [...this.used, ...(this.besideShown ? this.besideUsed : []), ...(this.powerShown ? this.powerUsed : [])];
-      for (const p of this.near ? used.filter((u) => u.x >= this.near!.min && u.x <= this.near!.max) : used) seen.expandByPoint(new THREE.Vector3(p.x - cx, p.y, p.z - cz).applyMatrix4(shown));
+      for (const p of this.near ? used.filter((u) => u.x >= this.near!.min && u.x <= this.near!.max) : used) seen.expandByPoint(throughLens(new THREE.Vector3(p.x - cx, p.y, p.z - cz).applyMatrix4(shown)));
       if (this.demo) {
         // A demo seen close: only what the circuit uses, in the middle, with some air.
         const air = EDGE * 1.6;
@@ -1084,7 +1140,7 @@ export class BoardScene {
         // From above, a phone has room for the whole depth of the board and nothing more.
         if (flat && !this.under) halfH = Math.max((width * (h / w)) / 2, (BOARD_Z.max - BOARD_Z.min) / 2 / free);
         // Part of a long circuit is always seen at the same size, so that the board only slides.
-        if (!this.near && !this.onPhone()) pinLeft = Math.min(seen.min.x, ...[-4.75, 15.75].map((z) => new THREE.Vector3(BOARD_LEFT - cx, 0, z - cz).applyMatrix4(shown).x));
+        if (!this.near && !this.onPhone()) pinLeft = Math.min(seen.min.x, ...[-4.75, 15.75].map((z) => throughLens(new THREE.Vector3(BOARD_LEFT - cx, 0, z - cz).applyMatrix4(shown)).x));
         if (!this.near) halfH = Math.max(halfH, ((seen.max.x - (pinLeft ?? seen.min.x)) / 2 + EDGE) * (h / w));
         if (free < 1) halfH = Math.max(halfH, ((seen.max.y - seen.min.y) / 2 + EDGE) / free);
         const halfW = halfH * (w / h);
@@ -1102,7 +1158,7 @@ export class BoardScene {
           midY = Math.max(0, seen.max.y + EDGE - halfH);
           // Nor is a name under the Share button, in the corner: the picture moves down, and out when
           // that would cut off the near side of the board.
-          const names = this.powerTags.map((t) => new THREE.Vector3(t.at.x - cx, t.at.y, t.at.z - cz).applyMatrix4(shown));
+          const names = this.powerTags.map((t) => throughLens(new THREE.Vector3(t.at.x - cx, t.at.y, t.at.z - cz).applyMatrix4(shown)));
           for (let pass = 0; pass < 20; pass++) {
             const px = (2 * halfH) / h;
             const corner = names.filter((p) => p.x > midX + halfH * (w / h) - CORNER.width * px);
@@ -1126,6 +1182,7 @@ export class BoardScene {
     this.rings.clear();
     const marks = this.marks!;
     const targets = step?.targets ?? [];
+    this.plate?.light(this.demo ? [] : targets);
     for (const { mesh, rest } of this.litPins) mesh.material = rest;
     this.litPins = [];
     for (const p of targets) {
@@ -1139,6 +1196,7 @@ export class BoardScene {
       const ring = new THREE.Mesh(marks.ringGeo, marks.ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(x, y + 0.015, z);
+      ring.renderOrder = 8;
       this.rings.add(ring);
     }
     // Polarized parts: the hole's name with a red + or a blue -, the same colours as the rails,
@@ -1234,7 +1292,9 @@ export class BoardScene {
       }
       const keepIn = (v: number, at0: number, room: number) => Math.max(-room, Math.min(room, at0 + v)) - at0;
       off.set(keepIn(off.x, here.x, w / 2 - width / 2 - 4), keepIn(off.y, here.y, h / 2 - TAG_HEIGHT / 2 - 4));
-      sprite.scale.set(width * unit, TAG_HEIGHT * unit, 1);
+      // Further away it would come out smaller.
+      const far = at.clone().applyMatrix4(this.camera.matrixWorldInverse).z / -LENS_AWAY;
+      sprite.scale.set(width * unit * far, TAG_HEIGHT * unit * far, 1);
       sprite.center.set(0.5 - off.x / width, 0.5 - off.y / TAG_HEIGHT);
     }
   }
@@ -1325,7 +1385,7 @@ export class BoardScene {
     return this.kit.canvasTexture(w, h, draw);
   }
 
-  private mat(color: number, opts: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
+  private mat(color: number, opts: THREE.MeshPhysicalMaterialParameters = {}): THREE.MeshStandardMaterial {
     return this.kit.mat(color, opts);
   }
 
@@ -1334,6 +1394,7 @@ export class BoardScene {
     const group = build(materials);
     group.userData.key = key;
     group.userData.tip = tip;
+    shadowed(group);
     this.items.set(key, { group, materials, moves: [dropping(group)] });
     this.scene.add(group);
   }
@@ -1380,211 +1441,12 @@ export class BoardScene {
   }
 
   private buildBoard(placement: Placement): void {
-    const board = placement.board;
-    const cols = board.columns;
-    this.columns = cols;
-    this.board = board;
-    const add = (mesh: THREE.Object3D) => {
-      mesh.userData.board = true;
-      this.scene.add(mesh);
-    };
-    const xmin = -0.5;
-    const xmax = cols + 1.5;
-    const zmin = BOARD_TOP;
-    const zmax = BOARD_BOTTOM;
-    // Real geometry: square openings that narrow into a funnel, with the spring clip at
-    // the bottom, and the center channel cut in as a groove.
-    const HOLE = 0.5; // opening at the surface
-    const FLOOR = 0.24; // the funnel's bottom
-    const DEPTH = 0.4;
-    // The trench down the middle: a clear step down, as on a real board.
-    const CH = { z0: 4.45, z1: 6.55, depth: 0.6 };
-
-    // The body up to the channel floor: sides and bottom only. Above that, the side walls
-    // are built separately so the channel runs out through both ends of the board.
-    const THICK = 2.4;
-    const side = this.mat(BOARD_BASE, { roughness: 0.8 });
-    const none = this.track(new THREE.MeshBasicMaterial({ visible: false }));
-    const lower = THICK - CH.depth;
-    const body = new THREE.Mesh(this.track(new THREE.BoxGeometry(cols + 2, lower, 20.5)), [side, side, none, side, side, side]);
-    body.position.set((cols + 1) / 2, -CH.depth - lower / 2, 5.5);
-    add(body);
-    const rim: number[] = [];
-    const wallX = (x: number, z0: number, z1: number) =>
-      rim.push(x, 0, z0, x, -CH.depth, z0, x, -CH.depth, z1, x, 0, z0, x, -CH.depth, z1, x, 0, z1);
-    const wallZ = (z: number) =>
-      rim.push(xmin, 0, z, xmax, 0, z, xmax, -CH.depth, z, xmin, 0, z, xmax, -CH.depth, z, xmin, -CH.depth, z);
-    for (const x of [xmin, xmax]) {
-      wallX(x, zmin, CH.z0);
-      wallX(x, CH.z1, zmax);
-    }
-    wallZ(zmin);
-    wallZ(zmax);
-    const rimGeo = this.track(new THREE.BufferGeometry());
-    rimGeo.setAttribute('position', new THREE.Float32BufferAttribute(rim, 3));
-    rimGeo.computeVertexNormals();
-    add(new THREE.Mesh(rimGeo, this.mat(BOARD_SIDE, { roughness: 0.95, side: THREE.DoubleSide })));
-
-    const railZs = new Set(RAILS.map((r) => railY(r, this.rails)));
-    const positions: [number, number][] = [];
-    for (let c = 1; c <= cols; c++) {
-      for (const r of ALL_ROWS) positions.push([c, rowY(r)]);
-      if (isRailHoleColumn(board, c)) for (const z of railZs) positions.push([c, z]);
-    }
-    const rowZs = new Set([...ALL_ROWS.map(rowY), ...railZs]);
-    const isHoleAt = (x: number, z: number) => {
-      const c = Math.round(x);
-      const r = Math.round(z);
-      if (c < 1 || c > cols || Math.abs(x - c) >= HOLE / 2) return false;
-      if (!rowZs.has(r) || Math.abs(z - r) >= HOLE / 2) return false;
-      return railZs.has(r) ? isRailHoleColumn(board, c) : true;
-    };
-
-    // The surface as a grid of cells cut along every hole edge: solid cells become faces,
-    // hole cells stay open. Fast to build and exact, unlike triangulating 900 holes.
-    const xs = new Set<number>([xmin, xmax]);
-    for (let c = 1; c <= cols; c++) xs.add(c - HOLE / 2).add(c + HOLE / 2);
-    const zs = new Set<number>([zmin, zmax, CH.z0, CH.z1]);
-    for (const r of rowZs) zs.add(r - HOLE / 2).add(r + HOLE / 2);
-    const xa = [...xs].sort((p, q) => p - q);
-    const za = [...zs].sort((p, q) => p - q);
-    const pos: number[] = [];
-    // The trench, a little darker than the top, so that it reads as lower.
-    const trench: number[] = [];
-    const up = (x0: number, x1: number, z0: number, z1: number, y: number) => {
-      (y < 0 ? trench : pos).push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
-    };
-    for (let i = 1; i < xa.length; i++) {
-      for (let k = 1; k < za.length; k++) {
-        const cx = (xa[i - 1] + xa[i]) / 2;
-        const cz = (za[k - 1] + za[k]) / 2;
-        if (isHoleAt(cx, cz)) continue;
-        up(xa[i - 1], xa[i], za[k - 1], za[k], cz > CH.z0 && cz < CH.z1 ? -CH.depth : 0);
-      }
-    }
-    // Channel walls along both sides; the ends stay open, as on a real board.
-    const d = -CH.depth;
-    trench.push(xmin, 0, CH.z0, xmin, d, CH.z0, xmax, d, CH.z0, xmin, 0, CH.z0, xmax, d, CH.z0, xmax, 0, CH.z0);
-    trench.push(xmin, 0, CH.z1, xmax, 0, CH.z1, xmax, d, CH.z1, xmin, 0, CH.z1, xmax, d, CH.z1, xmin, d, CH.z1);
-    for (const [points, color] of [[pos, BOARD_FACE], [trench, BOARD_CHANNEL]] as const) {
-      const geo = this.track(new THREE.BufferGeometry());
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-      geo.computeVertexNormals();
-      add(new THREE.Mesh(geo, this.mat(color, { roughness: 0.9, side: THREE.DoubleSide })));
-    }
-
-    // One socket model, drawn at every hole in a single call: four sloped walls and a
-    // dark floor, with the metal clip down at the bottom.
-    const o = HOLE / 2;
-    const f = FLOOR / 2;
-    const s: number[] = [];
-    const col: number[] = [];
-    // Walls fade from the rim (lighter, catching light) to the bottom (dark), so the eye
-    // reads the slope; linear colour values, the renderer converts them to sRGB.
-    const rimRgb = [0.2, 0.18, 0.33];
-    const deepRgb = [0.022, 0.018, 0.05];
-    const floorRgb = [0.007, 0.006, 0.016];
-    const shade = (p: number[]) => (p[1] === 0 ? rimRgb : deepRgb);
-    const quad = (pts: number[][], flat?: number[]) => {
-      const [p, q, r, t] = pts;
-      for (const v of [p, q, r, p, r, t]) {
-        s.push(...v);
-        col.push(...(flat ?? shade(v)));
-      }
-    };
-    quad([[-o, 0, -o], [o, 0, -o], [f, -DEPTH, -f], [-f, -DEPTH, -f]]);
-    quad([[o, 0, -o], [o, 0, o], [f, -DEPTH, f], [f, -DEPTH, -f]]);
-    quad([[o, 0, o], [-o, 0, o], [-f, -DEPTH, f], [f, -DEPTH, f]]);
-    quad([[-o, 0, o], [-o, 0, -o], [-f, -DEPTH, -f], [-f, -DEPTH, f]]);
-    quad([[-f, -DEPTH, -f], [-f, -DEPTH, f], [f, -DEPTH, f], [f, -DEPTH, -f]], floorRgb);
-    const socketGeo = this.track(new THREE.BufferGeometry());
-    socketGeo.setAttribute('position', new THREE.Float32BufferAttribute(s, 3));
-    socketGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    socketGeo.computeVertexNormals();
-    const sockets = new THREE.InstancedMesh(
-      socketGeo,
-      this.mat(0xffffff, { vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }),
-      positions.length,
-    );
-    const clips = new THREE.InstancedMesh(
-      this.track(new THREE.BoxGeometry(0.2, 0.08, 0.13)),
-      this.mat(0xb4add6, { metalness: 0.4, roughness: 0.3 }),
-      positions.length,
-    );
-    const m = new THREE.Matrix4();
-    positions.forEach(([x, z], n) => {
-      sockets.setMatrixAt(n, m.makeTranslation(x, 0, z));
-      clips.setMatrixAt(n, m.makeTranslation(x, -DEPTH + 0.05, z));
-    });
-    add(sockets);
-    add(clips);
-
-    // On a long board the lines stop in the middle, as the rails under them do on many of them.
-    // Each piece of line is one box, the same for all four lines, unshaded like the print below,
-    // so that a line and the + or - at its ends are the same colour.
-    const spans = railLines(board);
-    const pieces = spans.map(([from, to]) => ({ x: (from + to) / 2, geo: this.track(new THREE.BoxGeometry(to - from, 0.02, 0.18)) }));
-    // Each line is printed beside its rail, on the side away from the other rail: red by a plus
-    // rail, blue by a minus one.
-    const lines = RAILS.map((rail) => {
-      const z = railY(rail, this.rails);
-      return { z: z + (z === -3 || z === 13 ? -0.7 : 0.7), colour: rail.endsWith('+') ? PLUS : MINUS };
-    });
-    for (const { z, colour } of lines) {
-      const material = this.track(new THREE.MeshBasicMaterial({ color: colour }));
-      for (const { x, geo } of pieces) {
-        const mesh = new THREE.Mesh(geo, material);
-        mesh.position.set(x, 0.006, z);
-        add(mesh);
-      }
-    }
-
-    // Printed labels, as on a real board: column numbers every five, and row letters at both ends,
-    // the ones the student's board prints, once they have said which.
-    const PX = 48;
-    const wUnits = xmax - xmin;
-    const hUnits = zmax - zmin;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(wUnits * PX);
-    canvas.height = Math.round(hUnits * PX);
-    const ctx = canvas.getContext('2d')!;
-    // The bands go round the holes, which stay dark.
-    ctx.fillStyle = BOARD_BAND;
-    for (let from = 6; from <= cols; from += 10) {
-      const [left, right] = [from - 0.5, Math.min(from + 4, cols) + 0.5];
-      for (const [z0, z1] of [[-0.4, CH.z0], [CH.z1, 11.4]]) ctx.fillRect((left - xmin) * PX, (z0 - zmin) * PX, (right - left) * PX, (z1 - z0) * PX);
-    }
-    for (const [x, z] of positions) ctx.clearRect((x - o - xmin) * PX, (z - o - zmin) * PX, HOLE * PX, HOLE * PX);
-    ctx.fillStyle = BOARD_PRINT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `600 ${Math.round(PX * 0.5)}px system-ui, sans-serif`;
-    const text = (t: string, x: number, z: number) => ctx.fillText(t, (x - xmin) * PX, (z - zmin) * PX);
-    for (let c = 1; c <= cols; c++) {
-      if (c === 1 || c % 5 === 0) for (const z of [-0.75, 11.75]) text(String(c), c, z);
-    }
-    const lettering = this.lettering;
-    if (lettering) for (const r of [...TOP_ROWS, ...BOTTOM_ROWS]) for (const x of [0.1, cols + 0.9]) text(printedRow(r, lettering), x, rowY(r));
-    // A + past both ends of each red line and a - past both ends of each blue one, in the line's
-    // colour; on a long board at the board's ends only, not at the break in the middle.
-    const bar = (x: number, z: number, w: number, h: number) => ctx.fillRect((x - w / 2 - xmin) * PX, (z - h / 2 - zmin) * PX, w * PX, h * PX);
-    for (const { z, colour } of lines) {
-      ctx.fillStyle = `#${colour.toString(16).padStart(6, '0')}`;
-      for (const x of [spans[0][0] - SIGN.out, spans.at(-1)![1] + SIGN.out]) {
-        bar(x, z, SIGN.size, SIGN.stroke);
-        if (colour === PLUS) bar(x, z, SIGN.stroke, SIGN.size);
-      }
-    }
-    const tex = this.track(new THREE.CanvasTexture(canvas));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    const labels = new THREE.Mesh(
-      this.track(new THREE.PlaneGeometry(wUnits, hUnits)),
-      this.track(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })),
-    );
-    labels.rotation.x = -Math.PI / 2;
-    labels.position.set(xmin + wUnits / 2, 0.008, zmin + hUnits / 2);
-    add(labels);
+    this.board = placement.board;
+    this.columns = placement.board.columns;
+    this.plate = buildBreadboard(this.kit, this.board, this.rails, this.lettering);
+    this.plate.group.userData.board = true;
+    this.scene.add(this.plate.group);
+    this.bench.shade(BOARD_LEFT, this.columns + 1.6, BOARD_TOP, BOARD_BOTTOM);
   }
 
   private buildIc(ic: PlacedIc, materials: THREE.MeshStandardMaterial[]): THREE.Group {
@@ -1665,7 +1527,12 @@ export class BoardScene {
       const z = az + ((bz - az) * s) / len;
       for (const o of this.obstacles) if (!under.includes(o) && lineCrosses(o.fp, x, z, x, z, WIRE_RADIUS)) under.push(o);
     }
-    const shape = { a, b, len, out, under, h: springy ? 0 : archHeight(len), least: 0, points: [], pinA, pinB, maleA, maleB, springy };
+    const shape = { a, b, len, out, under, h: springy ? 0 : archHeight(len), least: 0, points: [], pinA, pinB, maleA, maleB, springy, side: 0 };
+    if (springy) {
+      // Laid once all the others are (layLoose).
+      this.route(shape);
+      return shape;
+    }
     this.clearBodies(shape);
     this.clearTall(shape);
     shape.least = shape.h;
@@ -1680,7 +1547,7 @@ export class BoardScene {
     line[0].set(ax, FLAT_Y, az);
     line[line.length - 1].set(bx, FLAT_Y, bz);
     const len = line.slice(1).reduce((sum, p, i) => sum + p.distanceTo(line[i]), 0);
-    return { a: new THREE.Vector3(ax, 0, az), b: new THREE.Vector3(bx, 0, bz), len, out: 0, h: 0, least: 0, under: [], points: line, springy: false, flat: true, line };
+    return { a: new THREE.Vector3(ax, 0, az), b: new THREE.Vector3(bx, 0, bz), len, out: 0, h: 0, least: 0, under: [], points: line, springy: false, side: 0, flat: true, line };
   }
 
   // Humps a flat wire over the flat wires laid before it, where it crosses them.
@@ -1727,7 +1594,7 @@ export class BoardScene {
   }
 
   private route(w: WireShape): void {
-    w.points = w.springy ? springPoints(w.a, w.b, WIRE_TIP, w.h) : archPoints(w.a, w.b, WIRE_TIP, w.h);
+    w.points = w.springy ? leaning(springPoints(w.a, w.b, WIRE_TIP, w.h), w.side) : archPoints(w.a, w.b, WIRE_TIP, w.h);
   }
 
   // Raises a wire a step, or widens its curve. False when it can go no higher.
@@ -1781,7 +1648,7 @@ export class BoardScene {
   // A wire never comes down under the least it needs on its own.
   private wireShapes(jumpers: PlacedJumper[]): Map<string, WireShape> {
     const shapes = new Map(jumpers.map((j) => [j.id, this.wireShape(j)]));
-    const list = [...shapes.values()];
+    const list = [...shapes.values()].filter((w) => !w.springy);
     // Each flat wire goes over the ones laid before it, in the order of the steps.
     const flats = wireOrder(jumpers).flatMap((j) => shapes.get(j.id) ?? []).filter((w) => w.flat);
     flats.forEach((w, i) => (w.points = this.humped(w.line!, flats.slice(0, i).map((o) => o.line!))));
@@ -1820,12 +1687,39 @@ export class BoardScene {
       }
       changed = moved;
     }
+    this.layLoose([...shapes.values()].filter((w) => w.springy), list, room);
     return shapes;
+  }
+
+  // The wires to a board beside the breadboard, the shortest first, each over and around what is
+  // there already. Of the ways a wire can go, the lowest and straightest that touches nothing.
+  private layLoose(loose: WireShape[], there: WireShape[], room: number): void {
+    const laid = [...there];
+    for (const w of loose.sort((p, q) => p.len - q.len)) {
+      let best = { h: 0, side: 0, free: -Infinity };
+      for (const { h, side } of WAYS) {
+        Object.assign(w, { h, side });
+        this.route(w);
+        const hit = this.hitsBody(w) || this.hitsTall(w);
+        const box = new THREE.Box3().setFromPoints(w.points).expandByScalar(room);
+        let gap = room;
+        for (const other of laid) {
+          if (gap < best.free) break;
+          if (other.points.some((p) => box.containsPoint(p))) gap = Math.min(gap, closest(w.points, other.points).gap);
+        }
+        const free = gap - (hit ? 1 : 0);
+        if (free > best.free) best = { h, side, free };
+        if (free >= room) break;
+      }
+      Object.assign(w, { h: best.h, side: best.side });
+      this.route(w);
+      laid.push(w);
+    }
   }
 
   private buildJumper(w: WireShape, color: number, materials: THREE.MeshStandardMaterial[]): THREE.Group {
     const g = new THREE.Group();
-    const wireMat = this.mat(color, { roughness: 0.5 });
+    const wireMat = this.mat(color, { roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 });
     materials.push(wireMat);
     if (w.flat) {
       // Down into the hole at both ends, insulated all the way to the board.
@@ -1833,9 +1727,15 @@ export class BoardScene {
       g.add(wire(this.kit, [into(w.points[0]), ...w.points, into(w.points[w.points.length - 1])], wireMat, { radius: WIRE_RADIUS, bend: 0.3 }));
       return g;
     }
-    const tipMat = this.mat(0xc9ccd1, { metalness: 0.5, roughness: 0.5 });
+    const tipMat = this.mat(0xdfe3ea, { metalness: 0.5, roughness: 0.5 });
     materials.push(tipMat);
-    g.add(arch(this.kit, w.springy ? springPath(w.points) : w.points, WIRE_RADIUS, wireMat));
+    g.add(arch(this.kit, w.springy ? leaning(springPath(springPoints(w.a, w.b, WIRE_TIP, w.h)), w.side) : w.points, WIRE_RADIUS, wireMat));
+    // On the breadboard's own wires, a moulded sleeve in a deeper shade where each end goes in.
+    if (!w.springy) {
+      const sleeve = this.mat(new THREE.Color(color).multiplyScalar(0.62).getHex(), { roughness: 0.5 });
+      materials.push(sleeve);
+      for (const points of [w.points, [...w.points].reverse()]) g.add(collar(this.kit, points, Math.min(COLLAR.high, (w.h - WIRE_TIP) * 0.55), COLLAR.radius, sleeve));
+    }
     // The black plastic ends of a wire to a board beside the breadboard: a female end above the
     // board, on the pin that goes up into it, and a male end above the hole of the breadboard or
     // the socket of an Uno that its own metal pin goes down into. The wire goes in at the top.

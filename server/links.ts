@@ -3,6 +3,8 @@
 // so the same circuit always gets the same link and is kept once. Nothing about who shared it is
 // kept, and a link is never deleted: one sent around keeps working.
 //
+// Not in use now: the site has no community page, and no address answers for it. It is kept, with its
+// tests, for if the page comes back.
 // A circuit can also be posted, and is then on the community page at once. Whoever builds it can
 // say it works, and anyone can report it: one that REPORTS_TO_HIDE networks report is hidden until
 // it is looked at. A mark made by mistake can be taken back the same day. By hand, in the database: listed = -1 takes it off for good (it can't be posted

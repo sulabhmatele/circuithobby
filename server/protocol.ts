@@ -10,9 +10,12 @@ export interface ReadStatus {
   // Only on a site that someone runs on their own computer, and only for them: whether the Claude Code
   // there can be used. With 'ready' it is used, and no key is.
   claudeCode?: ClaudeCodeState;
+  // There too: whether they are signed in with their ChatGPT plan. With 'ready' that goes first.
+  chatgpt?: ChatGptState;
 }
 
 export type ClaudeCodeState = 'ready' | 'signed-out' | 'missing';
+export type ChatGptState = 'ready' | 'signed-out';
 
 export interface ReadRequest {
   // A JPEG, in base64.
@@ -25,8 +28,9 @@ export interface ReadRequest {
 export type Look = 0 | 1 | 2 | 3;
 
 // off: no key, or the provider won't take it (no credit left, say). limit: today's money is spent.
-// busy: the provider is too busy. unreadable: it looked, and gave no reading.
-export type ReadError = 'off' | 'limit' | 'busy' | 'unreadable' | 'bad-request' | 'failed';
+// busy: the provider is too busy. unreadable: it looked, and gave no reading. key: the visitor's own provider
+// won't take their key, their credit or the model they chose.
+export type ReadError = 'off' | 'key' | 'limit' | 'busy' | 'unreadable' | 'bad-request' | 'failed';
 
 export type ReadAnswer = { reading: unknown } | { error: ReadError };
 
@@ -41,9 +45,10 @@ export interface PlanRequest {
 export type PlanStep = 'thinking' | 'parts' | 'checking' | 'mending';
 
 // key, credit: the provider won't take the key, or it has no credit left. refused: the model declined.
-// stuck: it found no circuit that passes the checks. signed-out, plan-limit: Claude Code on one's own
-// computer isn't signed in, or its plan is used up for now.
-export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'failed';
+// stuck: it found no circuit that passes the checks. signed-out, plan-limit, no-plan: on one's own
+// computer, the sign-in to someone's AI plan is over, the plan is used up for now, or it can't be used here. model: the visitor's provider has no such model, or it
+// can't look at pictures or use tools. unreachable: the provider couldn't be reached from the browser.
+export type PlanError = 'off' | 'limit' | 'bad-request' | 'busy' | 'key' | 'credit' | 'refused' | 'stuck' | 'signed-out' | 'plan-limit' | 'no-plan' | 'model' | 'unreachable' | 'failed';
 
 export interface Finding {
   severity: string;
@@ -57,7 +62,8 @@ export interface Plan {
   circuit?: Circuit;
   // What the checks still say about the circuit.
   findings: Finding[];
-  missing: { part: string; why: string }[];
+  // Must: it doesn't work without it. Nice: it makes it better, and can be left out.
+  missing: { part: string; why: string; need: 'must' | 'nice' }[];
   swaps: { usual: string; used: string; effect: string }[];
   leftOut: string[];
   offBoard: string[];
@@ -67,6 +73,70 @@ export interface Plan {
 
 // The answer is one of these on each line; the last one has the plan or the error.
 export type PlanLine = { step: PlanStep } | { plan: Plan } | { error: PlanError };
+
+// And at /api/help: three short questions (help.ts). Which parts are in these photos, what can be made
+// with these parts, and why does this finished build not work.
+export type HelpRequest =
+  | { about: 'parts'; images: string[] }
+  | { about: 'ideas'; have: string }
+  | {
+      about: 'fault';
+      circuit: Circuit;
+      // What it does or doesn't do, in their words.
+      wrong: string;
+      program?: { language: string; code: string };
+      // What they measured or tried, a line each.
+      tried?: string[];
+      // What was said before this, oldest first.
+      before?: { wrong: string; answer: string }[];
+      // Photos of the build.
+      images?: string[];
+    };
+
+export interface FoundPart {
+  // As it is put in the list of parts: "LED, red", "Resistor 330 Ω".
+  name: string;
+  count: number;
+  // It can't be told for certain: they are asked.
+  sure: boolean;
+  // Why not, or how to tell.
+  note?: string;
+  // What else it may be.
+  or: string[];
+  // Its id in the catalog, where it is there.
+  id?: string;
+}
+
+export interface Idea {
+  title: string;
+  about: string;
+  // Must-have parts that are not in their list.
+  needs: string[];
+  level: 'easy' | 'medium' | 'hard';
+}
+
+export interface Cause {
+  title: string;
+  why: string;
+  // How to find out if it is this, and what to do then.
+  check: string;
+  fix: string;
+  // The parts of the circuit it is about.
+  refs: string[];
+}
+
+export interface FaultAnswer {
+  summary: string;
+  // The likeliest first.
+  causes: Cause[];
+  // A small program that tells more.
+  program?: { language: string; code: string; see: string };
+  // What they should answer to get further.
+  ask?: string;
+}
+
+export type HelpAnswer = { parts: FoundPart[]; unclear: string[] } | { ideas: Idea[] } | { fault: FaultAnswer };
+export type HelpLine = HelpAnswer | { error: PlanError };
 
 // And at /api/links: a share code, which gets a short name. The short link is /s/ and that name.
 // With `post`, the circuit is shown on the community page too, under that title.
