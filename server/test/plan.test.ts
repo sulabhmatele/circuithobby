@@ -194,6 +194,6 @@ test("a problem with the site's key is not the visitor's", async () => {
 });
 
 test('the instructions name the cable of every camera board, and the plan has the circuit format of the tools', () => {
-  for (const id of ['RPI-3B', 'RPI-4B', 'RPI-5', 'JETSON-ORIN-NANO']) assert.match(PLAN_PROMPT, new RegExp(`- ${id}: `));
+  for (const id of ['RPI-2B', 'RPI-3B', 'RPI-4B', 'RPI-5', 'RPI-ZERO-2W', 'JETSON-ORIN-NANO']) assert.match(PLAN_PROMPT, new RegExp(`- ${id}: `));
   assert.ok('parts' in (GIVE_PLAN.input_schema.properties.circuit as { properties: object }).properties);
 });

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { projects } from './all.ts';
+import { KITS } from './kits.ts';
+import type { Kit } from './kits.ts';
 import { ProjectCard } from './ProjectCard.tsx';
 import { keepParts, keptParts, matches, PARTS } from './projects.ts';
 import type { Project } from './projects.ts';
@@ -20,6 +22,13 @@ export function ProjectsScreen({ onProject }: Props) {
     if (!next.delete(id)) next.add(id);
     setHave(next);
   };
+  // One kit at a time: another takes the place of its parts.
+  const [kit, setKit] = useState<Kit>();
+  const toggleKit = (next: Kit) => {
+    const rest = [...have].filter((id) => !kit?.parts.includes(id));
+    setKit(next === kit ? undefined : next);
+    setHave(new Set(next === kit ? rest : [...rest, ...next.parts]));
+  };
   const ready = list.filter((m) => !m.missing.length).length;
   return (
     <main className="page-in">
@@ -27,6 +36,25 @@ export function ProjectsScreen({ onProject }: Props) {
         <h1>Ready projects</h1>
         <p>Tick what you have, and the projects you can make come first.</p>
       </header>
+      <div className="kits">
+        <h2>Do you have one of these kits?</h2>
+        <div className="have" role="group" aria-label="Starter kits">
+          {KITS.map((k) => (
+            <button key={k.id} aria-pressed={k === kit} onClick={() => toggleKit(k)}>
+              {k.name}
+            </button>
+          ))}
+        </div>
+        {kit && (
+          <p>
+            Its parts are ticked below. {kit.add} Kits change, so check yours on{' '}
+            <a href={kit.url} target="_blank" rel="noopener noreferrer">
+              the maker’s page
+            </a>
+            . CircuitHobbyHub has no connection to the maker.
+          </p>
+        )}
+      </div>
       <div className="have" role="group" aria-label="The parts you have">
         {Object.entries(PARTS).map(([id, name]) => (
           <button key={id} aria-pressed={have.has(id)} onClick={() => toggle(id)}>
@@ -36,7 +64,7 @@ export function ProjectsScreen({ onProject }: Props) {
       </div>
       {have.size > 0 && (
         <p className="have-now" role="status">
-          {ready ? `You can make ${ready} of ${list.length} now.` : 'You need a few more parts for each of these.'} <button onClick={() => setHave(new Set())}>Clear</button>
+          {ready ? `You can make ${ready} of ${list.length} now.` : 'You need a few more parts for each of these.'} <button onClick={() => (setHave(new Set()), setKit(undefined))}>Clear</button>
         </p>
       )}
       <ul className="project-grid">

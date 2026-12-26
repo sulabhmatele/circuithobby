@@ -1,7 +1,7 @@
 {
   "name": "Raspberry Pi photo booth",
   "about": "Press the button, smile while three lights count down, and the camera takes your picture.",
-  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W"],
   "notes": [
     "You also need a Raspberry Pi camera, such as the Camera Module 3. Its flat cable goes in the CAMERA connector of the Pi, not on the breadboard. A Pi 5 needs the narrower 22-pin cable.",
     "If picamera2 is missing: sudo apt install python3-picamera2"

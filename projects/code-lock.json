@@ -56,8 +56,8 @@
       { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
       { "ref": "S2", "kind": "ic", "part": "B3F-1000" },
       { "ref": "S3", "kind": "ic", "part": "B3F-1000" },
-      { "ref": "R1", "kind": "resistor", "value": "330" },
-      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "R1", "kind": "resistor", "value": "220" },
+      { "ref": "R2", "kind": "resistor", "value": "220" },
       { "ref": "D1", "kind": "led", "value": "green" },
       { "ref": "D2", "kind": "led", "value": "red" }
     ],

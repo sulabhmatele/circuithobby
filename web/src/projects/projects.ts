@@ -20,13 +20,18 @@ export interface Project {
 // What someone may have, by the kind of a part or the part itself. A value isn't asked for: which
 // resistors a project needs is listed with it.
 export const PARTS: Record<string, string> = {
+  'RPI-2B': 'Raspberry Pi 2',
   'RPI-3B': 'Raspberry Pi 3B',
   'RPI-4B': 'Raspberry Pi 4B',
   'RPI-5': 'Raspberry Pi 5',
+  'RPI-ZERO-2W': 'Raspberry Pi Zero 2 W',
   'JETSON-ORIN-NANO': 'Jetson Orin Nano',
   'RPI-PICO': 'Raspberry Pi Pico',
   'ARDUINO-UNO': 'Arduino Uno',
   'ARDUINO-NANO': 'Arduino Nano',
+  'ESP32-DEVKIT-V1': 'ESP32 DevKit V1',
+  'ESP32-DEVKITC': 'ESP32-DevKitC',
+  'NODEMCU-ESP8266': 'ESP8266 NodeMCU',
   resistor: 'Resistors',
   led: 'LEDs',
   'B3F-1000': 'Push buttons',
@@ -44,6 +49,17 @@ export const PARTS: Record<string, string> = {
   diode: 'Diodes',
   capacitor: 'Ceramic capacitors',
   'capacitor-polarized': 'Electrolytic capacitors',
+  'HC-SR04': 'Distance sensor (HC-SR04)',
+  'HC-SR501': 'Motion sensor (PIR)',
+  DHT11: 'DHT11 temperature sensor',
+  'LCD1602-I2C': 'LCD, 2 lines, I2C',
+  'OLED-SSD1306': 'Small OLED screen',
+  RC522: 'RFID card reader (RC522)',
+  'RGB-LED': 'RGB LED module',
+  SG90: 'Small servo (SG90)',
+  'TT-MOTOR': 'Yellow gear motors',
+  L9110S: 'L9110S motor driver',
+  battery: 'Battery holder',
 };
 
 // The program as it is copied, with where it comes from in its first line.

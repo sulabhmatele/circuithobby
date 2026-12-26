@@ -1,0 +1,70 @@
+{
+  "name": "Time-lapse camera",
+  "about": "Press the button and it takes a photo every few seconds: clouds, a growing plant, a 3D print. Press again and it makes a film of them.",
+  "boards": ["RPI-4B", "RPI-3B", "RPI-5", "RPI-2B", "RPI-ZERO-2W"],
+  "notes": [
+    "You also need a Raspberry Pi camera, such as the Camera Module 3. Its flat cable goes in the camera connector of the Pi, not on the breadboard. A Pi 5 or a Pi Zero needs the narrower 22-pin cable.",
+    "EVERY is the time between two photos. 240 photos make a film of 10 seconds: at 5 seconds each that takes 20 minutes.",
+    "For a plant that grows, take one every 600 seconds.",
+    "If something is missing: sudo apt install python3-picamera2 ffmpeg"
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import subprocess",
+      "from datetime import datetime",
+      "from pathlib import Path",
+      "from gpiozero import LED, Button",
+      "from picamera2 import Picamera2",
+      "",
+      "EVERY = 5  # seconds",
+      "",
+      "button = Button(23)",
+      "light = LED(17)",
+      "camera = Picamera2()",
+      "camera.configure(camera.create_still_configuration(main={\"size\": (1920, 1080)}))",
+      "camera.start()",
+      "",
+      "while True:",
+      "    print(\"Press the button to start.\")",
+      "    button.wait_for_press()",
+      "    button.wait_for_release()",
+      "    folder = Path.home() / datetime.now().strftime(\"lapse-%Y%m%d-%H%M%S\")",
+      "    folder.mkdir()",
+      "    light.on()",
+      "",
+      "    count = 0",
+      "    while True:",
+      "        camera.capture_file(str(folder / f\"{count:05}.jpg\"))",
+      "        count += 1",
+      "        print(count, \"photos. Press the button to stop.\")",
+      "        if button.wait_for_press(timeout=EVERY):",
+      "            break",
+      "    button.wait_for_release()",
+      "",
+      "    light.blink(0.2, 0.2)",
+      "    print(\"Making the film...\")",
+      "    film = str(folder / \"film.mp4\")",
+      "    subprocess.run([\"ffmpeg\", \"-loglevel\", \"error\", \"-framerate\", \"24\", \"-i\", str(folder / \"%05d.jpg\"), \"-pix_fmt\", \"yuv420p\", film], check=True)",
+      "    light.off()",
+      "    print(\"Saved\", film)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Time-lapse camera",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-4B" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "BUTTON", "pins": ["U1.GP23", "S1.1"] },
+      { "name": "LIGHT", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "D1.K"] }
+    ]
+  }
+}

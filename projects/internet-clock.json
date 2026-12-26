@@ -1,0 +1,76 @@
+{
+  "name": "Clock that sets itself",
+  "about": "It gets the time from the internet, so it is always right. Press the button to see the date.",
+  "notes": [
+    "Put the name and password of your own Wi-Fi in the first lines. It must be a 2.4 GHz network.",
+    "Add the ESP8266 boards to the Arduino IDE first, then choose NodeMCU 1.0 (ESP-12E Module) as the board.",
+    "Install in the Arduino IDE under Tools, Manage Libraries: Adafruit SSD1306 (with the libraries it asks for).",
+    "ZONE is your time zone, with its summer time. London is GMT0BST,M3.5.0/1,M10.5.0 and New York EST5EDT,M3.2.0,M11.1.0. India is IST-5:30."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "#include <ESP8266WiFi.h>",
+      "#include <Wire.h>",
+      "#include <Adafruit_SSD1306.h>",
+      "#include <time.h>",
+      "",
+      "const char* WIFI_NAME = \"your Wi-Fi\";",
+      "const char* WIFI_PASSWORD = \"your password\";",
+      "const char* ZONE = \"GMT0BST,M3.5.0/1,M10.5.0\";",
+      "const int BUTTON = D5;",
+      "",
+      "Adafruit_SSD1306 screen(128, 64, &Wire, -1);",
+      "",
+      "void show(const char* text, int size) {",
+      "  screen.clearDisplay();",
+      "  screen.setTextColor(SSD1306_WHITE);",
+      "  screen.setTextSize(size);",
+      "  screen.setCursor((128 - strlen(text) * 6 * size) / 2, 32 - 4 * size);",
+      "  screen.print(text);",
+      "  screen.display();",
+      "}",
+      "",
+      "void setup() {",
+      "  pinMode(BUTTON, INPUT_PULLUP);",
+      "  Wire.begin(D2, D1);   // SDA, SCL",
+      "  screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);",
+      "  show(\"Wi-Fi...\", 2);",
+      "  WiFi.mode(WIFI_STA);",
+      "  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);",
+      "  while (WiFi.status() != WL_CONNECTED) delay(200);",
+      "  configTime(ZONE, \"pool.ntp.org\");",
+      "}",
+      "",
+      "void loop() {",
+      "  time_t now = time(nullptr);",
+      "  if (now < 1000000000) {",
+      "    show(\"Asking...\", 2);",
+      "  } else {",
+      "    char text[16];",
+      "    bool date = digitalRead(BUTTON) == LOW;",
+      "    strftime(text, sizeof(text), date ? \"%a %d %b\" : \"%H:%M\", localtime(&now));",
+      "    show(text, date ? 2 : 4);",
+      "  }",
+      "  delay(200);",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Clock that sets itself",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "NODEMCU-ESP8266" },
+      { "ref": "U2", "kind": "ic", "part": "OLED-SSD1306", "labels": "vcc-gnd-scl-sda" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" }
+    ],
+    "nets": [
+      { "name": "3V3", "pins": ["U1.3V3_3", "U2.VCC"] },
+      { "name": "SDA", "pins": ["U1.D2", "U2.SDA"] },
+      { "name": "SCL", "pins": ["U1.D1", "U2.SCL"] },
+      { "name": "BUTTON", "pins": ["U1.D5", "S1.1"] },
+      { "name": "GND", "pins": ["U1.GND3", "U2.GND", "S1.3"] }
+    ]
+  }
+}

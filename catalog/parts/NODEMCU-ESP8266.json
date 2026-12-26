@@ -1,0 +1,71 @@
+{
+  "id": "NODEMCU-ESP8266",
+  "kind": "ic",
+  "description": "Wi-Fi microcontroller board with an ESP8266, 3.3 V, 30 pins",
+  "manufacturer": "NodeMCU",
+  "partNumber": "NodeMCU ESP8266",
+  "printedAs": ["NodeMCU", "NodeMCU DevKit", "NodeMCU DevKit V1.0", "NodeMCU 1.0", "NodeMCU V2", "NodeMCU Amica", "ESP8266 NodeMCU", "ESP8266", "ESP-12E NodeMCU"],
+  "note": "Its pins take 3.3 V, never 5 V. D3, D4 and D8 decide how it starts: a button or a sensor that holds D3 or D4 low, or D8 high, keeps your program from running. The wider NodeMCU V3 (LoLin) has the same names on D0 to D8, but VU and G where this one has two RSV pins.",
+  "family": "controller",
+  "usb": "Micro-B",
+  "package": {"type": "NODEMCU", "pins": 30},
+  "pins": [
+    { "number": 1, "name": "A0", "type": "input", "also": ["ADC0", "TOUT"] },
+    { "number": 2, "name": "RSV", "type": "nc" },
+    { "number": 3, "name": "RSV", "type": "nc" },
+    { "number": 4, "name": "SD3", "type": "input-output", "reserved": true, "also": ["GPIO10"] },
+    { "number": 5, "name": "SD2", "type": "input-output", "reserved": true, "also": ["GPIO9"] },
+    { "number": 6, "name": "SD1", "type": "input-output", "reserved": true },
+    { "number": 7, "name": "CMD", "type": "input-output", "reserved": true },
+    { "number": 8, "name": "SD0", "type": "input-output", "reserved": true },
+    { "number": 9, "name": "CLK", "type": "input-output", "reserved": true },
+    { "number": 10, "name": "GND2", "type": "ground", "joined": "GND" },
+    { "number": 11, "name": "3V3_2", "type": "supply", "volts": 3.3, "joined": "3V3" },
+    { "number": 12, "name": "EN", "type": "input" },
+    { "number": 13, "name": "RST", "type": "input" },
+    { "number": 14, "name": "GND", "type": "ground" },
+    { "number": 15, "name": "VIN", "type": "supply" },
+    { "number": 16, "name": "D0", "type": "input-output", "also": ["GPIO16", "IO16"] },
+    { "number": 17, "name": "D1", "type": "input-output", "also": ["GPIO5", "IO5", "SCL"] },
+    { "number": 18, "name": "D2", "type": "input-output", "also": ["GPIO4", "IO4", "SDA"] },
+    { "number": 19, "name": "D3", "type": "input-output", "also": ["GPIO0", "IO0"] },
+    { "number": 20, "name": "D4", "type": "input-output", "also": ["GPIO2", "IO2"] },
+    { "number": 21, "name": "3V3_3", "type": "supply", "volts": 3.3, "joined": "3V3" },
+    { "number": 22, "name": "GND3", "type": "ground", "joined": "GND" },
+    { "number": 23, "name": "D5", "type": "input-output", "also": ["GPIO14", "IO14"] },
+    { "number": 24, "name": "D6", "type": "input-output", "also": ["GPIO12", "IO12"] },
+    { "number": 25, "name": "D7", "type": "input-output", "also": ["GPIO13", "IO13"] },
+    { "number": 26, "name": "D8", "type": "input-output", "also": ["GPIO15", "IO15"] },
+    { "number": 27, "name": "RX", "type": "input-output", "also": ["GPIO3", "IO3", "RXD0", "D9"] },
+    { "number": 28, "name": "TX", "type": "input-output", "also": ["GPIO1", "IO1", "TXD0", "D10"] },
+    { "number": 29, "name": "GND4", "type": "ground", "joined": "GND" },
+    { "number": 30, "name": "3V3", "type": "supply", "volts": 3.3 }
+  ],
+  "limits": {"outputMilliamps": 12, "pinMaxVolts": 3.6},
+  "source": {
+    "title": "NodeMCU DevKit V1.0, schematic and pin definition",
+    "document": "NODEMCU_DEVKIT_V1.0.PDF and NODEMCU-DEVKIT-V1.0-INSTRUCTION-EN.pdf",
+    "revision": "V1.0, 28 January 2015",
+    "url": "https://github.com/nodemcu/nodemcu-devkit-v1.0",
+    "pinoutPage": 1,
+    "pinoutView": "TOP_VIEW",
+    "pinoutReference": "The instruction, page 1, and the schematic, sheet IO CONN: J1 1-15 are A0, RSV, RSV, SD3 (GPIO10), SD2 (GPIO9), SD1, CMD, SD0, CLK, GND, 3V3, EN, RST, GND, Vin; J2 1-15 are D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), 3V3, GND, D5 (GPIO14), D6 (GPIO12), D7 (GPIO13), D8 (GPIO15), D9 (GPIO3, RXD0), D10 (GPIO1, TXD0), GND, 3V3. Numbered here J1 1-15 as 1-15 and J2 1-15 as 16-30. Seen from the top with the antenna up, J1 is on the left and both count from the antenna end. The photo in the same repository shows RX and TX printed at D9 and D10",
+    "reservedReference": "The same table: SD0 to SD3, CMD and CLK are SDD0 to SDD3, SDCMD and SDCLK, the lines of the flash memory. SD2 and SD3 are also GPIO9 and GPIO10, but a flash memory that uses four data lines needs them",
+    "alsoReference": "The same table and schematic: each D pin with its GPIO, and A0 as ADC0 (TOUT). The other names of the I2C pins are from the Arduino core for the ESP8266, variants/nodemcu/pins_arduino.h: SDA is 4 and SCL 5",
+    "limitsPage": 19,
+    "limitsReference": "ESP8266EX Datasheet v7.1 (documentation.espressif.com/0a-esp8266ex_datasheet_en.html), Table 5-1: high-level input voltage at most 3.6 V, and at most 12 mA from a pin. The board's instruction, page 2, says no pin may go to 5 V, that Vin takes 5 V at most, and that at the start GPIO0, GPIO2, EN and RST must be high and GPIO15 low",
+    "packageReference": "The Eagle part in the same repository (ESP12E_DEVKIT.lbr): 25.4 x 48.26 mm, two rows of fifteen pins 22.86 mm apart, the first pin 6.35 mm from the end"
+  },
+  "reviews": [
+    {
+      "by": "ai",
+      "date": "2026-12-26",
+      "method": "Read the pin table in the board's instruction and the connectors J1 and J2 on its schematic, both from the board's own repository: the same 30 pins in the same order. An older text file there has D1 and D2 the other way round; the table, the schematic and the pin map agree on D1 as GPIO5."
+    },
+    {
+      "by": "ai",
+      "date": "2026-12-26",
+      "method": "Compared D0 to D10 with the Arduino core for the ESP8266 (variants/nodemcu/pins_arduino.h), which has the same GPIO for each, SDA on D2 and SCL on D1; and the order and the printed names with the photo of the board in its repository."
+    }
+  ]
+}
