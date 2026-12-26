@@ -12,7 +12,7 @@
 Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire
 goes, with the circuit diagram beside it.
 
-<img src="docs/start.png" width="960" alt="The start page: a box to say what you want to make, and ready projects under it">
+<img src="docs/start.png" width="960" alt="The start page: connect an AI, then say what you want to make, beside an example of how it helps">
 
 Free, no account · open source · made by [Sulabh](https://github.com/sulabhmatele), based on
 [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
