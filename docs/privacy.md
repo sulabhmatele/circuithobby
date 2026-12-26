@@ -54,15 +54,10 @@ includes an account number but not your password. Sign out deletes it and tells 
 If you run this site on your own computer and are signed in to Claude Code there, your words and photos go to
 Anthropic through Claude Code, under your own account. The site starts that program and never sees your sign-in.
 
-## Shared links and community posts
+## Shared links
 
 When you press Share, the circuit (not the photo) is kept on our server under its short link, with the day it
-was first shared and nothing that says who shared it. A circuit you post to the community is shown to everyone
-with its title and topics, still with nothing that says who posted it; we take off posts that don't belong
-there.
-
-Pressing "It works" at the end of a build of a circuit opened from someone's link sends that circuit, so it is
-counted if it is a community post.
+was first shared and nothing that says who shared it.
 
 ## Daily limits
 

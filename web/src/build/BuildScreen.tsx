@@ -162,7 +162,7 @@ function useAside(circuit: Circuit, half: boolean, wires: WireStyle, wanted: boo
 // Laying the circuit out can take many seconds on a crowded board, and it can still fail for a
 // circuit the Check screen let through (a board too small, say). Meanwhile Build says it is on
 // it, and the student can go back; if it fails, Build says so instead of breaking.
-export function BuildScreen({ circuit, from, shared, about, program, onBack, onNew }: { circuit: Circuit; from: string; shared: boolean; about?: string; program?: Job['program']; onBack: () => void; onNew: () => void }) {
+export function BuildScreen({ circuit, from, about, program, onBack, onNew }: { circuit: Circuit; from: string; about?: string; program?: Job['program']; onBack: () => void; onNew: () => void }) {
   // The wires the student has, jumper wires unless they have said so: the board is laid out
   // again when they change them.
   const [wires, setWires] = useState<WireStyle>(keptWires);
@@ -202,7 +202,7 @@ export function BuildScreen({ circuit, from, shared, about, program, onBack, onN
   const [editing, setEditing] = useState(false);
   if (!laid || laid.kind === 'checking' || noRoom) return <Waiting from={from} onBack={onBack} />;
   if (laid.kind === 'no') return <NoBoard laid={laid} from={from} onBack={onBack} />;
-  return <BuildBoard circuit={circuit} shared={shared} about={about} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
+  return <BuildBoard circuit={circuit} about={about} program={program} placement={laid.prepared.placement} count={laid.prepared.steps.length} wires={shown ?? 'jumper'} onWires={chooseWires} flat={fit} size={size} tooSmall={tooSmall} onSize={chooseSize} editing={editing} onEditing={setEditing} onNew={onNew} />;
 }
 
 // Why there is no board, told by whose it is (prepare.ts). A circuit that does not go on the
@@ -276,10 +276,11 @@ function Waiting({ from, onBack }: { from: string; onBack: () => void }) {
   );
 }
 
-function BuildBoard({ circuit, shared, about, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; shared: boolean; about?: string; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
+function BuildBoard({ circuit, about, program, placement, count, wires, onWires, flat, size, tooSmall, onSize, editing, onEditing, onNew }: { circuit: Circuit; about?: string; program?: Job['program']; placement: Placement; count: number; wires: WireStyle; onWires: (w: WireStyle) => void; flat: FlatFit; size: BoardSize; tooSmall: boolean; onSize: (s: BoardSize) => void; editing: boolean; onEditing: (on: boolean) => void; onNew: () => void }) {
   const [index, setIndex] = useRememberedStep(`circuithobby:step:${circuit.title}`, count);
   // Seen from above, a phone shows every hole and its row and column; the tilt hides some of them.
-  const [view, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
+  const [chosen, setView] = useState<ViewMode>(() => (isPhone() ? 'top' : 'tilted'));
+  const [endView, setEndView] = useState<ViewMode>();
   // What the student's board looks like: the colours of its rails, and the letters by its rows. The most
   // common ones, or those of their last build, so that they can start at once.
   const [rails, setRails] = useState(() => keptRails() ?? DEFAULT_RAIL_ORDER);
@@ -297,6 +298,8 @@ function BuildBoard({ circuit, shared, about, program, placement, count, wires, 
 
   const last = steps.length - 1;
   const shown = Math.min(index, last);
+  // The finished board is not seen from above, unless they ask for it.
+  const view = steps[shown].finish ? (endView ?? (chosen === 'top' ? 'tilted' : chosen)) : chosen;
   const under = useUnder(shown);
   const back = useCallback(() => setIndex((i) => Math.max(0, i - 1)), [setIndex]);
   const next = useCallback(() => setIndex((i) => Math.min(last, i + 1)), [setIndex, last]);
@@ -380,7 +383,7 @@ function BuildBoard({ circuit, shared, about, program, placement, count, wires, 
         {has3D && (
           <div className="views" role="group" aria-label="View">
             {VIEWS.map((v) => (
-              <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+              <button key={v.id} aria-pressed={view === v.id} onClick={() => (steps[shown].finish ? setEndView : setView)(v.id)}>
                 {v.label}
               </button>
             ))}
@@ -409,7 +412,7 @@ function BuildBoard({ circuit, shared, about, program, placement, count, wires, 
         feedback={
           <>
             {program && <Program program={program} />}
-            <BuildFeedback circuit={circuit} shared={shared} program={program} lettering={lettering} />
+            <BuildFeedback circuit={circuit} program={program} lettering={lettering} />
           </>
         }
         onNew={startOver}

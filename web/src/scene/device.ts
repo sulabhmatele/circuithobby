@@ -9,7 +9,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import type { DevicePackage } from '../../../core/src/packages.ts';
 import type { ModelKit } from './kit.ts';
 import type { HousingMaterial, LegMaterial } from './legs.ts';
-import { BLUE, BRASS, HOLE, PLASTIC, PRINT, PURPLE, RED, STEEL, WHITE } from './look.ts';
+import { BLUE, BRASS, HOLE, PLASTIC, PRINT, ACCENT_CAP, RED, STEEL, WHITE } from './look.ts';
 import { strip, stripTurn, wire } from './metal.ts';
 import { usbSocket } from './usb.ts';
 
@@ -49,8 +49,8 @@ export const DEVICE_HEIGHT: Record<DevicePackage, { bottom: number; top: number 
 const NANO_PRINT: Record<string, string> = { D1: 'TX1', D0: 'RX0', RESET2: 'RESET', GND2: 'GND', '5V': '+5V', '3V3': '+3V3' };
 
 // The Pico's board and the gold of its pads.
-const PICO_GREEN = '#178a4c';
-const PICO_GOLD = '#e6bd5a';
+const PICO_GREEN = '#0b5a3c';
+const PICO_GOLD = '#f0c65a';
 
 const tube = (kit: ModelKit, points: THREE.Vector3[], material: THREE.Material) => wire(kit, points, material, { radius: 0.075, bend: 0.3 });
 
@@ -273,7 +273,7 @@ function drawDevice(
       body.position.set(x, 0.85, z);
       const top = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(2.3, 0.1, 2.3)), plate));
       top.position.set(x, 1.5, z);
-      const cap = kit.mat(PURPLE, { roughness: 0.45 });
+      const cap = kit.mat(ACCENT_CAP, { roughness: 0.45 });
       materials.push(cap);
       const plunger = add(new THREE.Mesh(kit.track(new THREE.CylinderGeometry(0.64, 0.72, 0.55, 64)), cap));
       plunger.position.set(x, 1.8, z);
@@ -290,7 +290,7 @@ function drawDevice(
     case 'DISPLAY': {
       const shell = kit.mat(WHITE, { roughness: 0.6 });
       const tex = kit.canvasTexture(400, 600, (ctx) => {
-        ctx.fillStyle = '#2c2f42';
+        ctx.fillStyle = '#14161f';
         ctx.fillRect(0, 0, 400, 600);
         ctx.translate(200, 300);
         ctx.transform(1, 0, -0.14, 1, 0, 0);
@@ -324,19 +324,19 @@ function drawDevice(
       const top = lift + thick;
       const [left, back] = [x - len / 2, z - depth / 2];
       const px = 100;
-      const board = kit.mat(0x1c7fa6, { roughness: 0.55 });
+      const board = kit.mat(0x05505a, { roughness: 0.55 });
       const tex = kit.canvasTexture(
         len * px,
         Math.round(depth * px),
         (ctx, ink) => {
         const at = (col: number, rz: number) => [(col - left) * px, (rz - back) * px] as const;
-        ctx.fillStyle = ink('#1c7fa6');
+        ctx.fillStyle = ink('#07626d');
         ctx.fillRect(0, 0, len * px, depth * px);
         // Mounting holes in the corners, in line with the pins.
         for (const hx of [left + 0.5, left + len - 0.5]) {
           for (const l of [device.legs[0], device.legs.at(-1)!]) {
             const [cx, cy] = at(hx, l.z);
-            ctx.fillStyle = ink('#e6bd5a');
+            ctx.fillStyle = ink('#f0c65a');
             ctx.beginPath();
             ctx.arc(cx, cy, 38, 0, Math.PI * 2);
             ctx.fill();
@@ -350,7 +350,7 @@ function drawDevice(
         for (const dx of [2.1, 3.1]) {
           for (const dz of [-1, 0, 1]) {
             const [cx, cy] = at(left + dx, z + dz);
-            ctx.fillStyle = ink('#e6bd5a');
+            ctx.fillStyle = ink('#f0c65a');
             ctx.beginPath();
             ctx.arc(cx, cy, 26, 0, Math.PI * 2);
             ctx.fill();
@@ -362,7 +362,7 @@ function drawDevice(
         for (const l of device.legs) {
           const [cx, cy] = at(l.col, l.z);
           // Pins 1 and 30, at the end away from the USB socket, have square pads.
-          ctx.fillStyle = ink('#e6bd5a');
+          ctx.fillStyle = ink('#f0c65a');
           ctx.beginPath();
           if (l.number === 1 || l.number === 30) ctx.rect(cx - 28, cy - 28, 56, 56);
           else ctx.arc(cx, cy, 30, 0, Math.PI * 2);
@@ -393,9 +393,9 @@ function drawDevice(
         { linear: true },
       );
       const face = kit.mat(0xffffff, { map: tex, roughness: 0.55 });
-      const plastic = kit.mat(0x26282c, { roughness: 0.8 });
+      const plastic = kit.mat(0x16181f, { roughness: 0.8 });
       // Lit as matte: with nothing shiny around to reflect, metal looks dark.
-      const metal = kit.mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
+      const metal = kit.mat(0xdfe3ea, { metalness: 0.35, roughness: 0.4 });
       const button = kit.mat(0xe8e6df, { roughness: 0.6 });
       const led = kit.mat(0xf2c14e, { roughness: 0.4 });
       materials.push(board, face, plastic, metal, button, led);
@@ -413,7 +413,7 @@ function drawDevice(
       const pinTop = top + 0.25;
       const pin = kit.track(new THREE.BoxGeometry(0.25, pinTop - foot, 0.25));
       for (const l of device.legs) {
-        add(new THREE.Mesh(block, housing?.(l.number, 0x26282c) ?? plastic), l).position.set(l.col, lift - high / 2, l.z);
+        add(new THREE.Mesh(block, housing?.(l.number, 0x16181f) ?? plastic), l).position.set(l.col, lift - high / 2, l.z);
         add(new THREE.Mesh(pin, of(l)), l).position.set(l.col, (pinTop + foot) / 2, l.z);
       }
       // The microcontroller, turned 45 degrees, with its legs on all four sides and its name.
@@ -544,12 +544,12 @@ function drawDevice(
       );
       const board = kit.mat(Number.parseInt(PICO_GREEN.slice(1), 16), { roughness: 0.55 });
       const face = kit.mat(0xffffff, { map: tex, roughness: 0.55 });
-      const plastic = kit.mat(0x26282c, { roughness: 0.8 });
+      const plastic = kit.mat(0x16181f, { roughness: 0.8 });
       // Lit as matte: with nothing shiny around to reflect, metal looks dark.
-      const metal = kit.mat(0xc9cdd2, { metalness: 0.35, roughness: 0.4 });
+      const metal = kit.mat(0xdfe3ea, { metalness: 0.35, roughness: 0.4 });
       const white = kit.mat(0xeceae4, { roughness: 0.6 });
       const tan = kit.mat(0xb59a6c, { roughness: 0.6 });
-      const chipBlack = kit.mat(0x2b2c2a, { roughness: 0.7 });
+      const chipBlack = kit.mat(0x16181f, { roughness: 0.7 });
       materials.push(board, face, plastic, metal, white, tan, chipBlack);
       const pcb = add(new THREE.Mesh(kit.track(new THREE.BoxGeometry(len, thick, depth)), board));
       pcb.position.set(x, lift + thick / 2, z);
@@ -563,7 +563,7 @@ function drawDevice(
       const pinTop = top + 0.25;
       const pin = kit.track(new THREE.BoxGeometry(0.25, pinTop - foot, 0.25));
       for (const l of device.legs) {
-        add(new THREE.Mesh(block, housing?.(l.number, 0x26282c) ?? plastic), l).position.set(l.col, lift - high / 2, l.z);
+        add(new THREE.Mesh(block, housing?.(l.number, 0x16181f) ?? plastic), l).position.set(l.col, lift - high / 2, l.z);
         add(new THREE.Mesh(pin, of(l)), l).position.set(l.col, (pinTop + foot) / 2, l.z);
       }
       // A part on the board, its size in mm of the top view: across (x), along (y) and high.
@@ -633,7 +633,7 @@ function drawDevice(
       const hole = add(new THREE.Mesh(kit.track(new THREE.CircleGeometry(0.4, 48)), inside));
       hole.rotation.x = -Math.PI / 2;
       hole.position.set(x, 3.66, z);
-      const ringMat = kit.mat(PURPLE, { roughness: 0.6 });
+      const ringMat = kit.mat(ACCENT_CAP, { roughness: 0.6 });
       materials.push(ringMat);
       const ring = add(new THREE.Mesh(kit.track(new THREE.RingGeometry(0.62, 0.8, 64)), ringMat));
       ring.rotation.x = -Math.PI / 2;
@@ -648,7 +648,7 @@ function drawDevice(
     case 'RELAY': {
       // A blue box, 20.3 x 9.9 x 11.4 mm, the part number printed on top.
       const { bottom, top } = DEVICE_HEIGHT.RELAY;
-      const blue = kit.mat(BLUE, { roughness: 0.5 });
+      const blue = kit.mat(BLUE, { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 });
       materials.push(blue);
       const body = add(new THREE.Mesh(kit.track(new RoundedBoxGeometry(8, top - bottom, 3.9, 3, 0.16)), blue));
       body.position.set(x, bottom + (top - bottom) / 2, z);
