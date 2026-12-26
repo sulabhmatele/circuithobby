@@ -27,7 +27,7 @@ const TILES: [number, number][] = [
 ];
 const PLUS = 0xff4d4a;
 const MINUS = 0x2f7bff;
-const INK = '#e6eaff';
+const INK = '#3a4468';
 const HOLE_RADIUS = 0.24;
 const HOLE_DEPTH = 0.75;
 
@@ -95,7 +95,7 @@ function holeMaterial(): THREE.ShaderMaterial {
         float clip = step(1.0, down) * (1.0 - smoothstep(0.05, 0.08, abs(at.x)));
         vec3 inside = mix(wall, vec3(0.42, 0.36, 0.24), clip);
         float side = dot(normalize(vAt + 1e-5), vec2(-0.6, -0.8));
-        vec3 edge = mix(vec3(0.50, 0.54, 0.66), vec3(1.0), smoothstep(-0.7, 0.9, -side));
+        vec3 edge = mix(vec3(0.42, 0.48, 0.70), vec3(1.0), smoothstep(-0.7, 0.9, -side));
         float into = 1.0 - smoothstep(R - soft, R + soft, d);
         gl_FragColor = vec4(mix(edge, inside, into), seen * mix(0.75, 1.0, into));
         #include <tonemapping_fragment>
@@ -122,11 +122,11 @@ export function buildBreadboard(kit: ModelKit, board: BoardProfile, rails: RailO
   };
 
   // The base, and the clear tiles on it.
-  const base = kit.mat(0x0e1432, { roughness: 0.55, envMapIntensity: 0.3 });
+  const base = kit.mat(0xdde3f6, { roughness: 0.6, envMapIntensity: 0.5 });
   const bottom = new THREE.Mesh(kit.track(slab(wide, BOARD_BOTTOM - BOARD_TOP, THICK - CLEAR + 0.12, 0.85, 0.14)), base);
   bottom.castShadow = bottom.receiveShadow = true;
   put(bottom, cx, -CLEAR + 0.12, 5.5);
-  const clear = kit.mat(0x9fb0ff, { roughness: 0.16, transparent: true, opacity: 0.12, envMapIntensity: 0.8, depthWrite: false });
+  const clear = kit.mat(0xf4f6ff, { roughness: 0.2, transparent: true, opacity: 0.22, envMapIntensity: 0.6, depthWrite: false });
   TILES.forEach(([from, to], i) => {
     const tile = new THREE.Mesh(kit.track(slab(wide, to - from, CLEAR, i === 0 || i === 3 ? 0.7 : 0.4, 0.1)), clear);
     tile.receiveShadow = tile.castShadow = true;
@@ -135,7 +135,7 @@ export function buildBreadboard(kit: ModelKit, board: BoardProfile, rails: RailO
   });
 
   // The strips: one under every five holes, and one along each rail, broken where the rail is.
-  const metal = kit.mat(0x6a7ac8, { metalness: 0.55, roughness: 0.42, envMapIntensity: 0.7 });
+  const metal = kit.mat(0x93a7f0, { metalness: 0.2, roughness: 0.45, envMapIntensity: 0.6 });
   const stripGeo = kit.track(slab(0.66, 4.72, 0.1, 0.2, 0.03));
   const strips = new THREE.InstancedMesh(stripGeo, metal, cols * 2);
   const m = new THREE.Matrix4();
@@ -149,8 +149,8 @@ export function buildBreadboard(kit: ModelKit, board: BoardProfile, rails: RailO
   const railGeo = spans.map(([from, to]) => kit.track(slab(to - from, 0.62, 0.1, 0.2, 0.03)));
   const lineGeo = spans.map(([from, to]) => kit.track(slab(to - from, 0.13, 0.02, 0.06, 0.004)));
   const colourOf = (rail: string) => (rail.endsWith('+') ? PLUS : MINUS);
-  const tinted = new Map([PLUS, MINUS].map((c) => [c, kit.mat(new THREE.Color(c).lerp(new THREE.Color(0x1b2140), 0.25).getHex(), { metalness: 0.25, roughness: 0.4 })]));
-  const inked = new Map([PLUS, MINUS].map((c) => [c, kit.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.2) }))]));
+  const tinted = new Map([PLUS, MINUS].map((c) => [c, kit.mat(new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.28).getHex(), { metalness: 0.25, roughness: 0.4 })]));
+  const inked = new Map([PLUS, MINUS].map((c) => [c, kit.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }))]));
   // Each line is printed on the side of its rail that is away from the other one.
   const lineZ = (z: number) => z + (z === -3 || z === 13 ? -0.72 : 0.72);
   for (const rail of RAILS) {
@@ -202,7 +202,7 @@ export function buildBreadboard(kit: ModelKit, board: BoardProfile, rails: RailO
   put(new THREE.Mesh(sheet, kit.track(new THREE.MeshBasicMaterial({ map: print, transparent: true, depthWrite: false }))), cx, 0.01, 5.5).renderOrder = 2;
 
   // The strips of a step, lit from inside.
-  const glow = kit.track(new THREE.MeshBasicMaterial({ color: 0xa98bff }));
+  const glow = kit.track(new THREE.MeshBasicMaterial({ color: 0x7c4dff }));
   const lit = new THREE.Group();
   group.add(lit);
   return {

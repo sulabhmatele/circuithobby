@@ -66,13 +66,13 @@
 }
 /* The dark theme (theme.ts). The board stays off-white, like the real one. */
 :root[data-theme='dark'] {
-  --bg: #0f1222;
-  --card: #1a1e33;
+  --bg: #1b2038;
+  --card: #272d4b;
   --text: #edeff7;
-  --text-2: #a6adc3;
-  --line: #2c3250;
+  --text-2: #b9c0d6;
+  --line: #3d456c;
   --accent: #ab97ff;
-  --accent-soft: #2a2348;
+  --accent-soft: #3b3468;
   --on-accent: #170b3d;
   --rail-plus: #ef6461;
   --rail-minus: #6b9ff2;
@@ -80,17 +80,17 @@
   --error: #ff8f86;
   --ink: #edeff7;
   --nav: #c3c8da;
-  --line-2: #434b70;
-  --faint: #747c98;
+  --line-2: #56608c;
+  --faint: #8c95b3;
   --off: #4d5574;
-  --soft: #262c47;
+  --soft: #343b60;
   --led-off: #6b4413;
   --led-lit: #fbbf24;
   --led-glow: #fbbf24;
   --dot: #343b40;
-  --sheet: #1a1e33;
+  --sheet: #272d4b;
   --dot: rgba(255, 255, 255, 0.07);
-  --stage: #2a2f45;
+  --stage: #3a4263;
   --fold: #39415f;
   --accent-text: #cfc3ff;
   --accent-line: #51447f;
@@ -146,7 +146,7 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 /* In the colours of the board they stand on, which is white in the dark theme too. */
 .row-names { position: absolute; inset: 0 auto 0 0; width: 20px; pointer-events: none; }
 .row-names[hidden] { display: none; }
-.row-names span { position: absolute; left: 3px; width: 17px; height: 17px; margin-top: -8.5px; border-radius: 5px; background: rgba(243, 233, 214, 0.92); color: #5c6168; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; }
+.row-names span { position: absolute; left: 3px; width: 17px; height: 17px; margin-top: -8.5px; border-radius: 5px; background: rgba(255, 255, 255, 0.92); color: #3a4468; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; }
 /* Instead of the picture, where 3D can't be shown. */
 .no-3d { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px; text-align: center; color: var(--text-2); font-size: 14px; }
 .no-3d strong { color: var(--text); }
