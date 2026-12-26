@@ -959,6 +959,7 @@ const FACES: Record<Exclude<PackageType, 'SPEAKER'>, string> = {
   UNO: 'lies to the left of the breadboard, with its USB socket at the far left',
   DEVKITC: 'lies to the left of the breadboard, with its USB socket at the far left',
   'DEVKIT-V1': 'lies to the left of the breadboard, with its USB socket at the far left',
+  NODEMCU: 'lies to the left of the breadboard, with its USB socket at the far left',
   HAT40: 'is turned so that pin 1 of its header is at the left, in the row nearer you',
 };
 
@@ -1049,6 +1050,11 @@ const BESIDE_NOTES: Record<BoardPackage, string[]> = {
   'DEVKIT-V1': [
     'Lay it on the table to the left of the breadboard, with its USB socket at the far left.',
     'Its row of pins from VIN to EN is then along the far side, and the row from 3V3 to D23 along the near side.',
+    FEMALE_ENDS,
+  ],
+  NODEMCU: [
+    'Lay it on the table to the left of the breadboard, with its USB socket at the far left and its antenna towards the breadboard.',
+    'Its row of pins from VIN to A0 is then along the far side, and the row from 3V3 to D0 along the near side.',
     FEMALE_ENDS,
   ],
   HAT40: [

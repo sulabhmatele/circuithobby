@@ -1,4 +1,4 @@
-// Single-board computers with a 40-pin header: the Raspberry Pi 3B, 4B and 5 and the Jetson Orin Nano.
+// Single-board computers with a 40-pin header: the Raspberry Pi 2B, 3B, 4B, 5 and Zero 2 W and the Jetson Orin Nano.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -16,7 +16,7 @@ import { verifyPlacement } from '../src/verify.ts';
 import { loadCatalogEntries } from './helpers.ts';
 
 const catalog = createCatalog(loadCatalogEntries(), { minReviews: 2 });
-const PIS = ['RPI-3B', 'RPI-4B', 'RPI-5'];
+const PIS = ['RPI-2B', 'RPI-3B', 'RPI-4B', 'RPI-5', 'RPI-ZERO-2W'];
 const BOARDS = [...PIS, 'JETSON-ORIN-NANO'];
 
 const circuit = (parts: string[], nets: Record<string, string>, supplies: Record<string, number> = {}): Circuit => ({
@@ -54,14 +54,14 @@ test('the header has pin 1 at the left of the near row, and pin 2 right behind i
   assert.deepEqual([1, 2, 39, 40].map(at), [[-22.5, 6, '1'], [-22.5, 5, '2'], [-3.5, 6, '39'], [-3.5, 5, '40']]);
 });
 
-test('all four boards have power and ground on the same pins of the header', () => {
+test('all these boards have power and ground on the same pins of the header', () => {
   const power = (id: string) => catalog.entry(id)!.pins.filter((p) => p.volts !== undefined || p.type === 'ground').map((p) => `${p.number}:${p.volts ?? 0}`);
   assert.equal(power('RPI-3B').length, 12);
   for (const id of BOARDS) assert.deepEqual(power(id), power('RPI-3B'), id);
 });
 
 test('schematics name them as people do, and a bare number is never taken for a GPIO', () => {
-  for (const [name, id] of [['Raspberry Pi 3B', 'RPI-3B'], ['Raspberry Pi 4', 'RPI-4B'], ['Raspberry Pi 5', 'RPI-5'], ['Jetson Orin Nano', 'JETSON-ORIN-NANO']]) assert.equal(matchPart(name, catalog).entry?.id, id, name);
+  for (const [name, id] of [['Raspberry Pi 2', 'RPI-2B'], ['Pi Zero 2 W', 'RPI-ZERO-2W'], ['Raspberry Pi 3B', 'RPI-3B'], ['Raspberry Pi 4', 'RPI-4B'], ['Raspberry Pi 5', 'RPI-5'], ['Jetson Orin Nano', 'JETSON-ORIN-NANO']]) assert.equal(matchPart(name, catalog).entry?.id, id, name);
   assert.equal(catalog.entry('RPI-3B')!.pins.find((p) => p.number === 17)!.name, '3V3_2');
 });
 

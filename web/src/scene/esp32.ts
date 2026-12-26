@@ -1,5 +1,5 @@
-// The 3D ESP32 boards, for the table beside the breadboard and for the parts page: Espressif's
-// ESP32-DevKitC V4 and DOIT's ESP32 DevKit V1. Sizes from core/src/beside.ts and the sources it
+// The 3D ESP32 and ESP8266 boards, for the table beside the breadboard and for the parts page: Espressif's
+// ESP32-DevKitC V4 DOIT's ESP32 DevKit V1 and the NodeMCU. Sizes from core/src/beside.ts and the sources it
 // names. Built in the board's own frame: x = u along the board from its USB end, z = v across it
 // from its far edge, y up from the table.
 //
@@ -18,14 +18,14 @@ import type { ModelKit } from './kit.ts';
 import type { HousingMaterial, LegMaterial } from './legs.ts';
 import { usbSocket } from './usb.ts';
 
-export type Esp32Type = 'DEVKITC' | 'DEVKIT-V1';
+export type Esp32Type = 'DEVKITC' | 'DEVKIT-V1' | 'NODEMCU';
 
 // The underside of the board, and its top, above the table. Its pins are drawn going on as far above
 // the board as they reach under it.
 export const ESP32_LIFT = LEGS + STRIP;
 const ESP32_PCB_TOP = ESP32_LIFT + ESP32_THICK;
 // The module, 3.1 mm high: its board 0.8 mm, the metal can over the chip on that.
-const MODULE = { length: 25.5 / 2.54, width: 18 / 2.54, board: 0.8 / 2.54, can: 2.3 / 2.54, canLength: 17.6 / 2.54, canWidth: 15.8 / 2.54 };
+const ESP32_MODULE = { length: 25.5 / 2.54, width: 18 / 2.54, board: 0.8 / 2.54, can: 2.3 / 2.54, canLength: 17.6 / 2.54, canWidth: 15.8 / 2.54 };
 // Where a female end drawn on a pin stands, on the board, and how high the pins reach, higher than
 // anything else on the board.
 export const ESP32_HEADER = { seat: ESP32_PCB_TOP, pinTip: ESP32_PCB_TOP + LEGS };
@@ -42,6 +42,8 @@ interface Layout {
   // Where the module's end away from the USB socket is: past the board's end for the DevKitC.
   moduleEnd: number;
   moduleName: string;
+  // How long the module is, and the can on it, where it isn't an ESP32's.
+  module?: { length: number; can: number };
   holes: [number, number][];
   buttons: { name: string; u: number; v: number }[];
   // The USB to serial chip, the 3.3 V regulator, and the LEDs, where the photo and the drawing
@@ -84,6 +86,25 @@ const LAYOUTS: Record<Esp32Type, Layout> = {
       [8.1, 6.6, 0x3d8bf0],
     ],
   },
+  // Placed as on the photo of the board in its own repository, its module an ESP-12E, 24 x 16 mm.
+  NODEMCU: {
+    moduleEnd: OUTLINE.NODEMCU.length + 0.05,
+    moduleName: 'ESP8266MOD',
+    module: { length: 24 / 2.54, can: 15 / 2.54 },
+    holes: [
+      [1, 1],
+      [1, 9],
+      [18, 1],
+      [18, 9],
+    ],
+    buttons: [
+      { name: 'RST', u: 1.3, v: 2.6 },
+      { name: 'FLASH', u: 1.3, v: 7.4 },
+    ],
+    bridge: { u: 4.6, v: 5.6, size: 1.9 },
+    regulator: { u: 7.6, v: 6.3 },
+    leds: [[5.2, 2.9, 0x3d8bf0]],
+  },
 };
 
 export function buildEsp32(
@@ -98,6 +119,7 @@ export function buildEsp32(
   const g = new THREE.Group();
   const { length, width, usb } = OUTLINE[type];
   const layout = LAYOUTS[type];
+  const MODULE = { ...ESP32_MODULE, ...(layout.module && { length: layout.module.length, canLength: layout.module.can }) };
   const named = new Map(pins.map((p) => [p.number, p]));
   const count = type === 'DEVKITC' ? 38 : 30;
 

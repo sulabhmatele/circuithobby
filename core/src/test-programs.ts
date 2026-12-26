@@ -103,17 +103,20 @@ export function usedPins(drawn: Circuit, catalog: Catalog, ref: string): UsedPin
   });
 }
 
-type Kind = 'pi' | 'jetson' | 'pico' | 'arduino' | 'esp32';
+type Kind = 'pi' | 'jetson' | 'pico' | 'arduino' | 'esp32' | 'esp8266';
 const KINDS: Record<string, Kind> = {
+  'RPI-2B': 'pi',
   'RPI-3B': 'pi',
   'RPI-4B': 'pi',
   'RPI-5': 'pi',
+  'RPI-ZERO-2W': 'pi',
   'JETSON-ORIN-NANO': 'jetson',
   'RPI-PICO': 'pico',
   'ARDUINO-UNO': 'arduino',
   'ARDUINO-NANO': 'arduino',
   'ESP32-DEVKITC': 'esp32',
   'ESP32-DEVKIT-V1': 'esp32',
+  'NODEMCU-ESP8266': 'esp8266',
 };
 
 const digits = (name: string) => name.replace(/\D/g, '');
@@ -125,12 +128,14 @@ const isAnalog: Record<Kind, (p: UsedPin) => boolean> = {
   pico: (p) => p.use === 'analog' && ['26', '27', '28'].includes(digits(p.name)),
   arduino: (p) => p.use === 'analog' && /^A\d$/.test(p.name),
   esp32: (p) => p.use === 'analog' && Number(digits(p.name)) >= 32,
+  esp8266: (p) => p.use === 'analog' && p.name === 'A0',
 };
 
 const C_LANGUAGE = 'Arduino C++' as const;
-const SERIAL = { arduino: 9600, esp32: 115200 };
-// The name of a pin in an Arduino sketch: 13 for D13, 25 for GPIO25, A0 as it is.
-const inSketch = (p: UsedPin) => (/^(D|GPIO)\d+$/.test(p.name) ? digits(p.name) : p.name);
+const SERIAL = { arduino: 9600, esp32: 115200, esp8266: 115200 };
+// The name of a pin in an Arduino sketch: 13 for D13, 25 for GPIO25, A0 as it is. D1 of an ESP8266 board is
+// not its GPIO1, and stays D1.
+const inSketch = (p: UsedPin, kind: Kind) => (kind !== 'esp8266' && /^(D|GPIO)\d+$/.test(p.name) ? digits(p.name) : p.name);
 
 type Written = Omit<TestProgram, 'ref'>;
 
@@ -172,6 +177,7 @@ function boardTest(kind: Kind, pins: UsedPin[]): Written {
       };
     case 'arduino':
     case 'esp32':
+    case 'esp8266':
       return {
         ...one,
         language: C_LANGUAGE,
@@ -226,11 +232,12 @@ function outputTest(kind: Kind, all: UsedPin[]): Written | undefined {
       };
     case 'arduino':
     case 'esp32':
+    case 'esp8266':
       return {
         ...base,
         language: C_LANGUAGE,
         code: lines(
-          `const int PINS[] = {${pins.map(inSketch).join(', ')}};`,
+          `const int PINS[] = {${pins.map((p) => inSketch(p, kind)).join(', ')}};`,
           `const char* TO[] = {${pins.map((p) => quote(`${p.name}: ${p.to}`)).join(', ')}};`,
           `const int COUNT = ${pins.length};`,
           '',
@@ -297,18 +304,19 @@ function inputTest(kind: Kind, all: UsedPin[]): Written | undefined {
       };
     case 'arduino':
     case 'esp32':
+    case 'esp8266':
       return {
         ...base,
         language: C_LANGUAGE,
         code: lines(
           'void setup() {',
           `  Serial.begin(${SERIAL[kind]});`,
-          ...plain.map((p) => `  pinMode(${inSketch(p)}, ${p.toGround ? 'INPUT_PULLUP' : 'INPUT'});  // ${p.to}`),
+          ...plain.map((p) => `  pinMode(${inSketch(p, kind)}, ${p.toGround ? 'INPUT_PULLUP' : 'INPUT'});  // ${p.to}`),
           '}',
           '',
           'void loop() {',
-          ...plain.flatMap((p) => [`  Serial.print("${p.name} ");`, `  Serial.print(digitalRead(${inSketch(p)}) == ${p.toGround ? 'LOW' : 'HIGH'} ? "on   " : "off   ");`]),
-          ...volts.flatMap((p) => [`  Serial.print("${p.name} ");  // ${p.to}`, `  Serial.print(analogRead(${inSketch(p)}) * ${kind === 'esp32' ? '3.3 / 4095' : '5.0 / 1023'});`, '  Serial.print(" V   ");']),
+          ...plain.flatMap((p) => [`  Serial.print("${p.name} ");`, `  Serial.print(digitalRead(${inSketch(p, kind)}) == ${p.toGround ? 'LOW' : 'HIGH'} ? "on   " : "off   ");`]),
+          ...volts.flatMap((p) => [`  Serial.print("${p.name} ");  // ${p.to}`, `  Serial.print(analogRead(${inSketch(p, kind)}) * ${kind === 'esp32' ? '3.3 / 4095' : kind === 'esp8266' ? '3.3 / 1023' : '5.0 / 1023'});`, '  Serial.print(" V   ");']),
           '  Serial.println();',
           '  delay(300);',
           '}',
@@ -332,7 +340,7 @@ function i2cTest(kind: Kind): Written {
   return {
     ...base,
     language: C_LANGUAGE,
-    code: lines('#include <Wire.h>', '', 'void setup() {', `  Serial.begin(${SERIAL[kind as 'arduino' | 'esp32']});`, '  Wire.begin();', '}', '', 'void loop() {', '  int found = 0;', '  for (int a = 1; a < 127; a++) {', '    Wire.beginTransmission(a);', '    if (Wire.endTransmission() == 0) {', '      Serial.println(a, HEX);', '      found++;', '    }', '  }', '  if (!found) Serial.println("nothing found");', '  delay(3000);', '}'),
+    code: lines('#include <Wire.h>', '', 'void setup() {', `  Serial.begin(${SERIAL[kind as 'arduino' | 'esp32' | 'esp8266']});`, '  Wire.begin();', '}', '', 'void loop() {', '  int found = 0;', '  for (int a = 1; a < 127; a++) {', '    Wire.beginTransmission(a);', '    if (Wire.endTransmission() == 0) {', '      Serial.println(a, HEX);', '      found++;', '    }', '  }', '  if (!found) Serial.println("nothing found");', '  delay(3000);', '}'),
   };
 }
 

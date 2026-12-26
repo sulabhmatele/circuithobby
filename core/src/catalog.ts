@@ -54,6 +54,7 @@ const VIEWS: Record<PackageType, string> = {
   UNO: 'TOP_VIEW',
   DEVKITC: 'TOP_VIEW',
   'DEVKIT-V1': 'TOP_VIEW',
+  NODEMCU: 'TOP_VIEW',
   HAT40: 'TOP_VIEW',
   // No view tells a module's pins apart, only what is printed at them.
   MODULE: 'LABELS_ON_THE_BOARD',

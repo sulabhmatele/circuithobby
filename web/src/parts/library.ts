@@ -152,6 +152,27 @@ const PICO_WORDS: Record<string, string> = {
   AGND: 'Ground for the analog inputs GP26 to GP28',
   RUN: 'Restarts the board when joined to ground',
 };
+// A NodeMCU's, from the pin table in its instruction and the ESP8266EX datasheet.
+const NODEMCU_WORDS: Record<string, string> = {
+  A0: 'The one analog input',
+  VIN: 'Power in instead of USB, 5 V at most',
+  EN: 'Turns the chip off when joined to ground',
+  RST: 'Restarts the board when joined to ground, as its RST button does',
+  D0: 'A pin you program, in or out, without PWM or interrupts',
+  D1: 'A pin you program, in or out. The usual I2C clock (SCL)',
+  D2: 'A pin you program, in or out. The usual I2C data (SDA)',
+  D3: 'A pin you program, but it must not be low while the board starts',
+  D4: 'A pin you program, but it must not be low while the board starts.',
+  D8: 'A pin you program, but it must not be high while the board starts',
+  RX: 'Serial in from the USB chip, or a pin you program',
+  TX: 'Serial out to the USB chip, or a pin you program',
+};
+const nodemcuWords = (p: CatalogPin): string => {
+  if (p.type === 'nc') return 'Joined to nothing';
+  if (p.reserved) return 'Used inside by the flash memory: leave it free';
+  if (p.volts !== undefined) return "3.3 V out, from the board's regulator";
+  return NODEMCU_WORDS[p.name] ?? (p.type === 'ground' ? TYPE_WORDS.ground : 'A pin you program, in or out');
+};
 const picoWords = (p: CatalogPin): string => {
   if (PICO_WORDS[p.name]) return PICO_WORDS[p.name];
   if (p.type === 'ground') return p.joined ? 'Ground, the same as GND' : TYPE_WORDS.ground;
@@ -170,7 +191,7 @@ const headerWords = (e: CatalogEntry, p: CatalogPin): string => {
 const legWords = (e: CatalogEntry, p: CatalogPin): string => {
   const { name, type } = p;
   const board = printedBoard(e);
-  if (board) return esp32Words(board, p);
+  if (board) return board === 'NODEMCU' ? nodemcuWords(p) : esp32Words(board, p);
   if (e.package.type === 'PICO') return picoWords(p);
   if (e.package.type === 'HAT40') return headerWords(e, p);
   // Which way the current goes through a transistor.
@@ -293,7 +314,7 @@ const ALSO: Record<string, string> = {
   sensor: 'thermometer',
   module: 'module board sensor kit',
   display: 'seven segment digit led',
-  controller: 'arduino microcontroller mcu board atmega raspberry pi rpi jetson',
+  controller: 'arduino microcontroller mcu board atmega raspberry pi rpi jetson esp8266 esp32',
   opamp: 'operational amplifier',
   amplifier: 'speaker sound audio',
   not: 'not gate',

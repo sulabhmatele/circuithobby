@@ -38,9 +38,11 @@ const raspberryPi = (connector: string, cable: string): CameraGuide => ({
 
 // By catalog id.
 const GUIDES: Record<string, CameraGuide> = {
+  'RPI-2B': raspberryPi('One camera connector, 15 pins', 'A 15-pin camera cable, the same at both ends.'),
   'RPI-3B': raspberryPi('One camera connector, 15 pins', 'A 15-pin camera cable, the same at both ends.'),
   'RPI-4B': raspberryPi('One camera connector, 15 pins', 'A 15-pin camera cable, the same at both ends.'),
   'RPI-5': raspberryPi('Two camera connectors, 22 pins each', 'A 15-pin to 22-pin camera cable, the narrow end on the Raspberry Pi 5.'),
+  'RPI-ZERO-2W': raspberryPi('One small camera connector, 22 pins', 'A 15-pin to 22-pin camera cable, the narrow end on the Raspberry Pi Zero.'),
   'JETSON-ORIN-NANO': {
     connector: 'Two camera connectors, CAM0 and CAM1, 22 pins each',
     cable: 'A 15-pin to 22-pin camera cable. The one that comes with a Raspberry Pi camera may not fit.',

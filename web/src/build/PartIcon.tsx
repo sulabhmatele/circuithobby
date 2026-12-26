@@ -67,7 +67,7 @@ const Lens = ({ fill, children }: { fill: string; children?: ReactNode }) => (
 
 function Controller({ pack }: { pack?: string }) {
   // An ESP32 board: its metal module at one end, the USB socket at the other.
-  if (pack === 'DEVKITC' || pack === 'DEVKIT-V1') {
+  if (pack === 'DEVKITC' || pack === 'DEVKIT-V1' || pack === 'NODEMCU') {
     const out = pack === 'DEVKITC';
     return (
       <>

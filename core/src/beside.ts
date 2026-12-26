@@ -57,13 +57,14 @@ export const OUTLINE: Record<BoardPackage, Outline> = {
   UNO: { length: 27, width: 21, usb: 2.6, antenna: 0 },
   DEVKITC: { length: 19, width: 11, usb: 0.55, antenna: 6.04 / 2.54 },
   'DEVKIT-V1': { length: 20.2, width: 10.9, usb: 0.35, antenna: 0 },
+  NODEMCU: { length: 19, width: 10, usb: 0.35, antenna: 0 },
   HAT40: { length: 21, width: 7, usb: 0, antenna: 0 },
 };
 
 export const outlineOf = (pack: BesidePack): Outline =>
   pack.type === 'MODULE' ? { length: pack.board!.across / 2.54, width: pack.board!.deep / 2.54, usb: 0, antenna: 0 } : OUTLINE[pack.type];
 
-const PINS: Record<BoardPackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 30, HAT40: 40 };
+const PINS: Record<BoardPackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 30, NODEMCU: 30, HAT40: 40 };
 
 // Where the board's corner at its USB end and far edge lies, on the breadboard's scale (x along
 // the columns, y down the rows). The Uno's far edge is level with the breadboard's, a little past
@@ -74,6 +75,7 @@ export const BESIDE: Record<BoardPackage, { left: number; top: number }> = {
   UNO: { left: -30, top: -5 },
   DEVKITC: { left: -24.5, top: 0 },
   'DEVKIT-V1': { left: -23.4, top: 0.05 },
+  NODEMCU: { left: -22, top: 0.5 },
   HAT40: { left: -23.5, top: 2 },
 };
 
@@ -100,6 +102,7 @@ export const headerOnly = (type: BesidePackage): boolean => type === 'HAT40';
 
 const DEVKITC_END = 1.29 / 2.54;
 const DEVKIT_V1_END = 3.8;
+const NODEMCU_END = 2.5;
 
 // Where a pin is on the board.
 // Uno: JANALOG 1-8 is the power header (NC to VIN), 9-14 the analog one (A0 to A5), 0.2 inch
@@ -107,11 +110,13 @@ const DEVKIT_V1_END = 3.8;
 // D8 to D13, GND, AREF, SDA and SCL.
 // DevKitC: J2 runs from 3V3 at the antenna end to 5V at the USB end, J3 from GND to CLK.
 // DevKit V1: J1 runs from VIN at the USB end to EN, J2 from 3V3 to D23.
+// NodeMCU: J1 runs from A0 at the antenna end to VIN at the USB end, J2 from D0 to 3V3.
 export function socketAt(type: BoardPackage, pin: number): { u: number; v: number } {
   if (!Number.isInteger(pin) || pin < 1 || pin > PINS[type]) throw new RangeError(`Pin ${pin} does not exist on a ${type}`);
   if (type === 'HAT40') return { u: 1 + Math.floor((pin - 1) / 2), v: pin % 2 ? 4 : 3 };
   if (type === 'DEVKITC') return pin <= 19 ? { u: DEVKITC_END + 19 - pin, v: 0.5 } : { u: DEVKITC_END + 38 - pin, v: 10.5 };
   if (type === 'DEVKIT-V1') return pin <= 15 ? { u: DEVKIT_V1_END + pin - 1, v: 0.45 } : { u: DEVKIT_V1_END + pin - 16, v: 10.45 };
+  if (type === 'NODEMCU') return pin <= 15 ? { u: NODEMCU_END + 15 - pin, v: 0.5 } : { u: NODEMCU_END + 30 - pin, v: 9.5 };
   if (pin <= 8) return { u: 10 + pin, v: 20 };
   if (pin <= 14) return { u: 11 + pin, v: 20 };
   const n = pin - 14;
@@ -305,10 +310,11 @@ export function whereOn(type: BoardPackage, pin: number): string {
 }
 
 // What the boards print beside their pins, in pin order: the DevKitC as the pin layout in its
-// user guide shows, the DevKit V1 as on CIRCUITSTATE's photo of it.
+// user guide shows, the DevKit V1 as on CIRCUITSTATE's photo of it, the NodeMCU as on the photo in its repository.
 const PRINTED: Record<Exclude<BoardPackage, 'UNO' | 'HAT40'>, string[]> = {
   DEVKITC: '3V3 EN VP VN 34 35 32 33 25 26 27 14 12 GND 13 D2 D3 CMD 5V GND 23 22 TX RX 21 GND 19 18 5 17 16 4 0 2 15 D1 D0 CLK'.split(' '),
   'DEVKIT-V1': 'VIN GND D13 D12 D14 D27 D26 D25 D33 D32 D35 D34 VN VP EN 3V3 GND D15 D2 D4 RX2 TX2 D5 D18 D19 D21 RX0 TX0 D22 D23'.split(' '),
+  NODEMCU: 'A0 RSV RSV SD3 SD2 SD1 CMD SD0 CLK GND 3V3 EN RST GND VIN D0 D1 D2 D3 D4 3V3 GND D5 D6 D7 D8 RX TX GND 3V3'.split(' '),
 };
 
 // What a board prints beside a pin. The Uno: its digital pins by their number alone, the 3.3 V

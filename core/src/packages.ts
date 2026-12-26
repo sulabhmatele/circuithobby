@@ -75,6 +75,9 @@ export const PACKAGES = {
   // A DOIT ESP32 DevKit V1, 51 x 28 mm, beside the breadboard too: two rows of fifteen pins,
   // 25.4 mm apart, J1 1-15 as 1-15 and J2 1-15 as 16-30, numbered as its schematic numbers them.
   'DEVKIT-V1': { pins: 30 },
+  // A NodeMCU DevKit V1.0 with an ESP8266, 48.3 x 25.4 mm, beside the breadboard too: two rows of
+  // fifteen pins, 22.86 mm apart, J1 1-15 as 1-15 and J2 1-15 as 16-30, both from the antenna end.
+  NODEMCU: { pins: 30 },
   // The 40-pin header of a single-board computer such as a Raspberry Pi or a Jetson: two rows of
   // twenty pins that point up, 2.54 mm apart both ways, odd numbers in one row and even ones in the
   // other. Only the header is drawn, beside the breadboard: the boards round it differ, and what
@@ -119,9 +122,9 @@ export const isChip = (p: Package): boolean => p.type === 'DIP' || p.type === 'S
 
 // What doesn't go on the breadboard at all, but beside it: a microcontroller board to its left, and
 // modules above and below it (beside.ts).
-export type BoardPackage = 'UNO' | 'DEVKITC' | 'DEVKIT-V1' | 'HAT40';
+export type BoardPackage = 'UNO' | 'DEVKITC' | 'DEVKIT-V1' | 'NODEMCU' | 'HAT40';
 export type BesidePackage = BoardPackage | 'MODULE';
-export const isBoard = (type: PackageType): type is BoardPackage => type === 'UNO' || type === 'DEVKITC' || type === 'DEVKIT-V1' || type === 'HAT40';
+export const isBoard = (type: PackageType): type is BoardPackage => type === 'UNO' || type === 'DEVKITC' || type === 'DEVKIT-V1' || type === 'NODEMCU' || type === 'HAT40';
 export const isBeside = (type: PackageType): type is BesidePackage => type === 'MODULE' || isBoard(type);
 export const isModule = (type: PackageType): boolean => type === 'MODULE';
 export type BesidePack = Package & { type: BesidePackage };
