@@ -8,7 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { rowY } from '../../../core/src/board.ts';
 import type { PartKind } from '../../../core/src/circuit.ts';
 import { dipPinPosition } from '../../../core/src/dip.ts';
-import { boxOf, outlineOf, pinOn } from '../../../core/src/beside.ts';
+import { boxOf, femaleHeaders, malePins, outlineOf, pinOn, ringsOn } from '../../../core/src/beside.ts';
 import { pinHole, pinNumbers } from '../../../core/src/packages.ts';
 import type { BesidePack, DevicePackage, Package } from '../../../core/src/packages.ts';
 import { ADAPTER_HEIGHT, buildAdapter } from './adapter.ts';
@@ -24,7 +24,9 @@ import { holderCells } from './robotics.ts';
 import { buildEsp32, ESP32_LIFT, ESP32_TOP } from './esp32.ts';
 import { buildHeader40 } from './header40.ts';
 import { keepPage, shadersMade } from './shaders.ts';
-import { buildUno, UNO_SOCKET_TOP, UNO_TOP } from './uno.ts';
+import { BOARD_THICK } from './board-look.ts';
+import { buildMicrobit, MICROBIT_TOP } from './microbit.ts';
+import { buildArduino, UNO_SOCKET_TOP, UNO_TOP } from './uno.ts';
 
 export type PartView = 'top' | 'tilted';
 
@@ -133,7 +135,7 @@ function build(kit: ModelKit, model: Model): Built {
 
 // How far the legs reach below the part here, and half of each body's depth.
 const FOOT = 1.4;
-const HALF_DEPTH: Record<DevicePackage, number> = { 'TO-92': 0.6, 'TO-220': 1, 'TO-225': 0.6, 'TO-18': 1.2, TRIMMER: 0.95, SLIDE: 0.8, BUTTON: 1.5, DISPLAY: 3.75, ROUND: 2.36, RELAY: 1.95, SPEAKER: 2.95, DIPSW4: 1.93, DIPSW8: 1.93, NANO: 3.55, PICO: 4.13 };
+const HALF_DEPTH: Record<DevicePackage, number> = { 'TO-92': 0.6, 'TO-220': 1, 'TO-225': 0.6, 'TO-18': 1.2, TRIMMER: 0.95, SLIDE: 0.8, BUTTON: 1.5, DISPLAY: 3.75, ROUND: 2.36, RELAY: 1.95, SPEAKER: 2.95, DIPSW4: 1.93, DIPSW8: 1.93, NANO: 3.55, PICO: 4.13, BREAKOUT40: 3.6 };
 
 function buildDeviceView(kit: ModelKit, model: Extract<Model, { type: 'device' }>, group: THREE.Group, legs: Map<number, Leg>, paint: LegPaint): Built {
   const numbers = pinNumbers(model.pack);
@@ -147,18 +149,18 @@ function buildDeviceView(kit: ModelKit, model: Extract<Model, { type: 'device' }
   const pack = model.pack.type;
   group.add(buildDevice(kit, { pack, marking: model.marking, legs: centred, drop: FOOT }, [], paint.material, undefined, paint.housing));
   const oneRow = new Set(centred.map((f) => f.z)).size === 1;
-  if (pack === 'NANO' || pack === 'PICO') {
+  if (pack === 'NANO' || pack === 'PICO' || pack === 'BREAKOUT40') {
     // A board's names stand in rows outside its long edges, like the Uno's.
     const depth = HALF_DEPTH[pack];
     const { bottom, top } = DEVICE_HEIGHT[pack];
-    const thick = pack === 'NANO' ? 0.63 : 1 / 2.54;
+    const thick = pack === 'PICO' ? 1 / 2.54 : 0.63;
     for (const f of centred) {
       const z = f.z < 0 ? -depth : depth;
       const edge = { low: new THREE.Vector3(f.col, -FOOT, z), high: new THREE.Vector3(f.col, bottom + thick, z) };
       legs.set(f.number, { label: edge.low, middle: edge.low, edge });
     }
     // In a small picture the whole board shows, its USB socket too, seen from the side.
-    const [wide, reach, snug] = pack === 'NANO' ? [9.6, 5.2, 6.8] : [11.4, 5.8, 8.2];
+    const [wide, reach, snug] = pack === 'NANO' ? [9.6, 5.2, 6.8] : pack === 'PICO' ? [11.4, 5.8, 8.2] : [17, 12.5, 13];
     return { group, legs, paint, height: top, centre: (top - FOOT - 0.6) / 2, front: true, wide, reach, snug };
   }
   for (const f of centred) {
@@ -221,18 +223,19 @@ function buildBoardView(kit: ModelKit, model: Extract<Model, { type: 'board' }>,
     const half = Math.max(near, near * 0.77 + (height + low) * 0.32);
     return { group, legs, paint, height, centre: (height - low) / 2, front: true, wide: length / 2 + near * 0.2 + 0.8, reach: Math.max(half + 2.6, half * 1.3), snug: Math.max(half + 0.5, (length / 2 + 1) * 0.7) };
   }
-  const esp = type !== 'UNO';
-  const board = type === 'HAT40' ? buildHeader40(kit, pins, [], paint.material, undefined, paint.housing) : type !== 'UNO' ? buildEsp32(kit, type, pins, [], paint.material, undefined, paint.housing) : buildUno(kit, pins, [], paint.material, undefined, paint.housing);
+  const esp = malePins(type);
+  const board = type === 'HAT40' ? buildHeader40(kit, pins, [], paint.material, undefined, paint.housing) : type === 'MICROBIT' ? buildMicrobit(kit, pins, [], paint.material) : femaleHeaders(type) ? buildArduino(kit, type, pins, [], paint.material, undefined, paint.housing) : buildEsp32(kit, type, pins, [], paint.material, undefined, paint.housing);
   board.position.set(-length / 2, esp ? -ESP32_LIFT : 0, -width / 2);
   group.add(board);
-  const high = esp ? ESP32_TOP - ESP32_LIFT : UNO_SOCKET_TOP;
+  const ringed = ringsOn(type);
+  const high = esp ? ESP32_TOP - ESP32_LIFT : ringed ? BOARD_THICK : UNO_SOCKET_TOP;
   for (const p of pins) {
     const { u, v } = pinOn(model.pack, p.number);
     const edge = v < width / 2 ? -width / 2 : width / 2;
     const at = { low: new THREE.Vector3(u - length / 2, 0, edge), high: new THREE.Vector3(u - length / 2, high, edge) };
     legs.set(p.number, { label: at.low, middle: at.low, edge: at });
   }
-  const height = esp ? ESP32_TOP - ESP32_LIFT : UNO_TOP;
+  const height = esp ? ESP32_TOP - ESP32_LIFT : ringed ? MICROBIT_TOP : UNO_TOP;
   return { group, legs, paint, height, centre: (height - (esp ? ESP32_LIFT : 0)) / 2, front: true, wide: length / 2 + (type === 'HAT40' ? 0.6 : 6), reach: width / 2 + 7, snug: width / 2 + 3 };
 }
 

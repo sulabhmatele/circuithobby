@@ -9,6 +9,7 @@ import { supplyIssues, validateCircuit } from '../../core/src/validate.ts';
 import { loadCatalogEntries, loadFixture } from '../../core/test/helpers.ts';
 import { kindOf, matches, matchOf, onBoard, PARTS } from '../src/projects/projects.ts';
 import type { Project } from '../src/projects/projects.ts';
+import { twoWires } from '../../core/src/boards.ts';
 import { KITS } from '../src/projects/kits.ts';
 import { linesOf } from '../src/list/items.ts';
 import { hashOf, routeOf } from '../src/route.ts';
@@ -66,8 +67,11 @@ test('a program uses the pins its circuit is wired to', () => {
       const name = pin.slice(3);
       const entry = board.pins.find((x) => x.name === name)!;
       if (entry.type === 'supply' || entry.type === 'ground') continue;
+      // The Wire library uses the board's own two.
+      const own = twoWires(board);
+      if (own && [...own.data, ...own.clock].includes(name) && code.includes('<Wire.h>')) continue;
       const said = p.id.startsWith('jetson') ? String(entry.number) : p.boards || !name.startsWith('D') ? name.replace(/^(GPIO|GP|D)(?=\d)/, '') : name;
-      assert.match(code, new RegExp(`(?<![\\w.])${said}(?![\\w.])`), `${p.id} ${name}`);
+      assert.match(code, new RegExp(`(?<![\\w.])${said.replace(/^P(?=\d+$)/, 'pin')}(?!\\w|\\.\\d)`), `${p.id} ${name}`);
     }
   }
 });
@@ -90,7 +94,7 @@ test('a shopping list has each part once, the board first, and what every build 
   const list = (id: string) => linesOf(byId(id).circuit, catalog).map((l) => `${l.count} ${l.name}`);
   const pi = list('pi-traffic-light');
   assert.equal(pi[0], '1 Raspberry Pi 3B');
-  assert.ok(pi.includes('3 330 Ω resistor'), pi.join());
+  assert.ok(pi.includes('3 220 Ω resistor'), pi.join());
   assert.deepEqual(pi.slice(-2), ['1 Breadboard', '1 Jumper wires']);
   // A board brings its own power; a circuit without one needs a battery.
   assert.ok(!pi.some((x) => /battery/.test(x)));
@@ -100,7 +104,10 @@ test('a shopping list has each part once, the board first, and what every build 
 test('a kit has parts that are asked about, and what is ready with it uses the resistors it has', () => {
   for (const kit of KITS) {
     for (const id of kit.parts) assert.ok(id in PARTS, `${kit.id} ${id}`);
-    const ready = matches(projects, new Set([...kit.parts, ...(kit.add ? ['RPI-4B'] : [])])).filter((m) => !m.missing.length);
+    // A kit without a board, or with nothing but one, needs the rest of what is asked about.
+    const more = kit.boardOnly ? ['resistor', 'led', 'B3F-1000', '2N7000', 'HC-SR501', 'CAMERA'].filter((id) => id in PARTS) : kit.parts.some((id) => /^(RPI-\d|ARDUINO)/.test(id)) ? [] : ['RPI-4B'];
+    const ready = matches(projects, new Set([...kit.parts, ...more])).filter((m) => !m.missing.length);
+    if (kit.boardOnly) assert.ok(!matches(projects, new Set(kit.parts)).some((m) => !m.missing.length), kit.id);
     assert.ok(ready.length >= 3, kit.id);
     if (!kit.resistors) continue;
     for (const { project } of ready) {

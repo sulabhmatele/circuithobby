@@ -4,7 +4,7 @@
 import type { FoundPart } from '../../../server/protocol.ts';
 
 // What most people have in a drawer. One tap each.
-export const COMMON = ['Raspberry Pi 3B', 'Raspberry Pi 4B', 'Raspberry Pi 5', 'Raspberry Pi Pico', 'Arduino Uno', 'Arduino Nano', 'ESP32 board', 'ESP8266 NodeMCU', 'Raspberry Pi Zero 2 W', 'Raspberry Pi 2', 'Jetson Orin Nano', 'LEDs', 'Resistors', 'Push buttons', 'Light sensor (LDR)', 'Knob (potentiometer)', 'Buzzer', '9 V battery', 'Raspberry Pi camera'];
+export const COMMON = ['Raspberry Pi 3B', 'Raspberry Pi 4B', 'Raspberry Pi 5', 'Raspberry Pi Pico', 'Arduino Uno', 'Arduino Nano', 'ESP32 board', 'ESP8266 NodeMCU', 'Raspberry Pi Zero 2 W', 'Raspberry Pi 2', 'Arduino Mega', 'BBC micro:bit', 'Jetson Orin Nano', 'Jetson Nano', 'LEDs', 'Resistors', 'Push buttons', 'Light sensor (LDR)', 'Knob (potentiometer)', 'Buzzer', '9 V battery', 'Raspberry Pi camera'];
 
 export const LONGEST = 80;
 export const MOST = 80;

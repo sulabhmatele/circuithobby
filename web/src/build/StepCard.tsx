@@ -30,10 +30,11 @@ interface Props {
 }
 
 // A name that would not fit in a narrow box, or only cut in two.
-// A wire by its colour; one with a female end, for a board's pin, says so, and so does a flat one.
+// A wire by its colour; one with a female end, for a board's pin, says so, and so do one with a clip and a flat one.
 const female = (k: KitItem) => k.label.startsWith('Female-to-male');
+const clip = (k: KitItem) => k.label.startsWith('Crocodile');
 const flat = (k: KitItem) => k.label.startsWith('Flat');
-const wireKind = (k: KitItem, jumper: string) => (female(k) ? `female-to-male ${jumper}` : flat(k) ? 'flat wire' : jumper);
+const wireKind = (k: KitItem, jumper: string) => (female(k) ? `female-to-male ${jumper}` : clip(k) ? 'wire, crocodile clip to jumper pin' : flat(k) ? 'flat wire' : jumper);
 const colourOf = (k: KitItem) => (k.colour === 'other' ? 'Other colour' : k.colour![0].toUpperCase() + k.colour!.slice(1));
 const kitLabel = (k: KitItem) => (k.kind !== 'wire' ? k.label : `${colourOf(k)} ${wireKind(k, 'wire')}`);
 

@@ -1,7 +1,7 @@
 {
   "name": "Room alarm",
   "about": "Press the button and leave the room. If anyone comes in after that, it beeps until you press the button again.",
-  "boards": ["RPI-2B", "RPI-3B", "RPI-4B", "RPI-5", "RPI-ZERO-2W"],
+  "boards": ["RPI-2B", "RPI-3B", "RPI-4B", "RPI-5", "RPI-ZERO-2W", "RPI-BREAKOUT"],
   "notes": [
     "A good job for an old Raspberry Pi 2: it needs no Wi-Fi and little power.",
     "The motion sensor needs up to two minutes after power on before it settles.",

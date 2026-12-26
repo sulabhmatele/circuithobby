@@ -7,7 +7,7 @@ import { DEFAULT_RAIL_ORDER, LETTERINGS } from '../../../core/src/board.ts';
 import type { Circuit } from '../../../core/src/circuit.ts';
 import type { FaultCheck } from '../../../core/src/faults.ts';
 import type { Placement, WireStyle } from '../../../core/src/place.ts';
-import { buildSteps } from '../../../core/src/steps.ts';
+import { buildSteps, lookFor, looksFixed } from '../../../core/src/steps.ts';
 import type { BuildStep } from '../../../core/src/steps.ts';
 import { layOutAside } from './aside.ts';
 import { BuildFeedback } from './BuildFeedback.tsx';
@@ -283,8 +283,11 @@ function BuildBoard({ circuit, about, program, placement, count, wires, onWires,
   const [endView, setEndView] = useState<ViewMode>();
   // What the student's board looks like: the colours of its rails, and the letters by its rows. The most
   // common ones, or those of their last build, so that they can start at once.
-  const [rails, setRails] = useState(() => keptRails() ?? DEFAULT_RAIL_ORDER);
-  const [lettering, setLettering] = useState(() => keptLettering() ?? LETTERINGS[0]);
+  const [ownRails, setRails] = useState(() => keptRails() ?? DEFAULT_RAIL_ORDER);
+  const [ownLettering, setLettering] = useState(() => keptLettering() ?? LETTERINGS[0]);
+  // Unless something on it fits one way round only.
+  const fixed = looksFixed(placement);
+  const { rails, lettering } = useMemo(() => lookFor(placement, { rails: ownRails, lettering: ownLettering }), [placement, ownRails, ownLettering]);
   // A guess until they have looked at it.
   const [told, setTold] = useState(() => !!keptRails());
   // How long a flat wire is depends on the order of the rails on the student's board, and every
@@ -316,7 +319,7 @@ function BuildBoard({ circuit, about, program, placement, count, wires, onWires,
   const closeEditor = () => {
     onEditing(false);
     // Looked at and left as it is, it is their board.
-    chooseBoard({ rails, lettering });
+    if (!fixed) chooseBoard({ rails, lettering });
   };
   const chooseBoard = (look: BoardLook) => {
     setTold(true);
@@ -417,7 +420,7 @@ function BuildBoard({ circuit, about, program, placement, count, wires, onWires,
         }
         onNew={startOver}
       />
-      {editing && <BoardEditor size={size} tooSmall={tooSmall} onSize={onSize} look={{ rails, lettering }} onLook={chooseBoard} wires={wires} onWires={onWires} flat={flat} onClose={closeEditor} />}
+      {editing && <BoardEditor size={size} tooSmall={tooSmall} onSize={onSize} look={{ rails, lettering }} fixed={fixed} onLook={chooseBoard} wires={wires} onWires={onWires} flat={flat} onClose={closeEditor} />}
     </main>
   );
 }

@@ -12,6 +12,8 @@ export interface Kit {
   resistors?: Record<string, number>;
   // What someone needs beside the kit.
   add?: string;
+  // The board and what it runs on, with no electronic parts: by itself nothing here can be made with it.
+  boardOnly?: true;
 }
 
 const BASICS = ['resistor', 'led', 'B3F-1000', '3296W'];
@@ -39,5 +41,38 @@ export const KITS: Kit[] = [
     url: 'https://docs.sunfounder.com/projects/raphael-kit',
     parts: [...BASICS, 'photoresistor', 'AI-1223-TWT-5V-2-R', 'HC-SR501', 'HC-SR04', 'DHT11', 'SG90', 'LCD1602-I2C', 'RC522'],
     add: 'It has a camera but no Raspberry Pi, so tick yours too.',
+  },
+  // The plain CanaKit starter kits have a case, a card and a power supply, but nothing to build with.
+  {
+    id: 'canakit-pi-4-ultimate',
+    name: 'CanaKit Raspberry Pi 4 Ultimate Kit',
+    url: 'https://www.canakit.com/raspberry-pi-4-ultimate-kit.html',
+    parts: ['RPI-4B', 'RPI-BREAKOUT', 'resistor', 'led', 'B3F-1000'],
+    resistors: { '220': 10, '10k': 5 },
+    add: 'CanaKit’s plain Starter Kit has none of the electronic parts.',
+  },
+  {
+    id: 'canakit-pi-3-ultimate',
+    name: 'CanaKit Raspberry Pi 3 Ultimate Kit',
+    url: 'https://www.canakit.com/raspberry-pi-3-ultimate-kit.html',
+    parts: ['RPI-3B', 'RPI-BREAKOUT', 'resistor', 'led', 'B3F-1000'],
+    resistors: { '220': 10, '10k': 5 },
+    add: 'CanaKit’s plain Starter Kit has none of the electronic parts.',
+  },
+  {
+    id: 'jetson-orin-nano',
+    name: 'Jetson Orin Nano Developer Kit',
+    url: 'https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html',
+    parts: ['JETSON-ORIN-NANO'],
+    add: 'It has no electronic parts, so tick those you have too.',
+    boardOnly: true,
+  },
+  {
+    id: 'jetson-nano',
+    name: 'Jetson Nano Developer Kit',
+    url: 'https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit',
+    parts: ['JETSON-NANO'],
+    add: 'It has no electronic parts, so tick those you have too.',
+    boardOnly: true,
   },
 ];

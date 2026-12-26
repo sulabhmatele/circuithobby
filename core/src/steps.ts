@@ -4,7 +4,7 @@
 // jumper wires after the parts, so that their arches are not in the way of hands and eyes. The
 // wires from a board beside the breadboard are always jumper wires, so they always come last.
 
-import { fromUsb, headerOnly, malePins, whereOn } from './beside.ts';
+import { fromUsb, headerOnly, malePins, ringsOn, whereOn } from './beside.ts';
 import type { Lies } from './beside.ts';
 import { jumperIs, jumperTold } from './ask-jumpers.ts';
 import { batteryVolts } from './battery.ts';
@@ -222,12 +222,16 @@ const female = (j: PlacedJumper, placement: Pick<Placement, 'beside'>): boolean 
   return !!board && malePins(board.package.type) && !endAt(j.from, placement);
 };
 
+// And one to a micro:bit has a crocodile clip there, for the ring.
+const clipped = (j: PlacedJumper, placement: Pick<Placement, 'beside'>): boolean => placement.beside.some((b) => j.from.kind === 'socket' && b.ref === j.from.ref && ringsOn(b.package.type));
+const CLIP_WIRE = 'Crocodile clip to male jumper wire';
+
 // How many of those a board takes, for Connect to say before it is built.
 export const femaleWires = (placement: Placement): number => placement.jumpers.filter((j) => !j.own && !j.path && female(j, placement)).length;
 
 function wireItem(j: PlacedJumper, placement: Placement): KitItem {
   const colour = wireColour(j, placement);
-  const label = j.path ? 'Flat wire' : female(j, placement) ? 'Female-to-male jumper wire' : 'Jumper wire';
+  const label = j.path ? 'Flat wire' : clipped(j, placement) ? CLIP_WIRE : female(j, placement) ? 'Female-to-male jumper wire' : 'Jumper wire';
   return { kind: 'wire', label, count: 1, colour: colour === 'any other colour' ? 'other' : colour };
 }
 
@@ -272,6 +276,16 @@ export function wireOrder(jumpers: readonly PlacedJumper[]): PlacedJumper[] {
   const of = (purpose: PlacedJumper['purpose']) => jumpers.filter((j) => j.purpose === purpose);
   return [...of('rail-bridge'), ...of('rail-join'), ...of('rail-tap').sort(byColumn), ...of('link').sort(byColumn)];
 }
+
+// How the breadboard has to lie for what goes into it: a Raspberry Pi's breakout board, its connector at the
+// left, fits only with 5 V at the far side, where the red rail is then the inner one of its pair.
+export interface BoardLook {
+  rails: RailOrder;
+  lettering: Lettering;
+}
+export const looksFixed = (placement: Pick<Placement, 'ics'>): boolean => placement.ics.some((ic) => ic.package.type === 'BREAKOUT40');
+export const lookFor = (placement: Pick<Placement, 'ics'>, look: BoardLook): BoardLook =>
+  looksFixed(placement) ? { rails: { top: 'blue-red', bottom: 'blue-red' }, lettering: 'j-top' } : look;
 
 // Rails: the order of the rails on the student's board, which the length of a flat wire depends on.
 // Lettering: which letters it prints by its rows, which the name of every hole depends on. Every
@@ -462,9 +476,9 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
         detail: entry.description,
         at: footOf(ic.pins.map((p) => p.hole), row),
         notes: [
-          ic.startCol === 1
+          ...(ic.package.type === 'BREAKOUT40' ? BREAKOUT_NOTES : [ic.startCol === 1
             ? 'It straddles the center channel at the left end of the breadboard, its USB socket facing out over the edge, so that the cable stays off the breadboard.'
-            : 'It straddles the center channel, with its USB socket to the left.',
+            : 'It straddles the center channel, with its USB socket to the left.']),
           `${corner.first.said} goes in ${at(corner.first.pin)}, ${corner.first.where}, and ${corner.second.pin} in ${at(corner.second.pin)}, ${corner.second.where}.`,
           'Press it down evenly along both rows, a little at a time, so no pin bends.',
           ...(entry.note ? [entry.note] : []),
@@ -625,10 +639,12 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
     boardSteps.push({
       group: flatWires ? 'Jumpers' : 'Wires',
       title: `Wire ${socket.ref} pin ${pin.name}`,
-      detail: `${malePins(type) ? 'Female-to-male jumper wire' : 'Jumper wire'}, ${wireColour(j, placement)}`,
+      detail: `${ringsOn(type) ? CLIP_WIRE : malePins(type) ? 'Female-to-male jumper wire' : 'Jumper wire'}, ${wireColour(j, placement)}`,
       at: [label(socket), label(j.to)],
       notes: [
-        !malePins(type)
+        ringsOn(type)
+          ? `The clip bites the ring marked ${socket.mark} on ${socket.ref}, ${where}. Its jaws touch no other gold.`
+          : !malePins(type)
           ? `One end goes into the socket marked ${socket.mark} on ${socket.ref}, ${where}.`
           : headerOnly(type)
             ? `The female end goes onto pin ${pin.number} (${pin.name}) of ${socket.ref}'s 40-pin header, ${where}. Count from pin 1.`
@@ -819,6 +835,7 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
     checklist.push(`${b.ref} ${faces(b.package.type, rows)}.`);
     const wiredHere = fromBoard.some(({ j }) => j.from.kind === 'socket' && j.from.ref === b.ref);
     if (wiredHere && headerOnly(b.package.type)) checklist.push(`Each wire from ${b.ref} is on the pin number its step says: count again from pin 1, in twos.`);
+    else if (wiredHere && ringsOn(b.package.type)) checklist.push(`Each clip on ${b.ref} holds the ring its step says, and touches neither the next clip nor the small strips.`);
     else if (wiredHere) checklist.push(`Each wire from ${b.ref} is in the socket its step says: count along the header from its end.`);
   }
   for (const ic of placement.ics) checklist.push(`${ic.ref} ${faces(catalog.entry(ic.part)!.package.type, rows)}.`);
@@ -929,6 +946,7 @@ export function buildSteps(drawn: Circuit, catalog: Catalog, placement: Placemen
 const CORNERS: Partial<Record<PackageType, { first: { pin: string; said: string; where: string }; second: { pin: string; where: string } }>> = {
   NANO: { first: { pin: 'D12', said: 'Pin D12', where: 'at the top left, by the USB socket' }, second: { pin: 'D13', where: 'below it' } },
   PICO: { first: { pin: 'GP0', said: 'Pin 1 (GP0)', where: 'at the bottom left, by the USB socket' }, second: { pin: 'VBUS', where: 'above it' } },
+  BREAKOUT40: { first: { pin: '3V3', said: 'Pin 1 (3V3)', where: 'at the bottom left, by the cable' }, second: { pin: '5V', where: 'above it' } },
 };
 
 // Parts whose number says which one it is, so it is in the title of their step.
@@ -956,10 +974,13 @@ const FACES: Record<Exclude<PackageType, 'SPEAKER'>, string> = {
   DIPSW8: 'side marked ON is away from you',
   NANO: 'USB socket is on the left',
   PICO: 'USB socket is on the left',
+  BREAKOUT40: 'connector is at the left, its + pins in the red rails and its - pins in the blue ones',
   UNO: 'lies to the left of the breadboard, with its USB socket at the far left',
   DEVKITC: 'lies to the left of the breadboard, with its USB socket at the far left',
   'DEVKIT-V1': 'lies to the left of the breadboard, with its USB socket at the far left',
   NODEMCU: 'lies to the left of the breadboard, with its USB socket at the far left',
+  MEGA: 'lies to the left of the breadboard, with its USB socket at the far left',
+  MICROBIT: 'lies to the left of the breadboard, lights up, with its gold edge towards the breadboard',
   HAT40: 'is turned so that pin 1 of its header is at the left, in the row nearer you',
 };
 
@@ -1036,6 +1057,14 @@ const LONGEST_LINE = 80;
 const FEMALE_ENDS =
   'The female end of a female-to-male jumper wire goes onto a pin under the board, and the male end into the breadboard. The 3D view draws the female end on top of the board, over that pin, so that you can see which one it is.';
 
+// How a Raspberry Pi's breakout board goes in, before the holes of its pins.
+const BREAKOUT_NOTES = [
+  'Shut the Raspberry Pi down and unplug it before you do anything.',
+  'Turn the breadboard so that column 1 is at the left and the breakout board fits: its connector over the left end, its + pins in the red rails and its - pins in the blue ones.',
+  "Push the cable's plug into the connector, its notch in the gap. The other plug goes over all 40 pins of the Raspberry Pi, the edge of the cable with the red line at pin 1, the end away from the USB sockets.",
+  'The red rails carry power as soon as the Raspberry Pi is on: 5 V in the far one, 3.3 V in the near one. Put nothing in them unless a step says so.',
+  'It prints the GPIO numbers: 17 is GP17. Some have a name instead: SDA is GP2, SCL GP3, TXD GP14, RXD GP15, MOSI GP10, MISO GP9, SCLK GP11, CE0 GP8, CE1 GP7.',
+];
 const BESIDE_NOTES: Record<BoardPackage, string[]> = {
   UNO: [
     'Lay it on the table to the left of the breadboard, the right way up, with its USB socket at the far left.',
@@ -1056,6 +1085,17 @@ const BESIDE_NOTES: Record<BoardPackage, string[]> = {
     'Lay it on the table to the left of the breadboard, with its USB socket at the far left and its antenna towards the breadboard.',
     'Its row of pins from VIN to A0 is then along the far side, and the row from 3V3 to D0 along the near side.',
     FEMALE_ENDS,
+  ],
+  MEGA: [
+    'Lay it on the table to the left of the breadboard, the right way up, with its USB socket at the far left.',
+    'Its digital header (0 to 13) and then 14 to 21 are along the far side, its power and analog headers along the near side, and the double header (22 to 53) at the end next to the breadboard.',
+    'Its pins are sockets: the wires from them go into the breadboard. Use male-to-male jumper wires.',
+  ],
+  MICROBIT: [
+    'Lay it on the table to the left of the breadboard, its lights up, its USB socket at the far left and its gold edge towards the breadboard.',
+    'Its rings are then, from the far side to the near one: GND, 3V, 2, 1 and 0.',
+    'Use wires with a crocodile clip at one end and a jumper pin at the other. The clip bites the ring from the edge, the pin goes into the breadboard.',
+    'Put the clips on with the micro:bit unplugged: two that touch can join 3V to GND.',
   ],
   HAT40: [
     'Shut it down and unplug it before you wire anything.',

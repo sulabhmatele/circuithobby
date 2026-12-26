@@ -51,10 +51,13 @@ const VIEWS: Record<PackageType, string> = {
   DIPSW8: 'TOP_VIEW',
   NANO: 'TOP_VIEW',
   PICO: 'TOP_VIEW',
+  BREAKOUT40: 'TOP_VIEW',
   UNO: 'TOP_VIEW',
   DEVKITC: 'TOP_VIEW',
   'DEVKIT-V1': 'TOP_VIEW',
   NODEMCU: 'TOP_VIEW',
+  MEGA: 'TOP_VIEW',
+  MICROBIT: 'TOP_VIEW',
   HAT40: 'TOP_VIEW',
   // No view tells a module's pins apart, only what is printed at them.
   MODULE: 'LABELS_ON_THE_BOARD',

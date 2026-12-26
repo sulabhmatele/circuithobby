@@ -17,10 +17,11 @@ const ORDER = [
   'code-lock', 'button-duel', 'crack-the-safe', 'parking-helper', 'smart-bin', 'weather-station', 'tea-light', 'morse-messenger', 'auto-off-switch',
   'dice', 'memory-game', 'study-timer',
   'mood-light', 'internet-clock', 'wifi-thermometer',
-  'pi-traffic-light', 'internet-light', 'umbrella-light', 'pi-reaction-game', 'room-alarm',
+  'noise-traffic-light', 'tilt-safe', 'whack-a-mole', 'model-smart-home',
+  'pi-traffic-light', 'internet-light', 'umbrella-light', 'pi-reaction-game', 'tug-of-war', 'binary-clock', 'internet-radio', 'room-alarm',
   'photo-booth', 'wildlife-camera', 'time-lapse-camera', 'pet-camera',
   'card-door-lock', 'face-camera', 'camera-robot',
-  'jetson-blink', 'jetson-heat-light', 'jetson-visitor-light',
+  'jetson-blink', 'jetson-heat-light', 'jetson-visitor-light', 'jetson-photo-button', 'jetson-who-is-there',
 ];
 const placeOf = (id: string) => (ORDER.indexOf(id) + 1 || ORDER.length + 1);
 

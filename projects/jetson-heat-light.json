@@ -1,6 +1,7 @@
 {
   "name": "Jetson heat light",
   "about": "Shows how hot your Jetson runs while it works on AI: green is cool, yellow is warm, red is hot.",
+  "boards": ["JETSON-ORIN-NANO", "JETSON-NANO"],
   "notes": [
     "Start a model or a game on it and watch the lights change. Set WARM and HOT to what is usual for yours.",
     "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If an LED stays dark, start with this."
@@ -21,9 +22,11 @@
       "",
       "def hottest():",
       "    degrees = []",
-      "    for zone in Path(\"/sys/class/thermal\").glob(\"thermal_zone*/temp\"):",
+      "    for zone in Path(\"/sys/class/thermal\").glob(\"thermal_zone*\"):",
       "        try:",
-      "            degrees.append(int(zone.read_text()) / 1000)",
+      "            if \"PMIC\" in (zone / \"type\").read_text():",
+      "                continue  # on the first Nano this one always says 100",
+      "            degrees.append(int((zone / \"temp\").read_text()) / 1000)",
       "        except (OSError, ValueError):",
       "            pass  # a sensor of a part that is switched off",
       "    return max(degrees)",

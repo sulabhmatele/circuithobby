@@ -55,14 +55,15 @@ Then open http://localhost:5173.
 
 ## What it knows
 
-- **473 parts**, every pin from the maker's datasheet and read at least twice. The list is in
+- **477 parts**, every pin from the maker's datasheet and read at least twice. The list is in
   [`catalog/`](catalog/).
 - **36 modules** of starter kits: sensors, servos, motors, small screens. They have no maker's datasheet, so their
   labels and voltages are from photos and guides, each read at least twice.
-- **Microcontroller boards:** Arduino Uno and Nano, Raspberry Pi Pico, two ESP32 boards and the
-  NodeMCU ESP8266.
-- **Single-board computers:** Raspberry Pi 2, 3B, 4B, 5 and Zero 2 W and the Jetson Orin Nano developer kit, wired
-  from their 40-pin header, with a guide to connecting Raspberry Pi cameras.
+- **Microcontroller boards:** Arduino Uno, Mega and Nano, BBC micro:bit, Raspberry Pi Pico, two ESP32 boards
+  and the NodeMCU ESP8266.
+- **Single-board computers:** Raspberry Pi 2, 3B, 4B, 5 and Zero 2 W and the Jetson Nano and Orin Nano developer kits,
+  wired from their 40-pin header, or for a Pi through the breakout board of a CanaKit. There is a guide to connecting
+  Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
 - **Sharing.** A short link opens the whole circuit.

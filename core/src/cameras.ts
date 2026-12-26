@@ -43,6 +43,21 @@ const GUIDES: Record<string, CameraGuide> = {
   'RPI-4B': raspberryPi('One camera connector, 15 pins', 'A 15-pin camera cable, the same at both ends.'),
   'RPI-5': raspberryPi('Two camera connectors, 22 pins each', 'A 15-pin to 22-pin camera cable, the narrow end on the Raspberry Pi 5.'),
   'RPI-ZERO-2W': raspberryPi('One small camera connector, 22 pins', 'A 15-pin to 22-pin camera cable, the narrow end on the Raspberry Pi Zero.'),
+  'JETSON-NANO': {
+    connector: 'One camera connector on the first version (A02), two on the later one (B01), 15 pins each',
+    cable: 'A 15-pin camera cable, the same at both ends, its contacts towards the heatsink.',
+    cameras: [
+      { camera: 'Camera Module 2', sensor: 'IMX219', works: 'yes', note: "One made from November 2026 may have an IMX355 sensor instead, which NVIDIA's software for this board doesn't know." },
+      { camera: 'High Quality Camera', sensor: 'IMX477', works: 'driver', note: "It isn't found by itself. Arducam publishes a driver for this sensor." },
+      { camera: 'Camera Module 3', sensor: 'IMX708', works: 'driver', note: "NVIDIA's software has no driver for it." },
+    ],
+    steps: [PLUG_IN, 'Start it and run nvgstcapture-1.0 to see a picture. Type j and Enter for a photo, q and Enter to stop.'],
+    sources: [
+      { title: 'NVIDIA: your first picture', url: 'https://developer.nvidia.com/embedded/learn/tutorials/first-picture-csi-usb-camera' },
+      { title: 'JetsonHacks on the Camera Module 2', url: 'https://jetsonhacks.com/2019/04/02/jetson-nano-raspberry-pi-camera/' },
+      { title: 'Arducam: cameras for Jetson boards', url: 'https://docs.arducam.com/Nvidia-Jetson-Camera/Native-Camera/Quick-Start-Guide/' },
+    ],
+  },
   'JETSON-ORIN-NANO': {
     connector: 'Two camera connectors, CAM0 and CAM1, 22 pins each',
     cable: 'A 15-pin to 22-pin camera cable. The one that comes with a Raspberry Pi camera may not fit.',

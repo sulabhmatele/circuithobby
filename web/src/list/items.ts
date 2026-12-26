@@ -40,6 +40,8 @@ export function linesOf(circuit: Circuit, catalog: Catalog): Line[] {
   const volts = powered ? [] : circuit.supplies.filter((s) => s.volts !== 0).map((s) => s.volts);
   for (const v of new Set(volts)) list.push({ id: `supply ${v}`, item: { kind: 'supply', label: `${v} V`, count: 1 }, name: `${v} V battery or power supply`, count: 1 });
   list.push({ id: 'breadboard', item: { kind: 'board', label: 'Breadboard', count: 1 }, name: 'Breadboard', count: 1 });
+  const rings = circuit.parts.some((p) => p.part && catalog.entry(p.part)?.package.type === 'MICROBIT');
+  if (rings) list.push({ id: 'clips', item: { kind: 'wire', label: 'Crocodile clip to male jumper wire', count: 1, colour: 'other' }, name: 'Wires with a crocodile clip at one end and a jumper pin at the other', count: 1 });
   list.push({ id: 'wires', item: { kind: 'wire', label: 'Jumper wire', count: 1, colour: 'other' }, name: 'Jumper wires', count: 1 });
   return list;
 }

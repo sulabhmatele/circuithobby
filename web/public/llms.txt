@@ -4,7 +4,7 @@
 
 How it works: Start (a ready project for the parts someone has, a description in words, a drawing, a photo of a schematic, or an LTspice .asc, KiCad .kicad_sch or SPICE netlist file), Check (common mistakes that burn parts or leave a circuit dead), Build (every leg gets a hole, the parts go in one by one in 3D, and a checklist comes before the power goes on). Only photos and descriptions use AI (Claude, or the visitor's own key from OpenRouter, Google Gemini, OpenAI, Anthropic or another provider, kept in their browser); everything else runs in the browser without it.
 
-It knows 473 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice, and 36 modules of starter kits, such as distance sensors, servos and small screens. It wires the Raspberry Pi 2, 3B, 4B, 5, Zero 2 W and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano two ESP32 boards and the NodeMCU ESP8266. It uses breadboards with 830 or 400 holes.
+It knows 477 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice, and 36 modules of starter kits, such as distance sensors, servos and small screens. It wires the Raspberry Pi 2, 3B, 4B, 5, Zero 2 W and Pico, the Jetson Nano and Orin Nano developer kits, the Arduino Uno, Mega and Nano, the BBC micro:bit, two ESP32 boards and the NodeMCU ESP8266. It uses breadboards with 830 or 400 holes.
 
 ## Pages
 

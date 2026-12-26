@@ -25,10 +25,14 @@ export const PARTS: Record<string, string> = {
   'RPI-4B': 'Raspberry Pi 4B',
   'RPI-5': 'Raspberry Pi 5',
   'RPI-ZERO-2W': 'Raspberry Pi Zero 2 W',
+  'RPI-BREAKOUT': 'Raspberry Pi with a breakout board',
   'JETSON-ORIN-NANO': 'Jetson Orin Nano',
+  'JETSON-NANO': 'Jetson Nano',
   'RPI-PICO': 'Raspberry Pi Pico',
   'ARDUINO-UNO': 'Arduino Uno',
   'ARDUINO-NANO': 'Arduino Nano',
+  'ARDUINO-MEGA': 'Arduino Mega',
+  'MICROBIT-V2': 'BBC micro:bit V2',
   'ESP32-DEVKIT-V1': 'ESP32 DevKit V1',
   'ESP32-DEVKITC': 'ESP32-DevKitC',
   'NODEMCU-ESP8266': 'ESP8266 NodeMCU',
@@ -83,8 +87,10 @@ export interface Match {
   missing: string[];
 }
 
+const BREAKOUT = 'RPI-BREAKOUT';
 export function matchOf(project: Project, have: ReadonlySet<string>): Match {
-  const board = project.boards && (project.boards.find((b) => have.has(b)) ?? project.boards[0]);
+  // With the breakout board there, the build is on the breadboard: that comes before the Raspberry Pi's own header.
+  const board = project.boards && ([BREAKOUT, ...project.boards].find((b) => have.has(b) && project.boards!.includes(b)) ?? project.boards[0]);
   const circuit = board ? onBoard(project, board) : project.circuit;
   const needs = [...new Set(circuit.parts.map(kindOf))];
   return { project, ...(board ? { board } : {}), missing: needs.filter((n) => !have.has(n)) };

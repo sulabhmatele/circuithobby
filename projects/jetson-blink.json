@@ -1,6 +1,7 @@
 {
-  "name": "Jetson Orin Nano blink",
+  "name": "Jetson blink",
   "about": "The Jetson blinks an LED. Its pins are too weak for an LED, so a small MOSFET switches it.",
+  "boards": ["JETSON-ORIN-NANO", "JETSON-NANO"],
   "notes": [
     "On JetPack 6 a pin may stay low until it is set up as an output in the device tree. If the LED stays dark, start with this."
   ],
@@ -29,7 +30,7 @@
   },
   "circuit": {
     "format": "circuitplan/circuit@0",
-    "title": "Jetson Orin Nano blink",
+    "title": "Jetson blink",
     "supplies": [],
     "parts": [
       { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },

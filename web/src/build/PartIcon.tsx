@@ -81,6 +81,45 @@ function Controller({ pack }: { pack?: string }) {
       </>
     );
   }
+  // An Arduino Mega: a long board with sockets along it and across its end.
+  if (pack === 'MEGA')
+    return (
+      <>
+        <Box x={4} y={7} w={57} h={30} fill="#128a96" />
+        <rect x={16} y={9} width={34} height={4} rx={1} fill="#171923" />
+        <rect x={16} y={31} width={34} height={4} rx={1} fill="#171923" />
+        <rect x={53} y={10} width={5} height={24} rx={1} fill="#171923" />
+        <rect x={30} y={17} width={10} height={10} rx={1.2} fill={DARK} />
+        <rect x={1.5} y={11} width={10} height={9} rx={1} fill={STEEL} />
+        <rect x={2.5} y={26} width={9} height={8} rx={1} fill="#171923" />
+      </>
+    );
+  // A micro:bit, its gold edge at the right as beside the breadboard.
+  if (pack === 'MICROBIT')
+    return (
+      <>
+        <Box x={12} y={2} w={36} h={40} r={4} fill="#2b2a45" />
+        <rect x={41} y={2.5} width={7} height={39} fill={GOLD} />
+        {[6, 14, 22, 30, 38].map((y) => (
+          <circle key={y} cx={43} cy={y} r={2.2} fill="var(--card)" stroke={GOLD} strokeWidth={1.6} />
+        ))}
+        {every(23, 3.2, 5).flatMap((x) => every(15.6, 3.2, 5).map((y) => <rect key={`${x} ${y}`} x={x - 0.8} y={y - 0.8} width={1.6} height={1.6} fill="#ff6b5e" />))}
+        <rect x={26} y={4.5} width={6} height={6} rx={1} fill={STEEL} />
+        <rect x={26} y={33.5} width={6} height={6} rx={1} fill={STEEL} />
+      </>
+    );
+  // The breakout board of a Raspberry Pi: a T with its cable.
+  if (pack === 'BREAKOUT40')
+    return (
+      <>
+        <rect x={1} y={6} width={12} height={32} rx={1} fill="#c9ccd3" />
+        <path d="M1 10h12M1 14h12M1 18h12M1 22h12M1 26h12M1 30h12M1 34h12" stroke="#a4a9b5" strokeWidth={0.8} />
+        <path d="M1 6.6h12" stroke="#d9434b" strokeWidth={1.6} />
+        <Box x={11} y={3} w={11} h={38} r={2} fill={DARK} />
+        <Box x={20} y={13} w={41} h={18} fill={DARK} />
+        <Pads xs={every(24, 3.8, 10)} ys={[16, 28]} />
+      </>
+    );
   // The 40-pin header of a Raspberry Pi or a Jetson, on a corner of its board.
   if (pack === 'HAT40')
     return (
@@ -178,6 +217,13 @@ function Wire({ colour, label }: { colour?: string; label?: string }) {
         <>
           <Box x={7.5} y={25} w={7} h={11} r={1.5} fill={DARK} />
           <Box x={49.5} y={25} w={7} h={11} r={1.5} fill={DARK} />
+        </>
+      )}
+      {/* A crocodile clip, for a ring of a micro:bit. */}
+      {label?.startsWith('Crocodile') && (
+        <>
+          <Box x={6} y={22} w={10} h={11} r={3} fill={c} />
+          <path d="M8 33L9.5 43M14 33L12.5 43" stroke={STEEL} strokeWidth={2.6} strokeLinecap="round" />
         </>
       )}
       {/* A female end, for a board's pin: longer, with an opening in place of the metal tip. */}

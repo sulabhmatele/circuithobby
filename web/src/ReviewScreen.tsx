@@ -124,7 +124,7 @@ function DeviceDrawing({ entry }: { entry: CatalogEntry }) {
 function BesideDrawing({ entry }: { entry: CatalogEntry }) {
   const pack = entry.package as BesidePack;
   const { length, width, usb, antenna } = outlineOf(pack);
-  const uno = pack.type === 'UNO';
+  const uno = pack.type === 'UNO' || pack.type === 'MEGA';
   const module = pack.type === 'MODULE';
   // The USB socket, and on an Uno the power jack; an antenna past the end, 18 mm wide.
   const socket = uno ? { u: -2.6, v: 3.7, length: 6.1, width: 4.5 } : { u: -usb, v: width / 2 - 1.5, length: 2.25, width: 3 };
@@ -182,6 +182,7 @@ const SEEN: Record<DevicePackage, string> = {
   SPEAKER: 'Either way round is the same.',
   NANO: 'Seen from the top, the USB socket on the left.',
   PICO: 'Seen from the top, the USB socket on the left.',
+  BREAKOUT40: 'Seen from the top, the connector of the cable on the left.',
 };
 
 export function ReviewScreen() {

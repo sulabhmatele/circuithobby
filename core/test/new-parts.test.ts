@@ -255,7 +255,8 @@ function alone(e: CatalogEntry): Circuit {
 
 test('every part in the catalog goes on the board, and its layout passes the second check', () => {
   // A plug alone goes nowhere: the stepper motor is built with its board (robots.test.ts).
-  for (const e of catalog.entries().filter((x) => !x.pins.every((p) => p.end === 'plug'))) {
+  // The breakout board of a Raspberry Pi takes no other supply on its rails (breakout.test.ts).
+  for (const e of catalog.entries().filter((x) => x.id !== 'RPI-BREAKOUT' && !x.pins.every((p) => p.end === 'plug'))) {
     const c = alone(e);
     assert.deepEqual(validateCircuit(c, catalog), [], e.id);
     const p = placeCircuit(c, catalog);

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { DevicePackage } from '../../../core/src/packages.ts';
+import { buildBreakout } from './breakout.ts';
 import type { ModelKit } from './kit.ts';
 import type { HousingMaterial, LegMaterial } from './legs.ts';
 import { BLUE, BRASS, HOLE, PLASTIC, PRINT, ACCENT_CAP, RED, STEEL, WHITE } from './look.ts';
@@ -43,6 +44,8 @@ export const DEVICE_HEIGHT: Record<DevicePackage, { bottom: number; top: number 
   NANO: { bottom: 1.5, top: 3.72 },
   // The same, 1 mm thick, the micro USB socket 2.6 mm above it.
   PICO: { bottom: 1.5, top: 2.92 },
+  // The connector stands outside the breadboard, so this is the board alone.
+  BREAKOUT40: { bottom: 1.5, top: 2.13 },
 };
 
 // What the Nano's board says beside each pin (the user manual's names), by catalog name.
@@ -54,7 +57,7 @@ const PICO_GOLD = '#f0c65a';
 
 const tube = (kit: ModelKit, points: THREE.Vector3[], material: THREE.Material) => wire(kit, points, material, { radius: 0.075, bend: 0.3 });
 
-interface Device {
+export interface Device {
   pack: DevicePackage;
   marking: string;
   value?: string;
@@ -73,6 +76,7 @@ export function buildDevice(
   mark?: (mesh: THREE.Object3D, leg: DeviceLeg) => void,
   housing?: HousingMaterial,
 ): THREE.Group {
+  if (device.pack === 'BREAKOUT40') return buildBreakout(kit, device, materials, legMaterial, mark, housing);
   if (device.pack !== 'NANO' && device.pack !== 'PICO') return drawDevice(kit, device, materials, legMaterial, mark, housing);
   const twice = (ns: number[]) => Math.min(...ns) + Math.max(...ns);
   const [x2, z2] = [twice(device.legs.map((l) => l.col)), twice(device.legs.map((l) => l.z))];

@@ -42,7 +42,7 @@ test('a reading is told apart: right, nothing, too low, too high, probes swapped
 test('parts tested the same way share one line, and a resistor says what it should read', () => {
   const tests = partTests(project('pi-traffic-light'), catalog);
   assert.deepEqual(tests.find((t) => t.what === 'LED')!.refs, ['D1', 'D2', 'D3']);
-  assert.match(tests.find((t) => t.what === 'Resistor 330')!.good, /297 and 363/);
+  assert.match(tests.find((t) => t.what === 'Resistor 220')!.good, /198 and 242/);
 });
 
 test('a pin is an output only where it drives something', () => {
