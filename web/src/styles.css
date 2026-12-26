@@ -714,6 +714,10 @@ html:has(.app[data-page]) { overflow-y: scroll; }
 .sch.mini .lit text { fill: var(--accent); }
 /* The ready projects, and the parts someone has. */
 .have { display: flex; flex-wrap: wrap; gap: 8px; }
+.kits { margin-bottom: 20px; }
+.kits h2 { margin: 0 0 10px; font-size: 16px; }
+.kits a { color: var(--accent-text); }
+.kits p { margin: 8px 0 0; color: var(--text-2); font-size: 14px; }
 .have button { min-height: 40px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
 .have button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .credit-line { margin: 14px 0 0; font-size: 14px; color: var(--text-2); }

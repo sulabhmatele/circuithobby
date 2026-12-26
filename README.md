@@ -55,11 +55,14 @@ Then open http://localhost:5173.
 
 ## What it knows
 
-- **470 parts**, every pin from the maker's datasheet and read at least twice. The list is in
+- **473 parts**, every pin from the maker's datasheet and read at least twice. The list is in
   [`catalog/`](catalog/).
-- **Microcontroller boards:** Arduino Uno and Nano, Raspberry Pi Pico and two ESP32 boards.
-- **Single-board computers:** Raspberry Pi 3B, 4B and 5 and the Jetson Orin Nano developer kit, wired from their
-  40-pin header, with a guide to connecting Raspberry Pi cameras.
+- **36 modules** of starter kits: sensors, servos, motors, small screens. They have no maker's datasheet, so their
+  labels and voltages are from photos and guides, each read at least twice.
+- **Microcontroller boards:** Arduino Uno and Nano, Raspberry Pi Pico, two ESP32 boards and the
+  NodeMCU ESP8266.
+- **Single-board computers:** Raspberry Pi 2, 3B, 4B, 5 and Zero 2 W and the Jetson Orin Nano developer kit, wired
+  from their 40-pin header, with a guide to connecting Raspberry Pi cameras.
 - **Jumper or flat wires.** For a flat wire, each step says how long to cut it, in mm.
 - **Checks before power:** a reversed LED or electrolytic, an LED without a resistor, a chip with no power.
 - **Sharing.** A short link opens the whole circuit.
@@ -96,9 +99,9 @@ measured it again.
 AI is used for reading photos, for planning a project from your words, for ideas, and
 for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
-- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 21
-  circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
-  program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
+- **Ready projects.** Tick the parts you have, or your starter kit, and see what you can make, and what is missing for the rest: 36
+  circuits for Raspberry Pi, Pico, Jetson Orin Nano, Arduino, ESP32, ESP8266, or no board at all, most with a
+  program, some with a camera. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.
 - **Draw a circuit**, or open an LTspice, KiCad or netlist file.
 - **Find out why a build doesn't work**: where to measure and what to read there, how to test each part, and small
@@ -122,8 +125,8 @@ At the end of a build, press **It doesn't work**. You get, worked out from your 
 
 - **Voltages to measure**, with what the meter should show. Type what you read, and it says what that means.
 - **A test for each part**, with a multimeter.
-- **Small test programs** for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino Uno and Nano, and
-  ESP32: the board alone, each output, each input, I2C, and the camera on a Pi or Jetson. They use the pins of your
+- **Small test programs** for the Raspberry Pi and Pico, the Jetson Orin Nano, Arduino Uno and Nano, ESP32 and
+  ESP8266: the board alone, each output, each input, I2C, and the camera on a Pi or Jetson. They use the pins of your
   circuit. None has been run on a real board yet.
 
 You can also ask the AI, in words and with photos of your build. It gets the circuit, your program and what you

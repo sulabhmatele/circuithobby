@@ -1,0 +1,66 @@
+{
+  "name": "Camera that follows your face",
+  "about": "It finds your face in the picture and turns to keep you in the middle, for video calls or just for fun. A bigger build, with a servo and a little computer vision.",
+  "boards": ["RPI-4B", "RPI-3B", "RPI-5"],
+  "notes": [
+    "You also need a Raspberry Pi camera, such as the Camera Module 3. Its flat cable goes in the camera connector of the Pi, not on the breadboard. A Pi 5 or a Pi Zero needs the narrower 22-pin cable.",
+    "Tape the camera to the arm of the servo, and leave its flat cable some slack.",
+    "The servo runs from four AA batteries of its own, not from the Pi.",
+    "Install what it needs: sudo apt install python3-picamera2 python3-opencv opencv-data",
+    "If it turns away from you, change STEP to -6. The light is on while it sees a face."
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from time import sleep",
+      "import cv2",
+      "from gpiozero import LED, AngularServo",
+      "from picamera2 import Picamera2",
+      "",
+      "STEP = 6  # degrees for each picture, at most",
+      "WIDTH, HEIGHT = 640, 480",
+      "",
+      "light = LED(17)",
+      "servo = AngularServo(18, initial_angle=0, min_pulse_width=0.0005, max_pulse_width=0.0024)",
+      "faces = cv2.CascadeClassifier(\"/usr/share/opencv4/haarcascades/haarcascade_frontalface_default.xml\")",
+      "camera = Picamera2()",
+      "camera.configure(camera.create_video_configuration(main={\"size\": (WIDTH, HEIGHT), \"format\": \"RGB888\"}))",
+      "camera.start()",
+      "angle = 0",
+      "",
+      "while True:",
+      "    grey = cv2.cvtColor(camera.capture_array(), cv2.COLOR_BGR2GRAY)",
+      "    found = faces.detectMultiScale(grey, scaleFactor=1.2, minNeighbors=5, minSize=(60, 60))",
+      "    light.value = len(found) > 0",
+      "    if len(found) == 0:",
+      "        continue",
+      "    # The biggest face is the nearest. How far is it from the middle, from -1 to 1?",
+      "    x, y, w, h = max(found, key=lambda face: face[2] * face[3])",
+      "    off = (x + w / 2) / (WIDTH / 2) - 1",
+      "    if abs(off) > 0.15:",
+      "        angle = max(-80, min(80, angle - STEP * off))",
+      "        servo.angle = angle",
+      "        sleep(0.15)",
+      "        servo.detach()  # stops it from trembling"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Camera that follows your face",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-4B" },
+      { "ref": "M1", "kind": "ic", "part": "SG90", "labels": "brown-red-orange" },
+      { "ref": "BT1", "kind": "battery", "value": "6V" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "green" }
+    ],
+    "nets": [
+      { "name": "PWM", "pins": ["U1.GP18", "M1.PWM"] },
+      { "name": "6V", "pins": ["BT1.+", "M1.VCC"] },
+      { "name": "LIGHT", "pins": ["U1.GP17", "R1.1"] },
+      { "name": "LED", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "M1.GND", "BT1.-", "D1.K"] }
+    ]
+  }
+}

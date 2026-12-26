@@ -1,0 +1,82 @@
+{
+  "name": "Bin that opens by itself",
+  "about": "Hold your hand over it and the lid lifts, then closes again. No touching the bin with dirty hands.",
+  "boards": ["ARDUINO-UNO", "ARDUINO-NANO"],
+  "notes": [
+    "Glue the servo beside the hinge of a small, light bin, with its arm under the lid.",
+    "Change CLOSED and OPEN until the lid moves as far as it should.",
+    "The servo runs from four AA batteries of its own, so that it can't make the board restart."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "#include <Servo.h>",
+      "",
+      "const int TRIG = 7;",
+      "const int ECHO = 8;",
+      "const int SERVO = 9;",
+      "const int HAND = 20;     // opens below this many centimetres",
+      "const int CLOSED = 10;   // degrees",
+      "const int OPEN = 100;",
+      "",
+      "Servo lid;",
+      "",
+      "int distance() {",
+      "  digitalWrite(TRIG, HIGH);",
+      "  delayMicroseconds(10);",
+      "  digitalWrite(TRIG, LOW);",
+      "  unsigned long echo = pulseIn(ECHO, HIGH, 25000);",
+      "  return echo == 0 ? 999 : echo / 58;",
+      "}",
+      "",
+      "// Slowly, so that the lid doesn't bang.",
+      "void move(int from, int to) {",
+      "  lid.attach(SERVO);",
+      "  for (int angle = from; angle != to; angle += from < to ? 1 : -1) {",
+      "    lid.write(angle);",
+      "    delay(8);",
+      "  }",
+      "  delay(200);",
+      "  lid.detach();",
+      "}",
+      "",
+      "void setup() {",
+      "  pinMode(TRIG, OUTPUT);",
+      "  pinMode(ECHO, INPUT);",
+      "  lid.write(CLOSED);",
+      "  lid.attach(SERVO);",
+      "  delay(500);",
+      "  lid.detach();",
+      "}",
+      "",
+      "void loop() {",
+      "  if (distance() < HAND) {",
+      "    move(CLOSED, OPEN);",
+      "    delay(3000);",
+      "    while (distance() < HAND) delay(200);",
+      "    move(OPEN, CLOSED);",
+      "  }",
+      "  delay(100);",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Bin that opens by itself",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "ARDUINO-UNO" },
+      { "ref": "U2", "kind": "ic", "part": "HC-SR04" },
+      { "ref": "M1", "kind": "ic", "part": "SG90", "labels": "brown-red-orange" },
+      { "ref": "BT1", "kind": "battery", "value": "6V" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "U2.VCC"] },
+      { "name": "6V", "pins": ["BT1.+", "M1.VCC"] },
+      { "name": "TRIG", "pins": ["U1.D7", "U2.Trig"] },
+      { "name": "ECHO", "pins": ["U1.D8", "U2.Echo"] },
+      { "name": "PWM", "pins": ["U1.D9", "M1.PWM"] },
+      { "name": "GND", "pins": ["U1.GND", "U2.GND", "M1.GND", "BT1.-"] }
+    ]
+  }
+}

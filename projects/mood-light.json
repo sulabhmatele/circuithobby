@@ -1,0 +1,78 @@
+{
+  "name": "Mood light for your phone",
+  "about": "Pick any colour on your phone and the light on your shelf changes to it.",
+  "notes": [
+    "Put the name and password of your own Wi-Fi in the first lines. It must be a 2.4 GHz network.",
+    "Add the ESP8266 boards to the Arduino IDE first, then choose NodeMCU 1.0 (ESP-12E Module) as the board.",
+    "Open the Serial Monitor at 115200 to see the address of its page. Your phone must be on the same Wi-Fi.",
+    "A cup of white paper over the light mixes the colours."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "#include <ESP8266WiFi.h>",
+      "#include <ESP8266WebServer.h>",
+      "",
+      "const char* WIFI_NAME = \"your Wi-Fi\";",
+      "const char* WIFI_PASSWORD = \"your password\";",
+      "const int RED = D5;",
+      "const int GREEN = D6;",
+      "const int BLUE = D7;",
+      "",
+      "ESP8266WebServer server(80);",
+      "",
+      "const char PAGE[] = R\"page(<!doctype html><meta name=viewport content=\"width=device-width\">",
+      "<body style=\"font-family:sans-serif;text-align:center\"><h1>Mood light</h1>",
+      "<input type=color value=\"#8040ff\" style=\"width:80vw;height:50vh\"",
+      " oninput=\"fetch('/set?colour='+this.value.slice(1))\">)page\";",
+      "",
+      "void setColour() {",
+      "  long c = strtol(server.arg(\"colour\").c_str(), nullptr, 16);",
+      "  analogWrite(RED, (c >> 16) & 255);",
+      "  analogWrite(GREEN, (c >> 8) & 255);",
+      "  analogWrite(BLUE, c & 255);",
+      "  server.send(200, \"text/plain\", \"ok\");",
+      "}",
+      "",
+      "void setup() {",
+      "  Serial.begin(115200);",
+      "  analogWriteRange(255);",
+      "  analogWrite(BLUE, 60);",
+      "  WiFi.mode(WIFI_STA);",
+      "  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);",
+      "  while (WiFi.status() != WL_CONNECTED) delay(200);",
+      "  Serial.println();",
+      "  Serial.print(\"Open http://\");",
+      "  Serial.println(WiFi.localIP());",
+      "  server.on(\"/\", []() { server.send(200, \"text/html\", PAGE); });",
+      "  server.on(\"/set\", setColour);",
+      "  server.begin();",
+      "}",
+      "",
+      "void loop() {",
+      "  server.handleClient();",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Mood light for your phone",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "NODEMCU-ESP8266" },
+      { "ref": "U2", "kind": "ic", "part": "RGB-LED", "labels": "minus-r-g-b" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "R3", "kind": "resistor", "value": "330" }
+    ],
+    "nets": [
+      { "name": "RED", "pins": ["U1.D5", "R1.1"] },
+      { "name": "GREEN", "pins": ["U1.D6", "R2.1"] },
+      { "name": "BLUE", "pins": ["U1.D7", "R3.1"] },
+      { "name": "R", "pins": ["R1.2", "U2.R"] },
+      { "name": "G", "pins": ["R2.2", "U2.G"] },
+      { "name": "B", "pins": ["R3.2", "U2.B"] },
+      { "name": "GND", "pins": ["U1.GND3", "U2.-"] }
+    ]
+  }
+}

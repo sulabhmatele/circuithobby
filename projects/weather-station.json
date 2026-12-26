@@ -1,0 +1,70 @@
+{
+  "name": "Room weather station",
+  "about": "A small screen shows how warm and how humid your room is, and the highest and lowest since you switched it on.",
+  "boards": ["ARDUINO-NANO", "ARDUINO-UNO"],
+  "notes": [
+    "Install in the Arduino IDE under Tools, Manage Libraries: LiquidCrystal I2C by Frank de Brabander, DHT sensor library by Adafruit.",
+    "The screen stays empty? Turn the small screw on its back. If that doesn't help, change 0x27 to 0x3F."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "#include <Wire.h>",
+      "#include <LiquidCrystal_I2C.h>",
+      "#include <DHT.h>",
+      "",
+      "// The screen uses pins A4 (SDA) and A5 (SCL).",
+      "LiquidCrystal_I2C lcd(0x27, 16, 2);",
+      "DHT sensor(2, DHT11);",
+      "",
+      "int lowest = 100;",
+      "int highest = -100;",
+      "",
+      "void setup() {",
+      "  lcd.init();",
+      "  lcd.backlight();",
+      "  lcd.print(\"Measuring...\");",
+      "  sensor.begin();",
+      "}",
+      "",
+      "void loop() {",
+      "  delay(2000);",
+      "  float warm = sensor.readTemperature();",
+      "  float humid = sensor.readHumidity();",
+      "  if (isnan(warm) || isnan(humid)) return;",
+      "",
+      "  int now = round(warm);",
+      "  lowest = min(lowest, now);",
+      "  highest = max(highest, now);",
+      "",
+      "  lcd.clear();",
+      "  lcd.print(now);",
+      "  lcd.print(\" C   \");",
+      "  lcd.print((int)round(humid));",
+      "  lcd.print(\"% humid\");",
+      "  lcd.setCursor(0, 1);",
+      "  lcd.print(\"Low \");",
+      "  lcd.print(lowest);",
+      "  lcd.print(\"  High \");",
+      "  lcd.print(highest);",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Room weather station",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "ARDUINO-NANO" },
+      { "ref": "U2", "kind": "ic", "part": "DHT11", "labels": "plus-out-minus" },
+      { "ref": "U3", "kind": "ic", "part": "LCD1602-I2C" }
+    ],
+    "nets": [
+      { "name": "5V", "pins": ["U1.5V", "U2.+", "U3.VCC"] },
+      { "name": "DATA", "pins": ["U1.D2", "U2.out"] },
+      { "name": "SDA", "pins": ["U1.A4", "U3.SDA"] },
+      { "name": "SCL", "pins": ["U1.A5", "U3.SCL"] },
+      { "name": "GND", "pins": ["U1.GND", "U2.-", "U3.GND"] }
+    ]
+  }
+}

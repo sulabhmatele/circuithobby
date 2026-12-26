@@ -15,7 +15,7 @@
     ],
     "parts": [
       { "ref": "R1", "kind": "photoresistor" },
-      { "ref": "R2", "kind": "resistor", "value": "4.7k" },
+      { "ref": "R2", "kind": "resistor", "value": "5.1k" },
       { "ref": "R3", "kind": "resistor", "value": "10k" },
       { "ref": "Q1", "kind": "ic", "part": "PN2222A" },
       { "ref": "BZ1", "kind": "ic", "part": "AI-1223-TWT-5V-2-R" }

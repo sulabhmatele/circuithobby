@@ -1,7 +1,7 @@
 {
   "name": "Is the internet down?",
   "about": "Green while the internet works, red when it does not. One look tells you if it is the internet or your computer.",
-  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W"],
   "notes": [
     "It asks two well-known addresses every 10 seconds. If either answers, the light is green."
   ],

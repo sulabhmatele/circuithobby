@@ -4,7 +4,7 @@
 
 How it works: Start (a ready project for the parts someone has, a description in words, a drawing, a photo of a schematic, or an LTspice .asc, KiCad .kicad_sch or SPICE netlist file), Check (common mistakes that burn parts or leave a circuit dead), Build (every leg gets a hole, the parts go in one by one in 3D, and a checklist comes before the power goes on). Only photos and descriptions use AI (Claude, or the visitor's own key from OpenRouter, Google Gemini, OpenAI, Anthropic or another provider, kept in their browser); everything else runs in the browser without it.
 
-It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice. It wires the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano and two ESP32 boards. It uses breadboards with 830 or 400 holes.
+It knows 473 parts, from resistors and 555 timers to logic chips, op-amps and MOSFETs, with every pin taken from the maker's datasheet and read at least twice, and 36 modules of starter kits, such as distance sensors, servos and small screens. It wires the Raspberry Pi 2, 3B, 4B, 5, Zero 2 W and Pico, the Jetson Orin Nano developer kit, the Arduino Uno and Nano two ESP32 boards and the NodeMCU ESP8266. It uses breadboards with 830 or 400 holes.
 
 ## Pages
 
@@ -14,6 +14,8 @@ It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MO
 - [Hello LED](/examples/hello-led): an LED and a resistor, step by step on a breadboard
 - [Pocket organ](/examples/pocket-organ): four buttons, a 555 timer and a speaker that play a tune, step by step
 - [Is my tea ready?](/examples/is-my-tea-ready): an Arduino, a temperature sensor and three LEDs, step by step
+- [Parking helper](/examples/parking-helper): an Arduino, a distance sensor, three LEDs and a buzzer, step by step
+- [Wildlife camera](/examples/wildlife-camera): a Raspberry Pi, a camera and a motion sensor, step by step
 - [Umbrella light](/examples/umbrella-light): a Raspberry Pi that shows if it will rain today, step by step
 
 ## Source

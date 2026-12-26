@@ -1,7 +1,7 @@
 {
   "name": "Raspberry Pi reaction game",
   "about": "The LED goes out after a while. Who presses first wins.",
-  "boards": ["RPI-3B", "RPI-4B", "RPI-5"],
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W"],
   "program": {
     "language": "Python",
     "code": [
