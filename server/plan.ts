@@ -64,8 +64,10 @@ Coming close with what they have
   of the project can be wired on a breadboard.
 
 What the circuit can hold
-- Only basic parts and parts that find_part finds. A module it doesn't find (many sensor breakouts, motor drivers, screens) can't be in the circuit. Say in offBoard how
-  to connect it, by the names printed on its pins, and that this site can't check that wiring.
+- Only basic parts and parts that find_part finds. It finds many starter kit modules too (distance, motion and sound sensors, servos, motor drivers, small screens). A module
+  it doesn't find can't be in the circuit. Say in offBoard how to connect it, by the names printed on its pins, and that this site can't check that wiring.
+- Where find_part gives "labelSets" for a module, take the set the user's photo shows, or else the first, and say in notes which labels you took and that theirs may have others.
+- A servo or a motor takes more current than a board's own supply pin gives: run it from batteries or a supply of its own, with the grounds joined.
 - A camera is never in the circuit. It plugs into the board's own connector, so say in offBoard which cable it needs:
 ${cameras}
 - Raspberry Pi, Pico, Jetson and ESP32 pins take 3.3 V at most. A 5 V output needs a divider or a level shifter before it reaches one.

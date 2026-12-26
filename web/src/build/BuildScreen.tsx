@@ -361,7 +361,7 @@ function BuildBoard({ circuit, about, program, placement, count, wires, onWires,
   return (
     <main className="main build" data-diagram={diagram ? '' : undefined}>
       <section className="panel scene-panel" aria-label="Breadboard">
-        <SceneView placement={placement} steps={steps} index={shown} view={view} pointed={steps[shown].finish && pointed?.step} onPicked={unpoint} rails={rails} lettering={lettering} under={under} passing={running} shot={shot} />
+        <SceneView placement={placement} steps={steps} index={shown} view={view} pointed={steps[shown].finish && pointed} onPicked={unpoint} rails={rails} lettering={lettering} under={under} passing={running} shot={shot} />
         <ShareButton circuit={circuit} />
         <div className="stage-tools">
           <button onClick={() => onEditing(true)}>

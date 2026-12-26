@@ -422,7 +422,7 @@ function partModel(p: Part, e: CatalogEntry, out: Outside): Model | undefined {
       const [input, output, ground] = [nameOf('supply'), nameOf('output'), e.pins.find((x) => x.type === 'ground' || /^ADJ/.test(x.name))?.name];
       const volts = e.outputVolts ?? (/^LM317/.test(e.id) ? 1.25 : undefined);
       if (!input || !output || !ground || volts === undefined || volts <= 0) return undefined;
-      const spare = e.outputVolts !== undefined && e.limits?.supplyVolts ? Math.max(0.2, e.limits.supplyVolts.min - volts) : 2;
+      const spare = e.outputVolts !== undefined && e.limits?.supplyVolts?.min !== undefined ? Math.max(0.2, e.limits.supplyVolts.min - volts) : 2;
       return {
         passes: [[input, output, ground]],
         build: (leg) => [
