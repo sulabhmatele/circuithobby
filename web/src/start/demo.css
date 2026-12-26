@@ -73,3 +73,26 @@
   .demo-stage, .demo-ai, .demo-mark { animation: none !important; }
   .demo-have li, .demo-list li { transition: none; }
 }
+
+/* The free sketch, for someone without a key. */
+.taste { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 20px; background: var(--card); box-shadow: 0 1px 0 var(--line); }
+.taste h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.home .taste p { max-width: none; margin: 0; font-size: 16px; }
+.taste form { display: flex; gap: 8px; }
+.taste input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 12px; background: var(--bg); color: var(--text); font: 400 16px var(--sans); }
+.taste input:focus { border-color: var(--accent); outline: 0; background: var(--card); }
+.taste form .btn { flex: none; min-width: 84px; min-height: 48px; border-radius: 12px; font-weight: 700; }
+.taste form .btn:disabled { color: var(--text-2); opacity: 0.8; }
+.taste-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.taste-ideas button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: none; color: var(--text); font-size: 14px; text-align: left; }
+.taste-ideas button:hover { border-color: var(--accent); color: var(--accent-text); }
+.taste-answer { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); animation: demo-in 0.4s; overflow-wrap: anywhere; }
+.taste-answer h3 { margin: 0; font-family: var(--head); font-size: 20px; }
+.home .taste-answer p { color: var(--text); }
+.taste-answer ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.taste-answer li { padding: 5px 12px; border-radius: 999px; background: var(--card); font-size: 14.5px; font-weight: 600; }
+.home .taste-answer .taste-care, .home .taste .taste-small { font-size: 14px; color: var(--text-2); }
+.taste-next { display: grid; gap: 8px; }
+.taste-next .btn { width: 100%; height: auto; padding: 8px 14px; min-height: 48px; border-radius: 12px; font-size: 16px; font-weight: 700; }
+.home .taste .taste-error { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .taste-answer { animation: none; } }

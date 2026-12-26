@@ -24,6 +24,8 @@ const SERVER_EVENTS = [
   'closer',
   // A project described, to get a circuit for it.
   'plan',
+  // An idea sketched by the free AI (taste.ts).
+  'taste',
   // A circuit shared, posted, opened from its short link, said to work, reported.
   'share',
   'post',

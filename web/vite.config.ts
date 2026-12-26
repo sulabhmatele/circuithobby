@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { catalogInBuild } from '../server/catalog-files.ts';
+import { readyInBuild } from '../server/taste-files.ts';
 import { linksInDev, mcpInDev, readerInDev } from '../server/dev.ts';
 import { REPO } from './src/repo.ts';
 
@@ -41,7 +42,7 @@ async function stars(): Promise<number | null> {
 }
 
 export default defineConfig(async () => ({
-  plugins: [react(), readerInDev(), mcpInDev(), linksInDev(), catalogInBuild()],
+  plugins: [react(), readerInDev(), mcpInDev(), linksInDev(), catalogInBuild(), readyInBuild()],
   define: { __GITHUB_STARS__: JSON.stringify(await stars()) },
   server: {
     port: 5173,
