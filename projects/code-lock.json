@@ -1,0 +1,75 @@
+{
+  "name": "Secret code lock",
+  "about": "Press the three buttons in the secret order. Green means open, red means wrong.",
+  "boards": ["ARDUINO-UNO", "ARDUINO-NANO"],
+  "notes": [
+    "Change the numbers after CODE to choose your own code. Button 1 is on pin 2, button 2 on pin 3 and button 3 on pin 4."
+  ],
+  "program": {
+    "language": "Arduino",
+    "code": [
+      "const int BUTTONS[] = {2, 3, 4};",
+      "const int GREEN = 8;",
+      "const int RED = 9;",
+      "const int CODE[] = {1, 3, 2, 1};",
+      "const int LENGTH = sizeof(CODE) / sizeof(CODE[0]);",
+      "",
+      "int entered = 0;",
+      "bool right = true;",
+      "",
+      "void setup() {",
+      "  for (int i = 0; i < 3; i++) pinMode(BUTTONS[i], INPUT_PULLUP);",
+      "  pinMode(GREEN, OUTPUT);",
+      "  pinMode(RED, OUTPUT);",
+      "}",
+      "",
+      "void show(int led) {",
+      "  digitalWrite(led, HIGH);",
+      "  delay(2000);",
+      "  digitalWrite(led, LOW);",
+      "}",
+      "",
+      "void loop() {",
+      "  for (int i = 0; i < 3; i++) {",
+      "    if (digitalRead(BUTTONS[i]) == LOW) {",
+      "      if (CODE[entered] != i + 1) right = false;",
+      "      entered++;",
+      "      delay(30);",
+      "      while (digitalRead(BUTTONS[i]) == LOW) {}",
+      "      delay(30);",
+      "    }",
+      "    if (entered == LENGTH) {",
+      "      show(right ? GREEN : RED);",
+      "      entered = 0;",
+      "      right = true;",
+      "    }",
+      "  }",
+      "}"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Secret code lock",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "ARDUINO-UNO" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "S2", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "S3", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "green" },
+      { "ref": "D2", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "B1", "pins": ["U1.D2", "S1.1"] },
+      { "name": "B2", "pins": ["U1.D3", "S2.1"] },
+      { "name": "B3", "pins": ["U1.D4", "S3.1"] },
+      { "name": "P1", "pins": ["U1.D8", "R1.1"] },
+      { "name": "L1", "pins": ["R1.2", "D1.A"] },
+      { "name": "P2", "pins": ["U1.D9", "R2.1"] },
+      { "name": "L2", "pins": ["R2.2", "D2.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "S2.3", "S3.3", "D1.K", "D2.K"] }
+    ]
+  }
+}

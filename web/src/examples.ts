@@ -1,10 +1,7 @@
-// The ready circuits on the start page, easiest first, by their file in fixtures/circuits. Each also
-// has a page of its own (web/build-pages.ts).
+// The ready circuit that comes first, by its file in fixtures/circuits. It has a page of its own, as every
+// project in projects/ has (web/build-pages.ts).
 export const EXAMPLES: { name: string; file: string }[] = [
-  { name: 'First light', file: 'first-light' },
-  { name: 'LED blinker', file: 'ne555-blinker' },
-  { name: 'Two-LED flasher', file: 'two-led-flasher' },
-  { name: 'Arduino blink', file: 'arduino-blink' },
+  { name: 'Hello LED', file: 'first-light' },
 ];
 
 // Circuits with one mistake each, by their file in fixtures/mistakes: linked from the schematic

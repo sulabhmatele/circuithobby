@@ -1,0 +1,50 @@
+{
+  "name": "Light chaser",
+  "about": "A dot of light runs along six LEDs, over and over. Turn the knob to change its speed. Two chips do it, with no program.",
+  "notes": [
+    "Four AA batteries in a holder give 6 V.",
+    "Only one LED is lit at a time, so they share one resistor."
+  ],
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Light chaser",
+    "supplies": [
+      { "net": "VCC", "volts": 6 },
+      { "net": "GND", "volts": 0 }
+    ],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "NE555P" },
+      { "ref": "U2", "kind": "ic", "part": "CD4017BE" },
+      { "ref": "R1", "kind": "resistor", "value": "4.7k" },
+      { "ref": "RV1", "kind": "ic", "part": "3296W", "value": "100k" },
+      { "ref": "R3", "kind": "resistor", "value": "10k" },
+      { "ref": "C1", "kind": "capacitor-polarized", "value": "4.7u" },
+      { "ref": "C2", "kind": "capacitor", "value": "10n" },
+      { "ref": "C3", "kind": "capacitor", "value": "100n" },
+      { "ref": "R2", "kind": "resistor", "value": "330" },
+      { "ref": "D1", "kind": "led", "value": "red" },
+      { "ref": "D2", "kind": "led", "value": "red" },
+      { "ref": "D3", "kind": "led", "value": "yellow" },
+      { "ref": "D4", "kind": "led", "value": "yellow" },
+      { "ref": "D5", "kind": "led", "value": "green" },
+      { "ref": "D6", "kind": "led", "value": "green" }
+    ],
+    "nets": [
+      { "name": "VCC", "pins": ["U1.VCC", "U1.RESET", "R1.1", "U2.VDD", "C3.1"] },
+      { "name": "DISCH", "pins": ["R1.2", "U1.DISCH", "R3.1"] },
+      { "name": "KNOB", "pins": ["R3.2", "RV1.1"] },
+      { "name": "TIMING", "pins": ["RV1.W", "RV1.3", "U1.THRES", "U1.TRIG", "C1.+"] },
+      { "name": "CONT", "pins": ["U1.CONT", "C2.1"] },
+      { "name": "CLOCK", "pins": ["U1.OUT", "U2.CLOCK"] },
+      { "name": "Q0", "pins": ["U2.Q0", "D1.A"] },
+      { "name": "Q1", "pins": ["U2.Q1", "D2.A"] },
+      { "name": "Q2", "pins": ["U2.Q2", "D3.A"] },
+      { "name": "Q3", "pins": ["U2.Q3", "D4.A"] },
+      { "name": "Q4", "pins": ["U2.Q4", "D5.A"] },
+      { "name": "Q5", "pins": ["U2.Q5", "D6.A"] },
+      { "name": "BACK", "pins": ["U2.Q6", "U2.RESET"] },
+      { "name": "LEDS", "pins": ["D1.K", "D2.K", "D3.K", "D4.K", "D5.K", "D6.K", "R2.1"] },
+      { "name": "GND", "pins": ["U1.GND", "U2.VSS", "U2.CLOCK INHIBIT", "C1.-", "C2.2", "C3.2", "R2.2"] }
+    ]
+  }
+}

@@ -12,7 +12,7 @@
 Describe a gadget in your own words. You get a shopping list, then a 3D guide that shows where every part and wire
 goes, with the circuit diagram beside it.
 
-<img src="docs/start.png" width="960" alt="The start page: a box to say what you want to make, and ready projects under it">
+<img src="docs/start.png" width="960" alt="The start page: connect an AI, then say what you want to make, beside an example of how it helps">
 
 Free, no account · open source · made by [Sulabh](https://github.com/sulabhmatele), based on
 [CircuitPlan](https://github.com/boraiks/circuitplan.com) by boraiks
@@ -96,7 +96,7 @@ measured it again.
 AI is used for reading photos, for planning a project from your words, for ideas, and
 for looking into a fault when you ask it. Everything below works without it: no key, no account, all in your browser.
 
-- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 18
+- **Ready projects.** Tick the parts you have and see what you can make, and what is missing for the rest: 21
   circuits for the Raspberry Pi 3B, 4B, 5 and Pico, the Jetson Orin Nano, Arduino, or no board at all, most with a
   program. They are in [`projects/`](projects/), and every one passes the checks. None has been tried on a real
   board yet.

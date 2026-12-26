@@ -1,0 +1,33 @@
+{
+  "name": "Goodnight light",
+  "about": "Press the button and the light stays on for a few minutes, then fades out by itself. A capacitor does the counting, so it needs no program.",
+  "notes": [
+    "Hold the button for a second or two, so that C1 fills up.",
+    "A bigger R2 or C1 keeps the light on longer, a smaller one shorter. Capacitors vary, so time yours."
+  ],
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Goodnight light",
+    "supplies": [
+      { "net": "VCC", "volts": 9 },
+      { "net": "GND", "volts": 0 }
+    ],
+    "parts": [
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "1k" },
+      { "ref": "C1", "kind": "capacitor-polarized", "value": "470u" },
+      { "ref": "R2", "kind": "resistor", "value": "220k" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R3", "kind": "resistor", "value": "470" },
+      { "ref": "D1", "kind": "led", "value": "white" }
+    ],
+    "nets": [
+      { "name": "VCC", "pins": ["S1.1", "R3.1"] },
+      { "name": "PRESS", "pins": ["S1.3", "R1.1"] },
+      { "name": "GATE", "pins": ["R1.2", "C1.+", "R2.1", "Q1.G"] },
+      { "name": "LED", "pins": ["R3.2", "D1.A"] },
+      { "name": "DRAIN", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GND", "pins": ["C1.-", "R2.2", "Q1.S"] }
+    ]
+  }
+}

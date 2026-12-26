@@ -11,10 +11,10 @@ It knows 470 parts, from resistors and 555 timers to logic chips, op-amps and MO
 - [CircuitHobbyHub](/): the app
 - [About CircuitHobbyHub](/about): what it does, its limits, privacy and common questions
 - [Parts](/parts): every part it knows, each on a page of its own with its pins, from the maker's datasheet
-- [First light](/examples/first-light): an LED and a resistor, step by step on a breadboard
-- [LED blinker](/examples/led-blinker): a 555 timer that blinks an LED, step by step
-- [Two-LED flasher](/examples/two-led-flasher): a 555 timer that flashes two LEDs in turn, step by step
-- [Arduino blink](/examples/arduino-blink): an Arduino Uno and an LED, step by step
+- [Hello LED](/examples/hello-led): an LED and a resistor, step by step on a breadboard
+- [Pocket organ](/examples/pocket-organ): four buttons, a 555 timer and a speaker that play a tune, step by step
+- [Is my tea ready?](/examples/is-my-tea-ready): an Arduino, a temperature sensor and three LEDs, step by step
+- [Umbrella light](/examples/umbrella-light): a Raspberry Pi that shows if it will rain today, step by step
 
 ## Source
 
