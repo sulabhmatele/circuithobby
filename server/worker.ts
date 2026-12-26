@@ -1,5 +1,5 @@
-// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, short
-// links at /api/links and /s/, the MCP server for AI clients at /mcp, and the day's counts of what is
+// The site on Cloudflare: the built pages, the reader at /api/read, the helper at /api/plan, the free
+// sketch at /api/taste, short links at /api/links and /s/, the MCP server for AI clients at /mcp, and the day's counts of what is
 // used at /api/usage (usage.ts). The app's own files are answered here too, so that only one that was
 // found is kept by browsers (assets.ts).
 //
@@ -18,6 +18,8 @@ import { handleMcp, MCP_CAPS } from './mcp.ts';
 import { handlePlan } from './plan.ts';
 import type { PlanEnv } from './plan.ts';
 import { fromHere, handleRead } from './read.ts';
+import { handleTaste, READY_FILE, TASTE_CAPS } from './taste.ts';
+import type { CloudflareAi, Ready } from './taste.ts';
 import { CATALOG_FILE, libraryFrom } from './tools.ts';
 import type { CatalogFiles, Library } from './tools.ts';
 import { count, countryOf, eventsOf, handleUsage, USAGE_CAPS } from './usage.ts';
@@ -34,6 +36,8 @@ interface Env extends PlanEnv {
     };
   };
   HEAVY: { getByName(name: string): { fetch(request: Request): Promise<Response> } };
+  // Cloudflare's own models, for a sketch without a key. Without it there are none.
+  AI?: CloudflareAi;
   // Without it, the site shares long links only.
   LINKS?: Database;
 }
@@ -70,6 +74,19 @@ function libraryOf(env: Env, url: string): Promise<Library> {
     library.catch(() => (library = undefined));
   }
   return library;
+}
+
+// The ready projects, for the free sketch, kept in the same way.
+let ready: Promise<Ready[]> | undefined;
+function readyOf(env: Env, url: string): Promise<Ready[]> {
+  if (!ready) {
+    ready = env.ASSETS.fetch(new Request(new URL(`/${READY_FILE}`, url))).then((r) => {
+      if (!r.ok) throw new Error(`The file of ready projects answered ${r.status}`);
+      return r.json() as Promise<Ready[]>;
+    });
+    ready.catch(() => (ready = undefined));
+  }
+  return ready;
 }
 
 // What was spent in one day. It is all in one place, so two reads at once can't both take the last of it.
@@ -153,7 +170,7 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
     if (opened.headers.get('location') !== '/#/c/') used('open');
     return opened;
   }
-  if (!['/api/read', '/api/plan', '/api/help', '/api/links', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
+  if (!['/api/read', '/api/plan', '/api/help', '/api/taste', '/api/links', '/api/usage', '/mcp'].includes(pathname)) return env.ASSETS.fetch(request);
   // No count, no read: when the counts can't be reached, nothing is spent.
   const networkName = async () => {
     const address = request.headers.get('cf-connecting-ip');
@@ -195,6 +212,19 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
       }),
     );
   }
+  if (pathname === '/api/taste') {
+    const counts = `taste ${day}`;
+    return handleTaste(request, {
+      ai: env.AI,
+      ready: () => readyOf(env, request.url),
+      take: (neurons) => takeAndCount('taste', counts, TASTE_CAPS, neurons),
+      giveBack: async (neurons) => {
+        const network = await networkName();
+        if (network) await env.READS.getByName(counts).giveBack(network, neurons);
+      },
+      log: (line) => console.log(line),
+    });
+  }
   if (pathname === '/api/help') {
     return handleHelp(request, {
       library: () => libraryOf(env, request.url),
@@ -211,6 +241,7 @@ async function serve(request: Request, env: Env, ctx: Context, country: string):
     });
   }
   return handleRead(request, env, {
+    taste: !!env.AI,
     // The first look is one photo read; the closer look is the costly one.
     take: async (look) => {
       const taken = await take(day, capsFrom(env), PRICE[look]);

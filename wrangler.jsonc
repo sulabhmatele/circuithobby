@@ -38,6 +38,10 @@
     "Reads": { "type": "durable-object", "storage": "sqlite" },
     "Heavy": { "type": "durable-object", "storage": "sqlite" }
   },
+  // Cloudflare's own AI models, for the free sketch on the start page (server/taste.ts). The free plan includes
+  // 10,000 neurons a day and then refuses; the site stops itself well before. On a paid plan, more than that
+  // is billed. Take this line out to turn the sketch off. A trial copy has none: it would use the same share.
+  "ai": { "binding": "AI" },
   // Shared links and the community page. Cloudflare makes the database itself the first time the site is
   // deployed, and later deploys find it again: no id is needed here.
   "d1_databases": [{ "binding": "LINKS", "database_name": "circuithobbyhub-links" }],
