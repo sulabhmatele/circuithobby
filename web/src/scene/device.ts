@@ -49,7 +49,7 @@ export const DEVICE_HEIGHT: Record<DevicePackage, { bottom: number; top: number 
 const NANO_PRINT: Record<string, string> = { D1: 'TX1', D0: 'RX0', RESET2: 'RESET', GND2: 'GND', '5V': '+5V', '3V3': '+3V3' };
 
 // The Pico's board and the gold of its pads.
-const PICO_GREEN = '#0b5a3c';
+const PICO_GREEN = '#1a8a5d';
 const PICO_GOLD = '#f0c65a';
 
 const tube = (kit: ModelKit, points: THREE.Vector3[], material: THREE.Material) => wire(kit, points, material, { radius: 0.075, bend: 0.3 });
@@ -324,13 +324,13 @@ function drawDevice(
       const top = lift + thick;
       const [left, back] = [x - len / 2, z - depth / 2];
       const px = 100;
-      const board = kit.mat(0x05505a, { roughness: 0.55 });
+      const board = kit.mat(0x0c6470, { roughness: 0.55 });
       const tex = kit.canvasTexture(
         len * px,
         Math.round(depth * px),
         (ctx, ink) => {
         const at = (col: number, rz: number) => [(col - left) * px, (rz - back) * px] as const;
-        ctx.fillStyle = ink('#07626d');
+        ctx.fillStyle = ink('#128a96');
         ctx.fillRect(0, 0, len * px, depth * px);
         // Mounting holes in the corners, in line with the pins.
         for (const hx of [left + 0.5, left + len - 0.5]) {
