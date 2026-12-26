@@ -474,7 +474,9 @@ export function supplyCapacitors(circuit: Circuit, catalog: Catalog): Map<string
 // breadboard, for motors, the board's own 5 V has a rail too: a robot's sensors and servo all go there.
 // `crowded`: that strip had no hole left for all that goes there, as with several modules on the 3.3 V of an
 // ESP32 next to one on its 5 V. Then the supply with the most on it, of those a board gives, has the bottom rail.
-function assignRails(circuit: Circuit, fed: Map<string, string>, groundAside: boolean, crowded = false): { rails: Record<RailName, string | null>; supplies: SupplyLead[] } {
+function assignRails(circuit: Circuit, catalog: Catalog, fed: Map<string, string>, groundAside: boolean, crowded = false): { rails: Record<RailName, string | null>; supplies: SupplyLead[] } {
+  const breakout = circuit.parts.find((p) => p.part && catalog.entry(p.part)?.package.type === 'BREAKOUT40');
+  if (breakout) return breakoutRails(circuit, catalog.entry(breakout.part!)!, breakout.ref, fed);
   const battery = (net: string) => circuit.parts.some((p) => p.kind === 'battery' && p.ref === fed.get(net));
   const pos = circuit.supplies
     .filter((s) => s.volts > 0)
@@ -509,6 +511,28 @@ function assignRails(circuit: Circuit, fed: Map<string, string>, groundAside: bo
   // then joined to it on the rail.
   const ground = !g ? [] : [others.some((l) => !l.by) ? { net: g.net, volts: 0, rail: 'top-' as const } : lead(g, 'top-')];
   return { rails, supplies: [...others.slice(0, p ? 1 : 0), ...ground, ...others.slice(p ? 1 : 0)] };
+}
+
+// A Raspberry Pi's breakout board has a pin in each rail: 5 V in the red one at the far side, 3.3 V in the
+// red one at the near side and ground in both blue ones, whatever the circuit needs. So those rails are
+// for that and nothing else: one the circuit has no use for stays empty, and another supply has no place.
+function breakoutRails(circuit: Circuit, entry: CatalogEntry, ref: string, fed: Map<string, string>): { rails: Record<RailName, string | null>; supplies: SupplyLead[] } {
+  const other = circuit.supplies.find((s) => fed.get(s.net) !== ref);
+  if (other) {
+    throw new PlacementError('UNSUPPORTED_SUPPLIES', `The breakout board puts 5 V on one red rail and 3.3 V on the other, so there is no rail left for the ${other.volts} V supply. Use the Raspberry Pi's own header instead.`);
+  }
+  const rails: Record<RailName, string | null> = { 'top+': null, 'top-': null, 'bottom+': null, 'bottom-': null };
+  const leads: SupplyLead[] = [];
+  for (const s of circuit.supplies) {
+    const on: RailName[] = s.volts === 0 ? ['top-', 'bottom-'] : s.volts === 5 ? ['top+'] : ['bottom+'];
+    const pin = entry.pins.find((p) => circuit.nets.find((n) => n.name === s.net)?.pins.includes(`${ref}.${p.name}`));
+    if (!pin || (pin.type === 'ground' ? 0 : pin.volts) !== s.volts || on.some((r) => rails[r] !== null)) {
+      throw new PlacementError('UNSUPPORTED_SUPPLIES', "The breakout board's rails carry 5 V, 3.3 V and ground, one wire each. Change the circuit so it needs no more than that.");
+    }
+    for (const r of on) rails[r] = s.net;
+    leads.push({ net: s.net, volts: s.volts, rail: on[0], by: ref });
+  }
+  return { rails, supplies: leads };
 }
 
 class BoardState {
@@ -819,7 +843,7 @@ function givenBy(table: Table, catalog: Catalog, board: BoardProfile, crowded = 
     }
   }
 
-  const { rails, supplies } = assignRails(circuit, fed, table.circuit.supplies.some((s) => s.volts === 0) && !circuit.supplies.some((s) => s.volts === 0), crowded);
+  const { rails, supplies } = assignRails(circuit, catalog, fed, table.circuit.supplies.some((s) => s.volts === 0) && !circuit.supplies.some((s) => s.volts === 0), crowded);
 
   // 1b. A board too big for the breadboard, on the table to its left. There is room for one.
   const besides = circuit.parts.filter((p) => p.kind === 'ic' && isBoard(catalog.entry(p.part!)!.package.type));
@@ -941,6 +965,36 @@ function arrange(circuit: Circuit, catalog: Catalog, board: BoardProfile, strate
   return { chips: placed, passives };
 }
 
+// Three or more lights that only differ in the pin each is lit from: every one has its own resistor on
+// the same leg, and the other leg on a wire they share. By name, with where they are in the list of
+// parts, and which leg of the resistor goes to the pin.
+interface RowLight {
+  light: number;
+  resistor: number;
+  far: 0 | 1;
+}
+function lightRows(circuit: Circuit, passives: Part[], netOfPin: ReadonlyMap<string, string>): RowLight[][] {
+  const pinsOn = new Map(circuit.nets.map((n) => [n.name, n.pins]));
+  const at = new Map(passives.map((p, i) => [p.ref, i]));
+  const rows = new Map<string, RowLight[]>();
+  for (const light of passives.filter((p) => p.kind === 'led').sort((a, b) => compareRefs(a.ref, b.ref))) {
+    for (const [leg, other] of [['A', 'K'], ['K', 'A']]) {
+      const between = pinsOn.get(netOfPin.get(`${light.ref}.${leg}`) ?? '') ?? [];
+      const end = between.length === 2 ? between.find((p) => !p.startsWith(`${light.ref}.`)) : undefined;
+      const [ref, pin] = end?.split('.') ?? [];
+      const resistor = at.get(ref);
+      if (resistor === undefined || passives[resistor].kind !== 'resistor') continue;
+      const drive = netOfPin.get(`${ref}.${pin === '1' ? '2' : '1'}`);
+      const shared = netOfPin.get(`${light.ref}.${other}`);
+      if (!drive || !shared || pinsOn.get(drive)?.length !== 2) continue;
+      const key = `${leg} ${shared}`;
+      rows.set(key, [...(rows.get(key) ?? []), { light: at.get(light.ref)!, resistor, far: pin === '1' ? 1 : 0 }]);
+      break;
+    }
+  }
+  return [...rows.values()].filter((r) => r.length >= 3);
+}
+
 // How a layout is wired with flat wires. Most: a board no tidier than this is not wanted, so its wires
 // are given up on once they come to as much. Goes: how often they are begun again. Pins first: the
 // ways from every capacitor across a chip's supply to its pins are laid before all else, not only
@@ -978,6 +1032,8 @@ function placeWith(circuit: Circuit, catalog: Catalog, board: BoardProfile, give
     });
     ics.push({ ref: chip.ref, part: entry.id, package: pack, ...(chip.value ? { value: chip.value } : {}), startCol, pins });
     for (const h of coveredHoles(pack, startCol)) if (inBounds(board, h)) state.covered.add(pointKey(h));
+    // The arms of a breakout board lie over the first holes of the rails, its own pins in them.
+    if (pack.type === 'BREAKOUT40') for (const rail of RAILS) for (let c = 1; c <= board.railStart + 1; c++) state.covered.add(pointKey(railHole(rail, c)));
     const body = packageBody(pack, startCol);
     state.bodies.push(body);
     if (!isChip(pack)) state.partBodies.push(body);
@@ -1308,6 +1364,28 @@ function placeWith(circuit: Circuit, catalog: Catalog, board: BoardProfile, give
       }
     });
     if (!moved) break;
+  }
+
+  // Lights in a row stand in the order of their names, left to right: a clock or a scale made of them
+  // is read that way. Each trades places with its resistor, which costs nothing but wire. One whose
+  // resistor stands right at a pin of a chip stays, and so do the others with it.
+  for (const row of lightRows(circuit, passives, netOfPin)) {
+    const all = row.flatMap((l) => [l.light, l.resistor]);
+    const atPin = row.some((l) => {
+      const far = spots[l.resistor].legs[l.far];
+      return ics.some((ic) => ic.pins.some((p) => p.hole && stripKey(p.hole) === stripKey(far)));
+    });
+    const same = (i: number, j: number) => mountOf(passives[i]).style === mountOf(passives[j]).style;
+    if (atPin || !row.every((l) => same(l.light, row[0].light) && same(l.resistor, row[0].resistor))) continue;
+    const places = row
+      .map((l) => ({ light: spots[l.light], resistor: spots[l.resistor], far: l.far }))
+      .sort((a, b) => a.light.legs[0].col - b.light.legs[0].col || a.light.legs[0].row.localeCompare(b.light.legs[0].row));
+    all.forEach(lift);
+    row.forEach((l, k) => {
+      put(l.light, places[k].light);
+      const to = places[k].resistor;
+      put(l.resistor, places[k].far === l.far ? to : { ...to, legs: [...to.legs].reverse() });
+    });
   }
 
   passives.forEach((part, i) => {

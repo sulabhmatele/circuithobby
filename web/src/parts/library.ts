@@ -114,7 +114,7 @@ const legName = (e: CatalogEntry, name: string): string => {
   return e.family === 'display' ? (name === 'COM2' ? 'COM' : name) : (LEG_NAME[name] ?? name);
 };
 // An ESP32 board prints its own names beside its pins: TX for GPIO1, 23 for GPIO23, D2 for GPIO2.
-type PrintedBoard = Exclude<BoardPackage, 'UNO' | 'HAT40'>;
+type PrintedBoard = Exclude<BoardPackage, 'UNO' | 'MEGA' | 'MICROBIT' | 'HAT40'>;
 const printedBoard = (e: CatalogEntry): PrintedBoard | undefined =>
   isBoard(e.package.type) && malePins(e.package.type) && !headerOnly(e.package.type) ? (e.package.type as PrintedBoard) : undefined;
 // What an ESP32 board's pins are for, from the header tables in Espressif's ESP32-DevKitC V4 user
@@ -188,19 +188,43 @@ const headerWords = (e: CatalogEntry, p: CatalogPin): string => {
   if (pulled) return `${pulled}, held at 3.3 V by a resistor on the board`;
   return `A pin you program, in or out, 3.3 V${(e.limits?.outputMilliamps ?? 1) < 0.1 ? ', almost no current' : ''}`;
 };
+// What an Arduino Mega has where it differs from an Uno: more serial ports, and I2C on pins of its own.
+const MEGA_WORDS: Record<string, string> = {
+  SDA: 'The same pin as D20, for I2C data',
+  SCL: 'The same pin as D21, for the I2C clock',
+  D20: 'I2C data (SDA), or a pin you program',
+  D21: 'I2C clock (SCL), or a pin you program',
+  D14: 'Serial 3 out (TX3), or a pin you program',
+  D15: 'Serial 3 in (RX3), or a pin you program',
+  D16: 'Serial 2 out (TX2), or a pin you program',
+  D17: 'Serial 2 in (RX2), or a pin you program',
+  D18: 'Serial 1 out (TX1), or a pin you program',
+  D19: 'Serial 1 in (RX1), or a pin you program',
+  D50: 'SPI in (MISO), or a pin you program',
+  D51: 'SPI out (MOSI), or a pin you program',
+  D52: 'SPI clock (SCK), or a pin you program',
+  D53: 'SPI select (SS), or a pin you program',
+  A6: 'Analog input, or a pin you program',
+  A7: 'Analog input, or a pin you program',
+};
+const microbitWords = (p: CatalogPin): string =>
+  p.type === 'ground' ? TYPE_WORDS.ground : p.volts !== undefined ? '3.3 V out while USB is in' : 'A pin you program, in or out, digital or analog. It also feels a touch';
 const legWords = (e: CatalogEntry, p: CatalogPin): string => {
   const { name, type } = p;
   const board = printedBoard(e);
   if (board) return board === 'NODEMCU' ? nodemcuWords(p) : esp32Words(board, p);
   if (e.package.type === 'PICO') return picoWords(p);
-  if (e.package.type === 'HAT40') return headerWords(e, p);
+  if (e.package.type === 'HAT40' || e.package.type === 'BREAKOUT40') return headerWords(e, p);
+  if (e.package.type === 'MICROBIT') return microbitWords(p);
+  if (e.package.type === 'MEGA' && MEGA_WORDS[name]) return MEGA_WORDS[name];
+  if (p.joined && e.family === 'controller' && !LEG_WORDS.controller![name]) return p.type === 'ground' ? 'Ground, the same as GND' : `The same as ${p.joined}`;
   // Which way the current goes through a transistor.
   if (isThreeLegged(e.family) && 'CDES'.includes(name)) return 'CD'.includes(name) === (e.polarity === 'npn' || e.polarity === 'n') ? FROM : TO;
   if (e.family === 'dipswitch') {
     const [n, last] = [Number(name), e.pins.length];
     return `Switch ${n <= last / 2 ? n : last + 1 - n}: joined to pin ${last + 1 - n} while it is at ON`;
   }
-  if (e.family === 'controller' && !LEG_WORDS.controller![name]) return /^A\d$/.test(name) ? 'Analog input, or a pin you program' : 'A pin you program, in or out';
+  if (e.family === 'controller' && !LEG_WORDS.controller![name]) return /^A\d+$/.test(name) ? 'Analog input, or a pin you program' : 'A pin you program, in or out';
   if (p.pullUp) return 'A switch to ground. Turn on the pull-up in your code';
   if (p.leave) return p.leave === 'jumper' ? 'Its jumper stays on it' : 'Stays empty: use the screw terminal';
   if (p.end === 'column') return 'Three pins for the plug of a servo';

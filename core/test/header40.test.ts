@@ -1,4 +1,4 @@
-// Single-board computers with a 40-pin header: the Raspberry Pi 2B, 3B, 4B, 5 and Zero 2 W and the Jetson Orin Nano.
+// Single-board computers with a 40-pin header: the Raspberry Pi 2B, 3B, 4B, 5 and Zero 2 W and the Jetson Nano and Orin Nano.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -17,7 +17,7 @@ import { loadCatalogEntries } from './helpers.ts';
 
 const catalog = createCatalog(loadCatalogEntries(), { minReviews: 2 });
 const PIS = ['RPI-2B', 'RPI-3B', 'RPI-4B', 'RPI-5', 'RPI-ZERO-2W'];
-const BOARDS = [...PIS, 'JETSON-ORIN-NANO'];
+const BOARDS = [...PIS, 'JETSON-NANO', 'JETSON-ORIN-NANO'];
 
 const circuit = (parts: string[], nets: Record<string, string>, supplies: Record<string, number> = {}): Circuit => ({
   format: CIRCUIT_FORMAT,
@@ -84,7 +84,7 @@ for (const id of PIS) {
 
 test('5 V on a 3.3 V pin is a danger on each of them', () => {
   for (const id of BOARDS) {
-    const pin = id === 'JETSON-ORIN-NANO' ? 'GPIO09' : 'GP17';
+    const pin = id.startsWith('JETSON') ? 'GPIO09' : 'GP17';
     const c = circuit([`U1 ic ${id}`, 'R1 resistor 10k'], { V5: `U1.5V U1.${pin} R1.1`, GND: 'U1.GND R1.2' });
     const found = electricalChecks(c, catalog).filter((r) => r.code === 'BOARD_PIN_VOLTAGE');
     assert.deepEqual(found.map((r) => `${r.severity}: ${r.message}`), [`danger: U1 pin ${pin} takes at most 3.3 V and is on +5 V. Use 3.3 V.`], id);

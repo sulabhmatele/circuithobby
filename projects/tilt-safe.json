@@ -1,0 +1,84 @@
+{
+  "name": "Tilt safe",
+  "about": "A treasure box with a secret move instead of a key: tilt the micro:bit left, right, forward and so on in the right order, and a servo pulls the bolt.",
+  "notes": [
+    "The servo runs from four AA batteries of its own, not from the micro:bit.",
+    "Hold the micro:bit flat, tilt it one way until the arrow shows, then hold it flat again before the next move. Leave its wires long enough for that.",
+    "Change SECRET to your own moves. Button A locks the box again."
+  ],
+  "links": [
+    { "title": "The micro:bit Python editor", "url": "https://python.microbit.org" }
+  ],
+  "program": {
+    "language": "MicroPython",
+    "code": [
+      "from microbit import *",
+      "",
+      "SECRET = [\"left\", \"left\", \"forward\", \"right\"]",
+      "LOCKED = 10  # degrees",
+      "OPEN = 100",
+      "TILT = 500   # 1000 is standing on its edge",
+      "",
+      "ARROWS = {",
+      "    \"left\": Image.ARROW_W,",
+      "    \"right\": Image.ARROW_E,",
+      "    \"forward\": Image.ARROW_N,",
+      "    \"back\": Image.ARROW_S,",
+      "}",
+      "",
+      "def turn(angle):",
+      "    # A servo wants a pulse of 0.5 to 2.4 ms, 50 times a second.",
+      "    pulse = 0.5 + 1.9 * angle / 180",
+      "    pin0.set_analog_period(20)",
+      "    pin0.write_analog(int(pulse / 20 * 1023))",
+      "    sleep(600)",
+      "    pin0.write_analog(0)",
+      "",
+      "def tilted():",
+      "    x, y = accelerometer.get_x(), accelerometer.get_y()",
+      "    if max(abs(x), abs(y)) < TILT:",
+      "        return None",
+      "    if abs(x) > abs(y):",
+      "        return \"right\" if x > 0 else \"left\"",
+      "    return \"back\" if y > 0 else \"forward\"",
+      "",
+      "moves = []",
+      "turn(LOCKED)",
+      "display.show(Image.NO)",
+      "",
+      "while True:",
+      "    if button_a.was_pressed():",
+      "        moves = []",
+      "        turn(LOCKED)",
+      "        display.show(Image.NO)",
+      "",
+      "    move = tilted()",
+      "    if move:",
+      "        display.show(ARROWS[move])",
+      "        moves.append(move)",
+      "        while tilted():",
+      "            sleep(50)",
+      "        display.clear()",
+      "        if moves[-len(SECRET):] == SECRET:",
+      "            moves = []",
+      "            display.show(Image.YES)",
+      "            turn(OPEN)",
+      "    sleep(50)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Tilt safe",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "MICROBIT-V2" },
+      { "ref": "M1", "kind": "ic", "part": "SG90", "labels": "brown-red-orange" },
+      { "ref": "BT1", "kind": "battery", "value": "6V" }
+    ],
+    "nets": [
+      { "name": "PWM", "pins": ["U1.P0", "M1.PWM"] },
+      { "name": "6V", "pins": ["BT1.+", "M1.VCC"] },
+      { "name": "GND", "pins": ["U1.GND", "M1.GND", "BT1.-"] }
+    ]
+  }
+}

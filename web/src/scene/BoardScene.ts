@@ -10,7 +10,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ALL_ROWS, DEFAULT_RAIL_ORDER, FULL_830, pointKey, printedHole, printedRow, railHalf, railY, rowY } from '../../../core/src/board.ts';
 import type { BoardProfile, Hole, Lettering, Point, RailOrder } from '../../../core/src/board.ts';
-import { boxOf, malePins, outlineOf } from '../../../core/src/beside.ts';
+import { boxOf, femaleHeaders, malePins, outlineOf, ringsOn } from '../../../core/src/beside.ts';
 import { BATTERY } from '../../../core/src/table.ts';
 import type { Box } from '../../../core/src/beside.ts';
 import type { LedBehaviour } from '../../../core/src/expect.ts';
@@ -41,7 +41,9 @@ import { buildHeader40 } from './header40.ts';
 import { buildModule, LABELS_ABOVE, moduleLift, moduleTop } from './module.ts';
 import { leadColour, TONE } from './module-colours.ts';
 import { holderCells, plugBody, SERVO_PLUG, servoPlug } from './robotics.ts';
-import { buildUno, UNO_TOP } from './uno.ts';
+import { crocodileClip } from './clip.ts';
+import { buildMicrobit, MICROBIT_TOP } from './microbit.ts';
+import { buildArduino, UNO_TOP } from './uno.ts';
 import { along, BESIDE_Y, END_TOP, endBend, LIMP_RADIUS, onItsSide, TABLE, WIRE_BEND, WIRE_END, WIRE_RADIUS, WIRE_TIP, routesOf, wiresOf } from './wires.ts';
 import type { PinAt, WireRoutes, WireShape } from './wires.ts';
 import { FINISH_MS } from './finish.ts';
@@ -693,7 +695,7 @@ export class BoardScene {
     for (const ic of placement.ics) {
       this.addItem(`ic:${ic.ref}`, { title: ic.ref, sub: ic.part, swatch: '#2b2d30' }, (m) => this.buildIc(ic, m));
     }
-    this.boards = new Set([...placement.beside, ...placement.ics.filter((i) => i.package.type === 'NANO' || i.package.type === 'PICO')].map((b) => `ic:${b.ref}`));
+    this.boards = new Set([...placement.beside, ...placement.ics.filter((i) => ['NANO', 'PICO', 'BREAKOUT40'].includes(i.package.type))].map((b) => `ic:${b.ref}`));
     this.besideBoard = new Map(placement.beside.map((b) => [b.ref, b]));
     this.onColumns = new Set((placement.direct ?? []).filter((d) => d.joins.some((j) => j.to.row)).map((d) => d.joins[0].from.ref));
     for (const b of placement.beside) {
@@ -736,7 +738,7 @@ export class BoardScene {
       placement.beside.map((b) => {
         const { type } = b.package;
         const box = boxOf(b.package, b.lies);
-        const [low, high] = type === 'MODULE' ? [TABLE, TABLE + moduleLift(b.package) + moduleTop(b.package)] : malePins(type) ? [TABLE, TABLE + ESP32_HEADER.seat + END_TOP] : [BESIDE_Y, BESIDE_Y + UNO_TOP];
+        const [low, high] = type === 'MODULE' ? [TABLE, TABLE + moduleLift(b.package) + moduleTop(b.package)] : malePins(type) ? [TABLE, TABLE + ESP32_HEADER.seat + END_TOP] : [BESIDE_Y, BESIDE_Y + (ringsOn(type) ? MICROBIT_TOP : UNO_TOP)];
         const corners = [box.minX, box.maxX].flatMap((x) => [box.minZ, box.maxZ].flatMap((z) => [low, high].map((y) => new THREE.Vector3(x, y, z))));
         return [`ic:${b.ref}`, { box, corners, left: b.lies.side === 'left' }];
       }),
@@ -1444,7 +1446,7 @@ export class BoardScene {
     if (isDevice(pack)) {
       const feet = ic.pins.map((p) => ({ number: p.number, name: p.name, col: p.hole.col, z: rowY(p.hole.row) }));
       return buildDevice(this.kit, { pack, marking: ic.part, value: ic.value, legs: feet }, materials, plainLegs(this.kit, materials), (mesh, leg) => {
-        mesh.userData.tip = { title: pack === 'NANO' || pack === 'PICO' ? `Pin ${leg.number} · ${leg.name}` : `Leg ${leg.name}`, sub: `${ic.ref}, ${ic.part}`, swatch: '#b8bcc2' } satisfies Tip;
+        mesh.userData.tip = { title: pack === 'NANO' || pack === 'PICO' || pack === 'BREAKOUT40' ? `Pin ${leg.number} · ${leg.name}` : `Leg ${leg.name}`, sub: `${ic.ref}, ${ic.part}`, swatch: '#b8bcc2' } satisfies Tip;
       });
     }
     const legs = ic.pins.map((p) => ({ number: p.number, col: p.hole.col, z: rowY(p.hole.row) }));
@@ -1469,8 +1471,8 @@ export class BoardScene {
       const key = `${b.ref}.${pin.name}`;
       this.boardPins.set(key, [...(this.boardPins.get(key) ?? []), mesh]);
     };
-    if (type === 'UNO') {
-      const board = buildUno(this.kit, b.pins, materials, plainLegs(this.kit, materials), tip);
+    if (ringsOn(type) || femaleHeaders(type)) {
+      const board = ringsOn(type) ? buildMicrobit(this.kit, b.pins, materials, plainLegs(this.kit, materials), tip) : buildArduino(this.kit, type, b.pins, materials, plainLegs(this.kit, materials), tip);
       board.position.set(left, BESIDE_Y, top);
       g.add(board);
       return g;
@@ -1559,6 +1561,10 @@ export class BoardScene {
     const up = new THREE.Vector3(0, 1, 0);
     for (const p of [w.pinA, w.pinB, w.maleA && { root: w.maleA, out: up }, w.maleB && { root: w.maleB, out: up }] as (PinAt | undefined)[]) {
       if (!p || p.bare) continue;
+      if ('clip' in p && p.clip) {
+        g.add(crocodileClip(this.kit, p, wireMat, tipMat));
+        continue;
+      }
       const shell = new THREE.Mesh(this.track(new RoundedBoxGeometry(wide, high, wide, 2, 0.06)), plastic);
       shell.quaternion.setFromUnitVectors(up, p.out);
       shell.position.copy(along(p, lift + high / 2));

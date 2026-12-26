@@ -1,0 +1,77 @@
+{
+  "name": "Jetson photo button",
+  "about": "Press the button, the light blinks three times, and the Jetson takes a photo.",
+  "boards": ["JETSON-ORIN-NANO", "JETSON-NANO"],
+  "notes": [
+    "You also need a camera that the Jetson knows, such as a Raspberry Pi Camera Module 2 (IMX219), on its camera socket. An Orin Nano needs a 15-to-22-pin cable for it. Switch the Jetson off before you put the cable in.",
+    "R3 holds the pin high until you press. It is 1k and no more, because the Jetson's level shifter holds on to the last state quite strongly.",
+    "The photos are in the folder photos, named by date and time.",
+    "On an Orin Nano with JetPack 6 a pin may stay low until it is set up as an output in the device tree. If an LED stays dark, start with this."
+  ],
+  "links": [
+    { "title": "NVIDIA forum: GPIO output on JetPack 6", "url": "https://forums.developer.nvidia.com/t/failed-to-setup-jetson-orin-nano-gpio-output-in-jetpack-6-x/313701" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "import subprocess",
+      "import time",
+      "from pathlib import Path",
+      "import Jetson.GPIO as GPIO",
+      "",
+      "LED, BUTTON = 7, 18  # numbers of the pins on the header",
+      "FOLDER = Path.home() / \"photos\"",
+      "",
+      "def take_photo():",
+      "    name = FOLDER / time.strftime(\"%Y-%m-%d_%H-%M-%S.jpg\")",
+      "    # The camera needs some pictures to get used to the light: the last one is kept.",
+      "    done = subprocess.call([",
+      "        \"gst-launch-1.0\", \"-q\", \"nvarguscamerasrc\", \"num-buffers=30\",",
+      "        \"!\", \"video/x-raw(memory:NVMM),width=1920,height=1080,framerate=30/1\",",
+      "        \"!\", \"nvjpegenc\", \"!\", \"multifilesink\", \"location=\" + str(name),",
+      "    ])",
+      "    print(\"Saved \" + str(name) if done == 0 else \"No photo. Is the camera connected?\")",
+      "",
+      "FOLDER.mkdir(exist_ok=True)",
+      "GPIO.setmode(GPIO.BOARD)",
+      "GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)",
+      "GPIO.setup(BUTTON, GPIO.IN)",
+      "print(\"Press the button.\")",
+      "try:",
+      "    while True:",
+      "        if GPIO.input(BUTTON) == GPIO.LOW:",
+      "            for _ in range(3):",
+      "                GPIO.output(LED, GPIO.HIGH)",
+      "                time.sleep(0.5)",
+      "                GPIO.output(LED, GPIO.LOW)",
+      "                time.sleep(0.5)",
+      "            take_photo()",
+      "        time.sleep(0.02)",
+      "finally:",
+      "    GPIO.cleanup()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Jetson photo button",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "JETSON-ORIN-NANO" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R3", "kind": "resistor", "value": "1k" },
+      { "ref": "Q1", "kind": "ic", "part": "2N7000" },
+      { "ref": "R1", "kind": "resistor", "value": "330" },
+      { "ref": "R2", "kind": "resistor", "value": "100k" },
+      { "ref": "D1", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "3V3", "pins": ["U1.3V3", "R3.1"] },
+      { "name": "PRESS", "pins": ["U1.SPI1_CS0", "R3.2", "S1.1"] },
+      { "name": "5V", "pins": ["U1.5V", "R1.1"] },
+      { "name": "LED1", "pins": ["R1.2", "D1.A"] },
+      { "name": "DRAIN1", "pins": ["D1.K", "Q1.D"] },
+      { "name": "GATE1", "pins": ["U1.GPIO09", "Q1.G", "R2.2"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "Q1.S", "R2.1"] }
+    ]
+  }
+}

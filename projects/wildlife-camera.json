@@ -1,7 +1,7 @@
 {
   "name": "Wildlife camera",
   "about": "Leave it by the bird table or the cat flap. It takes a photo whenever something warm moves, and never when nothing does.",
-  "boards": ["RPI-ZERO-2W", "RPI-3B", "RPI-4B", "RPI-5", "RPI-2B"],
+  "boards": ["RPI-ZERO-2W", "RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-BREAKOUT"],
   "notes": [
     "You also need a Raspberry Pi camera, such as the Camera Module 3. Its flat cable goes in the camera connector of the Pi, not on the breadboard. A Pi 5 or a Pi Zero needs the narrower 22-pin cable.",
     "A Pi Zero is often sold without its header. Buy one with a header, or solder it on first.",

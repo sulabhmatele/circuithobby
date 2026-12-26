@@ -1,6 +1,7 @@
 {
   "name": "Jetson visitor light",
   "about": "A webcam watches the room, and the light comes on when the Jetson sees a person. Nothing leaves the Jetson.",
+  "boards": ["JETSON-ORIN-NANO", "JETSON-NANO"],
   "notes": [
     "You also need a USB webcam, plugged into the Jetson and not on the breadboard.",
     "It looks for a whole standing person, so place the camera a few metres away. It sometimes misses one, or takes something else for a person.",

@@ -103,17 +103,22 @@ export function usedPins(drawn: Circuit, catalog: Catalog, ref: string): UsedPin
   });
 }
 
-type Kind = 'pi' | 'jetson' | 'pico' | 'arduino' | 'esp32' | 'esp8266';
+type Kind = 'pi' | 'jetson' | 'jetson-4' | 'microbit' | 'pico' | 'arduino' | 'esp32' | 'esp8266';
 const KINDS: Record<string, Kind> = {
   'RPI-2B': 'pi',
   'RPI-3B': 'pi',
   'RPI-4B': 'pi',
   'RPI-5': 'pi',
   'RPI-ZERO-2W': 'pi',
+  'RPI-BREAKOUT': 'pi',
   'JETSON-ORIN-NANO': 'jetson',
+  // The first Jetson Nano, whose last software is JetPack 4.
+  'JETSON-NANO': 'jetson-4',
+  'MICROBIT-V2': 'microbit',
   'RPI-PICO': 'pico',
   'ARDUINO-UNO': 'arduino',
   'ARDUINO-NANO': 'arduino',
+  'ARDUINO-MEGA': 'arduino',
   'ESP32-DEVKITC': 'esp32',
   'ESP32-DEVKIT-V1': 'esp32',
   'NODEMCU-ESP8266': 'esp8266',
@@ -125,8 +130,10 @@ const quote = (s: string) => JSON.stringify(s);
 const isAnalog: Record<Kind, (p: UsedPin) => boolean> = {
   pi: () => false,
   jetson: () => false,
+  'jetson-4': () => false,
+  microbit: (p) => p.use === 'analog',
   pico: (p) => p.use === 'analog' && ['26', '27', '28'].includes(digits(p.name)),
-  arduino: (p) => p.use === 'analog' && /^A\d$/.test(p.name),
+  arduino: (p) => p.use === 'analog' && /^A\d+$/.test(p.name),
   esp32: (p) => p.use === 'analog' && Number(digits(p.name)) >= 32,
   esp8266: (p) => p.use === 'analog' && p.name === 'A0',
 };
@@ -166,6 +173,27 @@ function boardTest(kind: Kind, pins: UsedPin[]): Written {
           { title: 'NVIDIA forum: could not determine Jetson model', url: 'https://forums.developer.nvidia.com/t/gpio-in-orin-nano-dev-board-with-jp-6-2-1-doesnt-work-by-default-how-to-use-it/342968' },
           { title: 'NVIDIA forum: GPIO output on JetPack 6', url: 'https://forums.developer.nvidia.com/t/gpio-output-not-working-on-jetson-orin-nano-super-p3766-jetpack-6-2/363258' },
         ],
+      };
+    case 'jetson-4':
+      return {
+        ...one,
+        language: 'Terminal',
+        code: lines('cat /etc/nv_tegra_release', 'sudo python3 -c "import Jetson.GPIO as GPIO; print(GPIO.model)"'),
+        see: 'The first says which software the board has, the second JETSON_NANO.',
+        wrong: [
+          'No module named Jetson: sudo apt install python3-pip, then sudo pip3 install Jetson.GPIO.',
+          'It switches off by itself: the power supply is too weak. Use 5 V, 4 A in the round socket, with jumper J48 on.',
+        ],
+        links: [{ title: 'NVIDIA: Jetson.GPIO, how to set it up', url: 'https://github.com/NVIDIA/jetson-gpio' }],
+      };
+    case 'microbit':
+      return {
+        ...one,
+        language: 'MicroPython',
+        code: lines('from microbit import *', '', 'while True:', '    display.show(Image.HEART)', '    print("running")', '    sleep(500)', '    display.clear()', '    sleep(500)'),
+        see: 'A heart blinks on its lights.',
+        wrong: ['No board found: many USB cables only charge. Try another one.', 'A sad face and a number: there is a mistake in the program, at the line that scrolls past.'],
+        links: [{ title: 'The micro:bit Python editor', url: 'https://python.microbit.org' }],
       };
     case 'pico':
       return {
@@ -219,10 +247,17 @@ function outputTest(kind: Kind, all: UsedPin[]): Written | undefined {
         code: lines('from time import sleep', 'from gpiozero import DigitalOutputDevice', '', '# GPIO number, and what it goes to', 'PINS = {', ...table((p) => digits(p.name)), '}', 'outputs = {n: DigitalOutputDevice(n) for n in PINS}', '', 'while True:', '    for n, to in PINS.items():', '        print(f"GPIO {n} on: {to}")', '        outputs[n].on()', '        sleep(2)', '        outputs[n].off()', '        sleep(0.5)'),
       };
     case 'jetson':
+    case 'jetson-4':
       return {
         ...base,
         language: 'Python',
         code: lines('from time import sleep', 'import Jetson.GPIO as GPIO', '', '# Pin number on the header, and what it goes to', 'PINS = {', ...table((p) => String(p.number)), '}', 'GPIO.setmode(GPIO.BOARD)', 'GPIO.setup(list(PINS), GPIO.OUT, initial=GPIO.LOW)', 'try:', '    while True:', '        for n, to in PINS.items():', '            print(f"Pin {n} on: {to}")', '            GPIO.output(n, GPIO.HIGH)', '            sleep(2)', '            GPIO.output(n, GPIO.LOW)', '            sleep(0.5)', 'finally:', '    GPIO.cleanup()'),
+      };
+    case 'microbit':
+      return {
+        ...base,
+        language: 'MicroPython',
+        code: lines('from microbit import *', '', '# Each pin, and what it goes to', 'PINS = [', ...pins.map((p) => `    (pin${digits(p.name)}, ${quote(`${digits(p.name)}: ${p.to}`)}),`), ']', '', 'while True:', '    for pin, to in PINS:', '        print("On:", to)', '        pin.write_digital(1)', '        sleep(2000)', '        pin.write_digital(0)', '        sleep(500)'),
       };
     case 'pico':
       return {
@@ -280,10 +315,25 @@ function inputTest(kind: Kind, all: UsedPin[]): Written | undefined {
         code: lines('from time import sleep', 'from gpiozero import DigitalInputDevice', '', '# What each GPIO goes to, and if it is pulled up', 'PINS = {', ...pins.map((p) => `    ${digits(p.name)}: (${quote(p.to)}, ${p.toGround || ['2', '3'].includes(digits(p.name)) ? 'True' : 'False'}),`), '}', 'inputs = {n: DigitalInputDevice(n, pull_up=up) for n, (to, up) in PINS.items()}', '', 'while True:', '    print("   ".join(f"GPIO {n} ({PINS[n][0]}): {\'on\' if d.is_active else \'off\'}" for n, d in inputs.items()))', '    sleep(0.3)'),
       };
     case 'jetson':
+    case 'jetson-4':
       return {
         ...base,
         language: 'Python',
         code: lines('from time import sleep', 'import Jetson.GPIO as GPIO', '', '# Pin number on the header, and what it goes to', 'PINS = {', ...pins.map((p) => `    ${p.number}: ${quote(p.to)},`), '}', 'GPIO.setmode(GPIO.BOARD)', 'GPIO.setup(list(PINS), GPIO.IN)', 'try:', '    while True:', '        print("   ".join(f"Pin {n} ({to}): {GPIO.input(n)}" for n, to in PINS.items()))', '        sleep(0.3)', 'finally:', '    GPIO.cleanup()'),
+      };
+    case 'microbit':
+      return {
+        ...base,
+        language: 'MicroPython',
+        code: lines(
+          'from microbit import *',
+          '',
+          ...plain.map((p) => `pin${digits(p.name)}.set_pull(pin${digits(p.name)}.PULL_${p.toGround ? 'UP' : 'DOWN'})  # ${p.to}`),
+          'while True:',
+          ...plain.map((p) => `    print("${digits(p.name)}:", "on" if pin${digits(p.name)}.read_digital() == ${p.toGround ? 0 : 1} else "off")`),
+          ...volts.map((p) => `    print("${digits(p.name)}:", round(pin${digits(p.name)}.read_analog() * 3.3 / 1023, 2), "V")  # ${p.to}`),
+          '    sleep(300)',
+        ),
       };
     case 'pico':
       return {
@@ -325,7 +375,9 @@ function inputTest(kind: Kind, all: UsedPin[]): Written | undefined {
   }
 }
 
-function i2cTest(kind: Kind): Written {
+function i2cTest(kind: Kind): Written | undefined {
+  // Its two I2C pins are among the small strips, which a crocodile clip can't hold.
+  if (kind === 'microbit') return undefined;
   const base: Pick<Written, 'id' | 'title' | 'see' | 'wrong'> = {
     id: 'i2c',
     title: 'Is a module found over I2C?',
@@ -333,8 +385,8 @@ function i2cTest(kind: Kind): Written {
     wrong: ['Nothing found: check the power of the module first, then that SDA goes to SDA and SCL to SCL.', 'Another address than your program uses: change it in the program.'],
   };
   if (kind === 'pi') return { ...base, language: 'Terminal', code: lines('sudo raspi-config nonint do_i2c 0', 'sudo apt install -y i2c-tools', 'i2cdetect -y 1') };
-  // Bus 7 is the one on pins 3 and 5 of the header.
-  if (kind === 'jetson') return { ...base, language: 'Terminal', code: lines('sudo apt install -y i2c-tools', 'sudo i2cdetect -y -r 7') };
+  // The bus on pins 3 and 5 of the header: 7 on an Orin Nano, 1 on the first Nano.
+  if (kind === 'jetson' || kind === 'jetson-4') return { ...base, language: 'Terminal', code: lines('sudo apt install -y i2c-tools', `sudo i2cdetect -y -r ${kind === 'jetson' ? 7 : 1}`) };
   if (kind === 'pico')
     return { ...base, language: 'MicroPython', code: lines('from machine import I2C, Pin', '', '# Change the two pins if you used others', 'bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)', 'print([hex(a) for a in bus.scan()] or "nothing found")') };
   return {
@@ -382,10 +434,10 @@ function cameraTests(kind: Kind, board: CatalogEntry): Written[] {
       code: lines('ls /dev/video*', 'sudo dmesg | grep -i imx', 'sudo systemctl restart nvargus-daemon', 'gst-launch-1.0 nvarguscamerasrc num-buffers=30 ! nvvidconv ! nvjpegenc ! multifilesink location=test.jpg'),
       see: '/dev/video0 is there, and the last command leaves a photo in test.jpg.',
       wrong: [
-        `No /dev/video0: ${guide.steps.slice(1, 3).join(' ')}`,
-        `Still none: shut down, unplug, and put the cable in again. ${guide.cable}`,
+        ...(kind === 'jetson' ? [`No /dev/video0: ${guide.steps.slice(1, 3).join(' ')}`] : []),
+        `${kind === 'jetson' ? 'Still none' : 'No /dev/video0'}: shut down, unplug, and put the cable in again. ${guide.cable}`,
         ...guide.cameras.filter((c) => c.works === 'driver').map((c) => `${c.camera} (${c.sensor}): ${c.note}`),
-        'dmesg shows error -121: the board gets no answer from the camera. It is the cable, or the wrong camera was picked in jetson-io.',
+        `dmesg shows error -121: the board gets no answer from the camera. It is the cable${kind === 'jetson' ? ', or the wrong camera was picked in jetson-io' : ''}.`,
       ],
       links,
     },

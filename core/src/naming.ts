@@ -142,6 +142,13 @@ const SHORT_NAMES: Record<string, readonly string[]> = {
   ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`A${i}`, [`D${i + 14}`, `A${i}/D${i + 14}`]])),
   A4: ['D18', 'SDA', 'A4/SDA', 'A4/D18'],
   A5: ['D19', 'SCL', 'A5/SCL', 'A5/D19'],
+  // An Arduino Mega has more of them, and prints 18 as TX1: that is then asked about, as D1 is TX1 on a Nano.
+  ...Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`D${i + 14}`, [String(i + 14)]])),
+  D18: ['18', 'TX1'],
+  D19: ['19', 'RX1'],
+  // The rings of a micro:bit.
+  ...Object.fromEntries([0, 1, 2].map((n) => [`P${n}`, [String(n), `PIN${n}`, `RING${n}`]])),
+  '3V': ['3V3', '3.3V', '+3V', '+3V3', '+3.3V'],
   // An ESP32 board's pins, named here by their GPIO: schematics and boards print 23, IO23, G23 or
   // D23, TX and RX for GPIO1 and GPIO3, VP and VN for GPIO36 and GPIO39, and the flash memory's
   // pins by what they do there. D0 and D1 are left out: a DevKitC prints them on GPIO7 and GPIO8.

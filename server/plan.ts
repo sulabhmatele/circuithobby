@@ -36,7 +36,7 @@ export const MOST_PHOTOS = 4;
 // In base64. The site sends JPEGs of at most 1600 pixels a side.
 const MAX_IMAGE = 2_000_000;
 
-const CAMERA_BOARDS = ['RPI-2B', 'RPI-3B', 'RPI-4B', 'RPI-5', 'RPI-ZERO-2W', 'JETSON-ORIN-NANO'];
+const CAMERA_BOARDS = ['RPI-2B', 'RPI-3B', 'RPI-4B', 'RPI-5', 'RPI-ZERO-2W', 'JETSON-ORIN-NANO', 'JETSON-NANO'];
 const cameras = CAMERA_BOARDS.map((id) => {
   const g = cameraGuide(id)!;
   const fits = g.cameras.map((c) => `${c.camera} (${c.sensor}) ${c.works === 'yes' ? 'works' : 'needs a third-party driver'}${c.note ? `: ${c.note}` : ''}`);

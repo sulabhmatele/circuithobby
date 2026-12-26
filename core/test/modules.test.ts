@@ -1032,12 +1032,14 @@ test('SDA and SCL go to A4 and A5 of an Uno, or to the sockets with their names'
 
 test("a board's SDA and SCL are named only where its own entry in the catalog says which they are", () => {
   const boards = files.filter((e) => e.family === 'controller');
-  assert.deepEqual(boards.filter((e) => twoWires(e)).map((e) => e.id), ['ARDUINO-UNO']);
+  assert.deepEqual(boards.filter((e) => twoWires(e)).map((e) => e.id), ['ARDUINO-MEGA', 'ARDUINO-UNO']);
+  assert.deepEqual([wired('ARDUINO-MEGA', 'D20', 'D21'), wired('ARDUINO-MEGA', 'SDA', 'SCL')], [[], []]);
+  assert.deepEqual(wired('ARDUINO-MEGA', 'D7', 'SCL'), ['U2 SDA is on U1 pin D7. Move it to SDA (D20).']);
   const uno = catalog.entry('ARDUINO-UNO')!;
   assert.deepEqual(twoWires(uno), { data: ['A4', 'SDA'], clock: ['A5', 'SCL'] });
   assert.match(uno.source.pinoutReference!, /A4\/SDA, A5\/SCL/);
   // On the others nothing is said of any two pins the board can send on.
-  for (const e of boards.filter((x) => x.id !== 'ARDUINO-UNO')) {
+  for (const e of boards.filter((x) => !twoWires(x))) {
     const pins = e.pins.filter((p) => p.type === 'input-output' && !p.reserved).map((p) => p.name);
     pins.forEach((d, i) => {
       const k = pins[(i + 1) % pins.length];

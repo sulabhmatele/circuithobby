@@ -1,0 +1,63 @@
+{
+  "name": "Noise traffic light",
+  "about": "For a classroom or a kitchen table: green while it is quiet, yellow when it gets loud, red when it is too much. The micro:bit listens with its own microphone.",
+  "notes": [
+    "You need a micro:bit V2: the older one has no microphone. A V2 has a small microphone picture on its front.",
+    "Four wires with a crocodile clip at one end and a jumper pin at the other make it easy.",
+    "Button A makes it stricter, button B less strict. It listens only: nothing is recorded."
+  ],
+  "links": [
+    { "title": "The micro:bit Python editor", "url": "https://python.microbit.org" }
+  ],
+  "program": {
+    "language": "MicroPython",
+    "code": [
+      "from microbit import *",
+      "",
+      "GREEN, YELLOW, RED = pin0, pin1, pin2",
+      "loud = 60  # 0 is silent, 255 the loudest it can hear",
+      "level = 0",
+      "",
+      "def lights(green, yellow, red):",
+      "    GREEN.write_digital(green)",
+      "    YELLOW.write_digital(yellow)",
+      "    RED.write_digital(red)",
+      "",
+      "while True:",
+      "    if button_a.was_pressed():",
+      "        loud = max(20, loud - 10)",
+      "        display.scroll(loud, wait=False)",
+      "    if button_b.was_pressed():",
+      "        loud = min(200, loud + 10)",
+      "        display.scroll(loud, wait=False)",
+      "",
+      "    # A short bang counts less than noise that goes on.",
+      "    level = level * 0.9 + microphone.sound_level() * 0.1",
+      "    lights(level < loud, loud <= level < loud * 1.5, level >= loud * 1.5)",
+      "    sleep(50)"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Noise traffic light",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "MICROBIT-V2" },
+      { "ref": "R1", "kind": "resistor", "value": "1k" },
+      { "ref": "R2", "kind": "resistor", "value": "1k" },
+      { "ref": "R3", "kind": "resistor", "value": "1k" },
+      { "ref": "D1", "kind": "led", "value": "green" },
+      { "ref": "D2", "kind": "led", "value": "yellow" },
+      { "ref": "D3", "kind": "led", "value": "red" }
+    ],
+    "nets": [
+      { "name": "P1", "pins": ["U1.P0", "R1.1"] },
+      { "name": "L1", "pins": ["R1.2", "D1.A"] },
+      { "name": "P2", "pins": ["U1.P1", "R2.1"] },
+      { "name": "L2", "pins": ["R2.2", "D2.A"] },
+      { "name": "P3", "pins": ["U1.P2", "R3.1"] },
+      { "name": "L3", "pins": ["R3.2", "D3.A"] },
+      { "name": "GND", "pins": ["U1.GND", "D1.K", "D2.K", "D3.K"] }
+    ]
+  }
+}

@@ -64,6 +64,10 @@ export const PACKAGES = {
   // side from the USB end and back up the other. USB socket on the left, so pin 1 (GP0) is at
   // the bottom left and pin 40 (VBUS) above it.
   PICO: { pins: 40 },
+  // The breakout board of a Raspberry Pi's 40-pin header, a T whose stem has the pins: the odd ones in the
+  // near row and the even ones in the far one, 15.24 mm apart, pins 1 and 2 at the connector. Its arms reach
+  // over the rails at that end, with a pin in each of the four: 3.3 V and ground near, 5 V and ground far.
+  BREAKOUT40: { pins: 40 },
   // An Arduino Uno, 68.6 x 53.3 mm: too big for the breadboard, it lies on the table beside it
   // (beside.ts). Its 32 pins are the sockets of four female headers, numbered as its user
   // manual numbers them: JANALOG 1-14 (power, then analog), then JDIGITAL 1-18 as 15-32.
@@ -78,6 +82,13 @@ export const PACKAGES = {
   // A NodeMCU DevKit V1.0 with an ESP8266, 48.3 x 25.4 mm, beside the breadboard too: two rows of
   // fifteen pins, 22.86 mm apart, J1 1-15 as 1-15 and J2 1-15 as 16-30, both from the antenna end.
   NODEMCU: { pins: 30 },
+  // An Arduino Mega 2560, 101.5 x 53.3 mm, beside the breadboard like the Uno and with sockets as it has:
+  // its analog header 1-24, its digital one 1-26 as 25-50, and the double header at its end, the even
+  // pins as 51-68 and the odd ones as 69-86, each in the order of its manual.
+  MEGA: { pins: 86 },
+  // A BBC micro:bit, 42 x 51.6 mm, beside the breadboard too, its gold edge towards it. Only the five
+  // large rings along that edge are its pins, 1-5 as 0, 1, 2, 3V and GND: crocodile clips go onto them.
+  MICROBIT: { pins: 5 },
   // The 40-pin header of a single-board computer such as a Raspberry Pi or a Jetson: two rows of
   // twenty pins that point up, 2.54 mm apart both ways, odd numbers in one row and even ones in the
   // other. Only the header is drawn, beside the breadboard: the boards round it differ, and what
@@ -122,9 +133,10 @@ export const isChip = (p: Package): boolean => p.type === 'DIP' || p.type === 'S
 
 // What doesn't go on the breadboard at all, but beside it: a microcontroller board to its left, and
 // modules above and below it (beside.ts).
-export type BoardPackage = 'UNO' | 'DEVKITC' | 'DEVKIT-V1' | 'NODEMCU' | 'HAT40';
+const BOARDS = ['UNO', 'MEGA', 'DEVKITC', 'DEVKIT-V1', 'NODEMCU', 'MICROBIT', 'HAT40'] as const;
+export type BoardPackage = (typeof BOARDS)[number];
 export type BesidePackage = BoardPackage | 'MODULE';
-export const isBoard = (type: PackageType): type is BoardPackage => type === 'UNO' || type === 'DEVKITC' || type === 'DEVKIT-V1' || type === 'NODEMCU' || type === 'HAT40';
+export const isBoard = (type: PackageType): type is BoardPackage => (BOARDS as readonly PackageType[]).includes(type);
 export const isBeside = (type: PackageType): type is BesidePackage => type === 'MODULE' || isBoard(type);
 export const isModule = (type: PackageType): boolean => type === 'MODULE';
 export type BesidePack = Package & { type: BesidePackage };
@@ -218,6 +230,12 @@ const SHAPES: Record<DevicePackage, Shape> = {
     columns: 20,
     at: (pin) => (pin <= 20 ? { column: pin - 1, row: 'h' } : { column: 40 - pin, row: 'c' }),
     body: (c) => ({ shape: 'box', minX: c - 0.54, maxX: c + 19.54, minZ: rowY('c') - 0.634, maxZ: rowY('h') + 0.634 }),
+  },
+  // Rows c and g, two holes free above and three below.
+  BREAKOUT40: {
+    columns: 20,
+    at: (pin) => (pin % 2 ? { column: (pin - 1) / 2, row: 'g' } : { column: pin / 2 - 1, row: 'c' }),
+    body: (c) => ({ shape: 'box', minX: c - 0.6, maxX: c + 19.6, minZ: rowY('c') - 0.6, maxZ: rowY('g') + 0.6 }),
   },
   ROUND: {
     columns: 6,

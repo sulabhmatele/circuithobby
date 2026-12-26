@@ -1,7 +1,7 @@
 {
   "name": "Raspberry Pi traffic light",
   "about": "Three LEDs change like a traffic light.",
-  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W"],
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W", "RPI-BREAKOUT"],
   "program": {
     "language": "Python",
     "code": [
@@ -25,9 +25,9 @@
     "supplies": [],
     "parts": [
       { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
-      { "ref": "R1", "kind": "resistor", "value": "330" },
-      { "ref": "R2", "kind": "resistor", "value": "330" },
-      { "ref": "R3", "kind": "resistor", "value": "330" },
+      { "ref": "R1", "kind": "resistor", "value": "220" },
+      { "ref": "R2", "kind": "resistor", "value": "220" },
+      { "ref": "R3", "kind": "resistor", "value": "220" },
       { "ref": "D1", "kind": "led", "value": "red" },
       { "ref": "D2", "kind": "led", "value": "yellow" },
       { "ref": "D3", "kind": "led", "value": "green" }

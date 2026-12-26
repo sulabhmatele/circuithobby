@@ -20,6 +20,8 @@ interface Props {
   tooSmall: boolean;
   onSize: (size: BoardSize) => void;
   look: BoardLook;
+  // It has to lie one way round for what goes into it.
+  fixed: boolean;
   onLook: (look: BoardLook) => void;
   wires: WireStyle;
   onWires: (wires: WireStyle) => void;
@@ -27,7 +29,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function BoardEditor({ size, tooSmall, onSize, look, onLook, wires, onWires, flat, onClose }: Props) {
+export function BoardEditor({ size, tooSmall, onSize, look, fixed, onLook, wires, onWires, flat, onClose }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => box.current?.showModal(), []);
   return (
@@ -62,7 +64,7 @@ export function BoardEditor({ size, tooSmall, onSize, look, onLook, wires, onWir
             </p>
           )}
         </fieldset>
-        <RailPicker chosen={look} onChoose={onLook} nudge={0} />
+        {fixed ? <p className="wires-note">The breakout board fits one way round, so the picture shows your breadboard like that: column 1 and the cable at the left, 5 V at the far side.</p> : <RailPicker chosen={look} onChoose={onLook} nudge={0} />}
         <WirePicker chosen={wires} onChoose={onWires} flat={flat} />
       </div>
     </dialog>

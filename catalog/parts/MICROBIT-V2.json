@@ -1,0 +1,45 @@
+{
+  "id": "MICROBIT-V2",
+  "kind": "ic",
+  "description": "Small learning board with 25 LEDs, two buttons and sensors, 3 V, wired by its five rings",
+  "manufacturer": "Micro:bit Educational Foundation",
+  "partNumber": "BBC micro:bit V2",
+  "printedAs": ["micro:bit", "BBC micro:bit", "microbit", "micro:bit V2", "BBC micro:bit V2.2"],
+  "note": "Its five large rings are used here, with crocodile clips, so no breakout board is needed. That leaves three pins for your parts: 0, 1 and 2. The older V1 has the same rings, but no microphone, no loudspeaker and less current to give.",
+  "family": "controller",
+  "usb": "Micro-B",
+  "package": {"type": "MICROBIT", "pins": 5},
+  "pins": [
+    { "number": 1, "name": "P0", "type": "input-output", "also": ["RING0", "PIN0"] },
+    { "number": 2, "name": "P1", "type": "input-output", "also": ["RING1", "PIN1"] },
+    { "number": 3, "name": "P2", "type": "input-output", "also": ["RING2", "PIN2"] },
+    { "number": 4, "name": "3V", "type": "supply", "volts": 3.3 },
+    { "number": 5, "name": "GND", "type": "ground" }
+  ],
+  "limits": {"outputMilliamps": 5, "pinMaxVolts": 3.6},
+  "source": {
+    "title": "micro:bit developer documentation, edge connector and pinout",
+    "document": "Edge connector, V2 pin table; power supply; schematic and dimensions",
+    "revision": "the source of it in microbit-foundation/dev-docs, read 2026-12-26",
+    "url": "https://tech.microbit.org/hardware/edgeconnector/",
+    "pinoutPage": 1,
+    "pinoutView": "TOP_VIEW",
+    "pinoutReference": "The V2 table: ring 0 is P0 (P0.02), ring 1 P1 (P0.03), ring 2 P2 (P0.04), then the rings 3V and GND, in this order from the left with the display towards you and the rings at the bottom. Numbered here 1 to 5 in that order. The small strips between the rings are left out: nothing but an edge connector socket reaches them",
+    "alsoReference": "The same table, column schem: RING0, RING1 and RING2. MicroPython calls them pin0, pin1 and pin2",
+    "limitsPage": 1,
+    "limitsReference": "The nRF52 table on the same page: a pin takes at most VDD + 0.3 V, and VDD is 3.3 V; a high-drive pin gives 5 mA with at most 0.4 V lost, a standard one 0.5 mA (1 to 4 mA before it loses more). Power supply page: a V2 can give 190 mA to what is connected to it",
+    "packageReference": "Front assembly drawing on the schematic page (microbit-v2-assembly-front.png): 51.60 x 42.00 mm, the centres of the rings 4.21, 14.37, 25.80, 37.23 and 47.39 mm from the left edge and 6.86 mm from the bottom one"
+  },
+  "reviews": [
+    {
+      "by": "ai",
+      "date": "2026-12-26",
+      "method": "Read the V2 pin table and the notes under it in the source of the documentation, and the order of the rings on the front assembly drawing."
+    },
+    {
+      "by": "ai",
+      "date": "2026-12-26",
+      "method": "Compared with the diagram of the V2 edge connector on the same page (edge-connector-2.svg): GND, 3V, 2, 1 and 0 printed on the rings, in that order from the far side with the rings to the right, and P0, P1 and P2 as the ones that also read a voltage."
+    }
+  ]
+}

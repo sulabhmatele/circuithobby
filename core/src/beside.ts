@@ -28,6 +28,15 @@
 // mm apart, the first pin 9.6 mm from the USB end. Seen from the top, J1 (VIN to EN) is along the
 // far edge and J2 (3V3 to D23) along the near one, pin 1 of both at the USB end.
 //
+// An Arduino Mega 2560: the outline from its product reference manual A000067 (99 x 53 mm, and a tab 33 mm
+// wide past its end; 101.5 mm in all), and the header pins on the pinout image there, 2.54 mm apart. Its USB
+// end is an Uno's, sockets and all, up to D0. Then come D14 to D21 along the far edge, A6 to A15 along the
+// near one, and a double header across the board at its other end.
+//
+// A BBC micro:bit V2: from the assembly drawing in the maker's documentation, 51.6 x 42 mm and the rings at
+// 4.21, 14.37, 25.80, 37.23 and 47.39 mm along its gold edge, 6.86 mm in from it. It lies with its lights up
+// and that edge towards the breadboard, which puts ring 0 nearest you.
+//
 // The 40-pin header of a Raspberry Pi or a Jetson: only the header is drawn, on a strip of board,
 // because the wires need nothing else and each board has it somewhere else. Pin 1 at the left, the
 // odd pins along the near side and the even ones along the far side, as every board with this header
@@ -55,6 +64,8 @@ export interface Outline {
 }
 export const OUTLINE: Record<BoardPackage, Outline> = {
   UNO: { length: 27, width: 21, usb: 2.6, antenna: 0 },
+  MEGA: { length: 40, width: 21, usb: 2.6, antenna: 0 },
+  MICROBIT: { length: 42 / 2.54, width: 51.6 / 2.54, usb: 0.3, antenna: 0 },
   DEVKITC: { length: 19, width: 11, usb: 0.55, antenna: 6.04 / 2.54 },
   'DEVKIT-V1': { length: 20.2, width: 10.9, usb: 0.35, antenna: 0 },
   NODEMCU: { length: 19, width: 10, usb: 0.35, antenna: 0 },
@@ -64,7 +75,7 @@ export const OUTLINE: Record<BoardPackage, Outline> = {
 export const outlineOf = (pack: BesidePack): Outline =>
   pack.type === 'MODULE' ? { length: pack.board!.across / 2.54, width: pack.board!.deep / 2.54, usb: 0, antenna: 0 } : OUTLINE[pack.type];
 
-const PINS: Record<BoardPackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 30, NODEMCU: 30, HAT40: 40 };
+const PINS: Record<BoardPackage, number> = { UNO: 32, MEGA: 86, MICROBIT: 5, DEVKITC: 38, 'DEVKIT-V1': 30, NODEMCU: 30, HAT40: 40 };
 
 // Where the board's corner at its USB end and far edge lies, on the breadboard's scale (x along
 // the columns, y down the rows). The Uno's far edge is level with the breadboard's, a little past
@@ -73,6 +84,8 @@ const PINS: Record<BoardPackage, number> = { UNO: 32, DEVKITC: 38, 'DEVKIT-V1': 
 // pitches.
 export const BESIDE: Record<BoardPackage, { left: number; top: number }> = {
   UNO: { left: -30, top: -5 },
+  MEGA: { left: -43, top: -5 },
+  MICROBIT: { left: -21, top: -4.5 },
   DEVKITC: { left: -24.5, top: 0 },
   'DEVKIT-V1': { left: -23.4, top: 0.05 },
   NODEMCU: { left: -22, top: 0.5 },
@@ -88,9 +101,11 @@ export interface Lies {
 }
 export const boardLies = (type: BoardPackage): Lies => ({ side: 'left', ...BESIDE[type] });
 
-// Its pins stick out of it, rather than being the sockets of female headers: a wire's female end
-// goes onto a pin.
-export const malePins = (type: BesidePackage): boolean => type !== 'UNO';
+// What a wire goes to on it: the sockets of an Arduino's female headers, the gold rings of a micro:bit, which a
+// crocodile clip bites, or pins that stick out, which a wire's female end goes onto.
+export const femaleHeaders = (type: BesidePackage): type is 'UNO' | 'MEGA' => type === 'UNO' || type === 'MEGA';
+export const ringsOn = (type: BesidePackage): type is 'MICROBIT' => type === 'MICROBIT';
+export const malePins = (type: BesidePackage): boolean => !femaleHeaders(type) && !ringsOn(type);
 
 // Whether its pins' names are printed on its underside too. Espressif's photo of the DevKitC's
 // back (ESP-IDF v4.4 user guide, esp32-devkitc-dimensions-back.jpg) shows them beside both rows;
@@ -103,6 +118,7 @@ export const headerOnly = (type: BesidePackage): boolean => type === 'HAT40';
 const DEVKITC_END = 1.29 / 2.54;
 const DEVKIT_V1_END = 3.8;
 const NODEMCU_END = 2.5;
+const RINGS = [4.21, 14.37, 25.8, 37.23, 47.39];
 
 // Where a pin is on the board.
 // Uno: JANALOG 1-8 is the power header (NC to VIN), 9-14 the analog one (A0 to A5), 0.2 inch
@@ -117,10 +133,24 @@ export function socketAt(type: BoardPackage, pin: number): { u: number; v: numbe
   if (type === 'DEVKITC') return pin <= 19 ? { u: DEVKITC_END + 19 - pin, v: 0.5 } : { u: DEVKITC_END + 38 - pin, v: 10.5 };
   if (type === 'DEVKIT-V1') return pin <= 15 ? { u: DEVKIT_V1_END + pin - 1, v: 0.45 } : { u: DEVKIT_V1_END + pin - 16, v: 10.45 };
   if (type === 'NODEMCU') return pin <= 15 ? { u: NODEMCU_END + 15 - pin, v: 0.5 } : { u: NODEMCU_END + 30 - pin, v: 9.5 };
+  if (type === 'MICROBIT') return { u: (42 - 6.86) / 2.54, v: (51.6 - RINGS[pin - 1]) / 2.54 };
+  if (type === 'MEGA') return megaSocket(pin);
   if (pin <= 8) return { u: 10 + pin, v: 20 };
   if (pin <= 14) return { u: 11 + pin, v: 20 };
   const n = pin - 14;
   return { u: n <= 8 ? 26 - n : 25.4 - n, v: 1 };
+}
+
+// Mega: 1-8 power and 9-24 A0 to A15, with a gap after VIN and after A7. 25-42 SCL to D0, the gap of an Uno
+// after D8; 43-50 D14 to D21. 51-68 the even pins across its end, 5V at the far side, and 69-86 the odd ones
+// outside them.
+function megaSocket(pin: number): { u: number; v: number } {
+  if (pin <= 8) return { u: 10 + pin, v: 20 };
+  if (pin <= 24) return { u: (pin <= 16 ? 11 : 12) + pin, v: 20 };
+  if (pin <= 34) return { u: pin - 17.6, v: 1 };
+  if (pin <= 42) return { u: pin - 17, v: 1 };
+  if (pin <= 50) return { u: pin - 16, v: 1 };
+  return pin <= 68 ? { u: 37, v: pin - 50 } : { u: 38, v: pin - 68 };
 }
 
 export const socketOf = (type: BoardPackage, ref: string, pin: { number: number; name: string }): Socket => socketIn({ type, pins: PINS[type] }, boardLies(type), ref, { ...pin, mark: markOf(type, pin) });
@@ -298,6 +328,9 @@ export function fromUsb(type: BoardPackage, pin: number): number {
 // first.
 export function whereOn(type: BoardPackage, pin: number): string {
   if (type === 'HAT40') return `in the ${pin % 2 ? 'odd row, along the near side' : 'even row, along the far side'}`;
+  if (type === 'MICROBIT') return 'on its gold edge';
+  if (type === 'MEGA' && pin > 50) return `in the double header across its end, in the row ${pin <= 68 ? 'nearer the USB socket, with the even numbers' : 'at the very end, with the odd numbers'}`;
+  if (type === 'MEGA') return pin <= 24 ? `in its ${pin > 8 ? 'analog' : 'power'} header along the near side` : `in its ${pin > 42 ? 'communication' : 'digital'} header along the far side`;
   if (type !== 'UNO') {
     const { v } = socketAt(type, pin);
     const row = Array.from({ length: PINS[type] }, (_, i) => i + 1)
@@ -311,20 +344,20 @@ export function whereOn(type: BoardPackage, pin: number): string {
 
 // What the boards print beside their pins, in pin order: the DevKitC as the pin layout in its
 // user guide shows, the DevKit V1 as on CIRCUITSTATE's photo of it, the NodeMCU as on the photo in its repository.
-const PRINTED: Record<Exclude<BoardPackage, 'UNO' | 'HAT40'>, string[]> = {
+const PRINTED: Record<Exclude<BoardPackage, 'UNO' | 'MEGA' | 'MICROBIT' | 'HAT40'>, string[]> = {
   DEVKITC: '3V3 EN VP VN 34 35 32 33 25 26 27 14 12 GND 13 D2 D3 CMD 5V GND 23 22 TX RX 21 GND 19 18 5 17 16 4 0 2 15 D1 D0 CLK'.split(' '),
   'DEVKIT-V1': 'VIN GND D13 D12 D14 D27 D26 D25 D33 D32 D35 D34 VN VP EN 3V3 GND D15 D2 D4 RX2 TX2 D5 D18 D19 D21 RX0 TX0 D22 D23'.split(' '),
   NODEMCU: 'A0 RSV RSV SD3 SD2 SD1 CMD SD0 CLK GND 3V3 EN RST GND VIN D0 D1 D2 D3 D4 3V3 GND D5 D6 D7 D8 RX TX GND 3V3'.split(' '),
 };
 
 // What a board prints beside a pin. The Uno: its digital pins by their number alone, the 3.3 V
-// pin as 3.3V, and every GND as GND.
+// pin as 3.3V, and every GND as GND; the Mega does the same. A micro:bit: 0, 1, 2, 3V and GND on its rings.
 export function markOf(type: BoardPackage, pin: { number: number; name: string }): string {
   // A 40-pin header prints no names: its pins go by their numbers.
   if (type === 'HAT40') return String(pin.number);
-  if (type !== 'UNO') return PRINTED[type][pin.number - 1];
-  const digital = /^D(\d+)$/.exec(pin.name);
+  if (type !== 'UNO' && type !== 'MEGA' && type !== 'MICROBIT') return PRINTED[type][pin.number - 1];
+  const digital = /^[DP](\d+)$/.exec(pin.name);
   if (digital) return digital[1];
   if (pin.name === '3V3') return '3.3V';
-  return /^GND\d$/.test(pin.name) ? 'GND' : pin.name;
+  return pin.name.replace(/^(GND)\d$|^(5V)_\d$/, '$1$2');
 }

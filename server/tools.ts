@@ -11,8 +11,8 @@ import type { LabelsAsk } from '../core/src/ask-labels.ts';
 import { askPower } from '../core/src/ask-power.ts';
 import type { PowerAsk, PowerChoice } from '../core/src/ask-power.ts';
 import { groundToMinus } from '../core/src/battery.ts';
-import { headerOnly, malePins } from '../core/src/beside.ts';
-import { printedHole, printedRow } from '../core/src/board.ts';
+import { headerOnly, malePins, ringsOn } from '../core/src/beside.ts';
+import { DEFAULT_RAIL_ORDER, printedHole, printedRow } from '../core/src/board.ts';
 import type { Hole, Lettering, Point, RowLetter } from '../core/src/board.ts';
 import { asksLabels, checkedBy, createCatalog, labelOn, OTHER_LABELS, pinLabelled } from '../core/src/catalog.ts';
 import type { Catalog, CatalogEntry } from '../core/src/catalog.ts';
@@ -34,7 +34,7 @@ import { checkReading, ReadingError } from '../core/src/reading.ts';
 import type { ReadingResult } from '../core/src/reading.ts';
 import { toShareCode } from '../core/src/share.ts';
 import { allChecks } from '../core/src/simulate.ts';
-import { buildSteps, sheetName } from '../core/src/steps.ts';
+import { buildSteps, lookFor, looksFixed, sheetName } from '../core/src/steps.ts';
 import type { BuildStep, KitItem } from '../core/src/steps.ts';
 import { supplyIssues, validateCircuit } from '../core/src/validate.ts';
 import type { Issue } from '../core/src/validate.ts';
@@ -738,16 +738,19 @@ const JOIN_NOTE = 'Joins the two halves of a rail: on many full-size boards each
 // Whether the wires of a board beside the breadboard go onto its pins, or into sockets as an Uno's do.
 const hasPins = (ref: string, placement: Placement): boolean => placement.beside.some((b) => b.ref === ref && malePins(b.package.type));
 
+// Or are clipped to rings, as a micro:bit's are.
+const ringed = (ref: string, placement: Placement): boolean => placement.beside.some((b) => b.ref === ref && ringsOn(b.package.type));
+
 // Where one of them lies, and what its wires do. A module's pins are told by their labels alone.
 const besideNote = (b: Placement['beside'][number]): string =>
   b.package.spots
     ? `Lies ${b.lies.side} the breadboard. ${b.package.board!.header === 'none' ? 'It has wires of its own.' : 'Its wires go to its pins and screw terminals, by the label printed at each.'}`
     : b.package.type === 'MODULE'
     ? `Lies flat ${b.lies.side} the breadboard; its wires go onto its pins, by the label printed at each.`
-    : `Lies on the table beside the breadboard; its wires go ${malePins(b.package.type) ? 'onto its pins' : 'into its sockets'}.`;
+    : `Lies on the table beside the breadboard; its wires go ${malePins(b.package.type) ? 'onto its pins' : ringsOn(b.package.type) ? 'onto its rings, with crocodile clips' : 'into its sockets'}.`;
 
 const where = (p: Point, placement: Placement, lettering: Lettering): string =>
-  p.kind === 'hole' ? printedHole(p, lettering) : p.kind === 'rail' ? `${railName(p.rail, placement)} by column ${p.col}` : `${p.ref} ${endNamed(p, placement) ?? (hasPins(p.ref, placement) ? pinLabelled(p.mark) : `socket ${p.mark}`)}`;
+  p.kind === 'hole' ? printedHole(p, lettering) : p.kind === 'rail' ? `${railName(p.rail, placement)} by column ${p.col}` : `${p.ref} ${endNamed(p, placement) ?? (hasPins(p.ref, placement) ? pinLabelled(p.mark) : `${ringed(p.ref, placement) ? 'ring' : 'socket'} ${p.mark}`)}`;
 
 // A pin that is no header pin: "terminal OUT1", "red wire", "wire".
 function endNamed(p: Extract<Point, { kind: 'socket' }>, placement: Placement): string | undefined {
@@ -798,8 +801,7 @@ async function planBreadboard(args: Obj, { library: { catalog }, site, check = v
   // Asked before as "numbering", of a board held with row a at the top: column 1 at its left end
   // is a board with a at the top, and at its right end one with j at the top, turned round.
   const given = args.lettering ?? (args.numbering === 'left' ? 'a-top' : args.numbering === 'right' ? 'j-top' : args.numbering);
-  const lettering = given ?? 'a-top';
-  if (lettering !== 'a-top' && lettering !== 'j-top') refuse('"lettering" must be "a-top" or "j-top".');
+  if (given !== undefined && given !== 'a-top' && given !== 'j-top') refuse('"lettering" must be "a-top" or "j-top".');
   // The board the site builds on, so that the link opens the same holes, whatever the lettering:
   // only the names below follow it.
   const placement = placeCircuit(circuit, catalog, undefined, { wires: asked });
@@ -807,7 +809,9 @@ async function planBreadboard(args: Obj, { library: { catalog }, site, check = v
   // The separate check: a board it finds anything wrong with is never given.
   const wrong = check(circuit, catalog, placement);
   if (wrong.length) refuse(`This is a mistake in CircuitHobbyHub, not in the circuit: its board failed the second check, so it is not given. A small change to the circuit may work. Detail: ${wrong[0].message}`);
-  const steps = buildSteps(circuit, catalog, placement, undefined, lettering);
+  // A breakout board fits a breadboard one way round only.
+  const { rails, lettering } = lookFor(placement, { rails: DEFAULT_RAIL_ORDER, lettering: given ?? 'a-top' });
+  const steps = buildSteps(circuit, catalog, placement, rails, lettering);
   const hole = (h: Hole) => printedHole(h, lettering);
   const link = await linkTo(circuit, site, flat);
   const unchecked = uncheckedOf(circuit, catalog, issues);
@@ -816,7 +820,7 @@ async function planBreadboard(args: Obj, { library: { catalog }, site, check = v
     board: placement.board.name,
     wireStyle: flat ? 'flat' : 'jumper',
     lettering,
-    rows: rowsSaid(lettering, given !== undefined),
+    rows: rowsSaid(lettering, given !== undefined || looksFixed(placement)),
     ...(placement.noFlat ? { note: `${placement.noFlat} This board has jumper wires.` } : {}),
     ...(flat ? { lengths: LENGTHS } : {}),
     supplies: placement.supplies.map((s) => {

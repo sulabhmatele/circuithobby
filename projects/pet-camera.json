@@ -1,7 +1,7 @@
 {
   "name": "Pet camera with a light",
   "about": "See live on your phone what the cat is doing while you are in another room, and switch on a light when it is dark.",
-  "boards": ["RPI-5", "RPI-3B", "RPI-4B", "RPI-2B", "RPI-ZERO-2W"],
+  "boards": ["RPI-5", "RPI-3B", "RPI-4B", "RPI-2B", "RPI-ZERO-2W", "RPI-BREAKOUT"],
   "notes": [
     "You also need a Raspberry Pi camera, such as the Camera Module 3. Its flat cable goes in the camera connector of the Pi, not on the breadboard. A Pi 5 or a Pi Zero needs the narrower 22-pin cable.",
     "Your phone must be on the same Wi-Fi. Anyone on it can open the page, so never open this port to the internet.",

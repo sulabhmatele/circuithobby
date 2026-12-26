@@ -1,0 +1,79 @@
+{
+  "name": "Internet radio",
+  "about": "Two buttons and a Raspberry Pi: one changes the station, the other stops and starts the music.",
+  "boards": ["RPI-3B", "RPI-4B", "RPI-5", "RPI-2B", "RPI-ZERO-2W", "RPI-BREAKOUT"],
+  "notes": [
+    "Install the player first: sudo apt install mpv",
+    "The sound comes out where the Raspberry Pi's sound goes: a screen on HDMI, the headphone socket of a Pi 2, 3 or 4, or a Bluetooth speaker.",
+    "The stations are SomaFM's, which listeners pay for. Any other stream address works too."
+  ],
+  "links": [
+    { "title": "SomaFM: all stations", "url": "https://somafm.com" }
+  ],
+  "program": {
+    "language": "Python",
+    "code": [
+      "from signal import pause",
+      "from subprocess import Popen",
+      "from gpiozero import LED, Button",
+      "",
+      "STATIONS = [",
+      "    \"https://somafm.com/m3u/groovesalad256.m3u\",",
+      "    \"https://somafm.com/m3u/secretagent.m3u\",",
+      "    \"https://somafm.com/m3u/reggae256.m3u\",",
+      "]",
+      "light = LED(5)",
+      "change = Button(17, bounce_time=0.05)",
+      "play = Button(27, bounce_time=0.05)",
+      "station = 0",
+      "player = None",
+      "",
+      "def stop():",
+      "    global player",
+      "    if player:",
+      "        player.terminate()",
+      "        player.wait()",
+      "    player = None",
+      "    light.off()",
+      "",
+      "def start():",
+      "    global player",
+      "    stop()",
+      "    print(\"Playing\", STATIONS[station])",
+      "    player = Popen([\"mpv\", \"--no-video\", \"--really-quiet\", STATIONS[station]])",
+      "    light.on()",
+      "",
+      "def next_station():",
+      "    global station",
+      "    station = (station + 1) % len(STATIONS)",
+      "    start()",
+      "",
+      "change.when_pressed = next_station",
+      "play.when_pressed = lambda: stop() if player else start()",
+      "print(\"Press the second button to start.\")",
+      "try:",
+      "    pause()",
+      "finally:",
+      "    stop()"
+    ]
+  },
+  "circuit": {
+    "format": "circuitplan/circuit@0",
+    "title": "Internet radio",
+    "supplies": [],
+    "parts": [
+      { "ref": "U1", "kind": "ic", "part": "RPI-3B" },
+      { "ref": "S1", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "S2", "kind": "ic", "part": "B3F-1000" },
+      { "ref": "R1", "kind": "resistor", "value": "220" },
+      { "ref": "D1", "kind": "led", "value": "green" }
+    ],
+    "nets": [
+      { "name": "NEXT", "pins": ["U1.GP17", "S1.1"] },
+      { "name": "PLAY", "pins": ["U1.GP27", "S2.1"] },
+      { "name": "P1", "pins": ["U1.GP5", "R1.1"] },
+      { "name": "L1", "pins": ["R1.2", "D1.A"] },
+      { "name": "GND", "pins": ["U1.GND", "S1.3", "S2.3", "D1.K"] }
+    ]
+  }
+}

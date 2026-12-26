@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { BOARD_EDGE, DEFAULT_RAIL_ORDER, flatLine, railColumn, railY, rowY } from '../../../core/src/board.ts';
 import type { Point, RailOrder } from '../../../core/src/board.ts';
-import { boxOf, malePins, outlineOf } from '../../../core/src/beside.ts';
+import { boxOf, femaleHeaders, outlineOf, ringsOn } from '../../../core/src/beside.ts';
 import { archHeight, lineCrosses, partFootprint, WIRE } from '../../../core/src/bodies.ts';
 import type { Footprint } from '../../../core/src/bodies.ts';
 import type { PartKind } from '../../../core/src/circuit.ts';
@@ -85,10 +85,14 @@ export interface PinAt {
   // contact of such a wire, which the metal pin of a jumper wire goes into.
   bare?: true;
   into?: true;
+  // A crocodile clip over a ring at the edge of a board, instead of a plastic end on a pin.
+  clip?: true;
 }
+// How far that clip reaches from the middle of the ring: its jaws, and then the sleeve the wire leaves from.
+export const CLIP = { jaws: 3, end: 5.4, wide: 1.1 };
 export const onItsSide = (p: PinAt | undefined): boolean => !!p && Math.abs(p.out.y) < 0.5;
 // How far out its wire leaves the plastic end on it.
-export const endOut = (p: PinAt): number => (p.bare ? 0 : END_TOP);
+export const endOut = (p: PinAt): number => (p.bare ? 0 : p.clip ? CLIP.end : END_TOP);
 
 // Where a jumper wire runs: its two ends, how high it arches, and the bodies under its path.
 export interface WireShape {
@@ -207,7 +211,8 @@ export function bodiesOf({ beside, board }: Pick<Placement, 'beside' | 'board'>)
       const { left, top, side } = b.lies;
       const { length, width } = outlineOf(b.package);
       const lying = { minX: left, maxX: left + length, minZ: top, maxZ: top + width };
-      if (type === 'UNO') return [{ ...lying, top: SOCKET_Y, ref: b.ref }];
+      if (femaleHeaders(type)) return [{ ...lying, top: SOCKET_Y, ref: b.ref }];
+      if (ringsOn(type)) return [{ ...lying, top: BESIDE_Y + BOARD_THICK, ref: b.ref }];
       if (type !== 'MODULE') return [{ ...boxOf(b.package, b.lies), minX: left, top: TABLE + ESP32_HEADER.pinTip, ref: b.ref }];
       const { bare, holds } = b.package.board!;
       const up = TABLE + moduleLift(b.package);
@@ -235,7 +240,7 @@ export function linesOf(w: WireShape): { points: THREE.Vector3[]; radius: number
       const held = pin ?? (male && { root: male, out: UP });
       return [
         ...(pin && onItsSide(pin) ? [{ points: endBend(pin, at), radius: WIRE_RADIUS }] : []),
-        ...(held && !held.bare ? [{ points: [along(held, WIRE_END.lift), along(held, END_TOP)], radius: WIRE_END.wide / 2 }] : []),
+        ...(held && !held.bare ? [{ points: [along(held, WIRE_END.lift), along(held, endOut(held))], radius: (held.clip ? CLIP.wide : WIRE_END.wide) / 2 }] : []),
       ];
     }),
   ];
@@ -314,9 +319,9 @@ export class WireRoutes {
       // The ends of the wires to a board beside the breadboard: female on its pins, male in the
       // breadboard and in an Uno's sockets.
       ...placement.jumpers.filter((j) => toBoard(j) && !j.own).flatMap((j) => [j.from, j.to]).map((p) => {
-        const half = WIRE_END.wide / 2;
         const at = this.pinAt(p);
-        const [from, to] = at ? [at.root, along(at, END_TOP)] : [new THREE.Vector3(...this.xzVec(p)), new THREE.Vector3(...this.xzVec(p)).setY(this.xzVec(p)[1] + END_TOP)];
+        const half = (at?.clip ? CLIP.wide : WIRE_END.wide) / 2;
+        const [from, to] = at ? [at.root, along(at, endOut(at))] : [new THREE.Vector3(...this.xzVec(p)), new THREE.Vector3(...this.xzVec(p)).setY(this.xzVec(p)[1] + END_TOP)];
         return { minX: Math.min(from.x, to.x) - half, maxX: Math.max(from.x, to.x) + half, minZ: Math.min(from.z, to.z) - half, maxZ: Math.max(from.z, to.z) + half, top: Math.max(from.y, to.y) + (onItsSide(at) ? half : 0), pin: pinKey(from.x, from.z) };
       }),
     ];
@@ -342,8 +347,9 @@ export class WireRoutes {
   // part's own, with no plastic end.
   pinAt(p: Point, own = false): PinAt | undefined {
     const b = p.kind === 'socket' ? this.besideBoard.get(p.ref) : undefined;
-    if (!b || !malePins(b.package.type)) return undefined;
+    if (!b || femaleHeaders(b.package.type)) return undefined;
     const [x, z] = this.xz(p);
+    if (ringsOn(b.package.type)) return { root: new THREE.Vector3(x, BESIDE_Y + BOARD_THICK, z), out: new THREE.Vector3(1, 0, 0), clip: true };
     const number = b.pins.find((x) => p.kind === 'socket' && x.name === p.pin)!.number;
     const root = new THREE.Vector3(x, pinSeat(b, number), z);
     if (b.package.type !== 'MODULE') return { root, out: new THREE.Vector3(0, 1, 0) };
