@@ -33,12 +33,12 @@ npm run dev
 Then open http://localhost:5173.
 
 > [!TIP]
-> **Developers: use your Claude plan instead of an API key.** On your own computer the site can work through the
-> [Claude Code](https://code.claude.com/docs/en/setup) you are signed in to, so AI costs nothing on top of your plan:
+> **Use the AI plan you already pay for instead of an API key.** On your own computer, open http://localhost:5173 in a
+> browser on that same computer and press **Connect AI**:
 >
-> 1. Install Claude Code and run `claude auth login` once.
-> 2. Run `npm run dev` and open http://localhost:5173 in a browser on that same computer.
-> 3. The top bar says **AI is on**. There is nothing else to set.
+> - **ChatGPT Plus or Pro:** press **Continue with ChatGPT** and sign in at OpenAI.
+> - **Claude:** install [Claude Code](https://code.claude.com/docs/en/setup) and run `claude auth login` once. The top
+>   bar then says **AI is on**.
 >
 > This works only on a site you run yourself. See [Connect an AI](#connect-an-ai) for the details and for keys.
 
@@ -131,11 +131,13 @@ measured, and names the likeliest causes and how to check each one. It can be wr
 
 ## Connect an AI
 
-Press **Connect AI** in the top bar. There are three ways, and the first one that is set up is used:
+Press **Connect AI** in the top bar. The first of these that is set up is used:
 
 | | Where it works | What it takes |
 | --- | --- | --- |
-| **Your own key** | Everywhere, also on a phone | Sign in with [OpenRouter](https://openrouter.ai), or paste a key from OpenRouter, Google Gemini, OpenAI, Anthropic, or any provider with an OpenAI-compatible API |
+| **Your own key** | Everywhere, also on a phone | Choose the provider and paste its key: OpenRouter, Google Gemini, OpenAI, Anthropic, or any with an OpenAI-compatible API. Or sign in with [OpenRouter](https://openrouter.ai), without a key |
+| **A model on your own computer** | In Chrome, Edge or Firefox on that computer | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), set up as below |
+| **Your ChatGPT plan** | Only on a site you run on your own computer | **Continue with ChatGPT**, once |
 | **Your Claude plan** | Only on a site you run on your own computer | `claude auth login`, once |
 | **The site's key** | On a site whose owner set one | `ANTHROPIC_API_KEY` in `.env.local`, or as a secret on Cloudflare |
 
@@ -144,8 +146,19 @@ Press **Connect AI** in the top bar. There are three ways, and the first one tha
   site's server.
 - **Which model.** Each provider has a default for each task. Someone can pick another one, such as OpenRouter's free
   models, which are slower and make more mistakes. It has to see pictures and use tools.
-- **Another provider, or a model on your own computer.** Give the address of its API and the model's name. It must
-  take OpenAI's Chat Completions format and allow requests from a web page.
+- **Another provider or address.** Give the address of its API and pick a model. It must take OpenAI's Chat
+  Completions format and allow requests from a web page.
+- **A model on your own computer.** It has to let the site ask it. For Ollama, set `OLLAMA_ORIGINS` to the site's
+  address (not needed for a site on `localhost`) and `OLLAMA_CONTEXT_LENGTH` to `32768`, as it otherwise forgets
+  the start of a long question, and restart it. In LM Studio, turn on **Enable CORS** and load the model with that
+  much context. Your browser may ask whether the site may reach apps on your device. Safari and all iPhone browsers
+  block this. From a phone, give an `https` address that reaches your computer. Small models often can't plan a
+  circuit that passes the checks.
+- **The ChatGPT plan.** OpenAI [offers this to open-source apps](https://developers.openai.com/siwc/token-sharing-open-source)
+  that run on your own computer. The sign-in is kept in `.circuithobbyhub/chatgpt.json` in your home folder, readable
+  by you only, and **Sign out** removes it. A published site can't offer it:
+  [OpenAI's terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) want the sign-in kept where only you
+  control it.
 - **The Claude plan.** It plans circuits and reads photos within your plan's limits. The site never sees your
   sign-in: it starts the `claude` program, with no access to your files or commands. An API key in `.env.local` goes
   first, and `CLAUDE_CODE=off` there turns this off. A published site can't offer it:

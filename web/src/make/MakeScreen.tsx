@@ -26,15 +26,16 @@ const FAILED: Record<PlanError, string> = {
   credit: 'Your account at the AI provider has too little credit for this. Add some there, or choose another model below.',
   refused: "The AI won't help with this one. Try describing it another way.",
   stuck: "No circuit passed the checks this time. Try a simpler version, or say more about your parts.",
-  'signed-out': "Claude Code isn't signed in any more. Run claude auth login in a terminal, then try again.",
-  'plan-limit': 'Your Claude plan has reached its limit for now. Try again later, or use an API key.',
+  'signed-out': 'Your sign-in on this computer is over. Sign in again below.',
+  'plan-limit': 'Your AI plan has reached its limit for now. Try again later, or use an API key.',
+  'no-plan': "Your ChatGPT plan can't be used here: it may not include this, or your country or workspace may not allow it. Use a key instead.",
   model: "The AI model you chose can't do this: it has to see pictures and use tools. Choose another one below.",
   unreachable: "Your AI provider couldn't be reached. Check your connection. Some providers don't take requests from a web page.",
   failed: 'Something went wrong. Check your connection and try again.',
 };
 
 // What another key or model would solve.
-const ASKS_SETUP = new Set<PlanError>(['off', 'limit', 'key', 'credit', 'signed-out', 'plan-limit', 'model']);
+const ASKS_SETUP = new Set<PlanError>(['off', 'limit', 'key', 'credit', 'signed-out', 'plan-limit', 'no-plan', 'model']);
 
 const IDEAS = ['Light an LED when it gets dark', 'Water my plant when the soil is dry', 'Take a photo when I press a button'];
 
