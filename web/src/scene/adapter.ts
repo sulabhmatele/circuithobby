@@ -35,7 +35,7 @@ export function buildAdapter(
   };
   const green = own(0x7a4fc4, { roughness: 0.55 });
   const track = own(0x9a76dc, { roughness: 0.5 });
-  const plastic = own(0x2c2f42, { roughness: 0.75 });
+  const plastic = own(0x1a1c26, { roughness: 0.75 });
   const gold = own(0xe0b550, { metalness: 0.3, roughness: 0.6 });
   const dotMat = own(0x8a8d91);
   const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {

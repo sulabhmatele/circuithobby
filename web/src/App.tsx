@@ -40,9 +40,8 @@ const ProjectsScreen = lazily(() => import('./projects/ProjectsScreen.tsx').then
 const BuildScreen = lazily(() => import('./build/BuildScreen.tsx').then((m) => m.BuildScreen));
 const PartRoute = lazily(() => import('./parts/PartRoute.tsx').then((m) => m.PartRoute));
 const PartsCatalog = lazily(() => import('./parts/PartsCatalog.tsx').then((m) => m.PartsCatalog));
-const CommunityPage = lazily(() => import('./community/CommunityPage.tsx').then((m) => m.CommunityPage));
 const ReviewScreen = lazily(() => import('./ReviewScreen.tsx').then((m) => m.ReviewScreen));
-const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, ListScreen, ProjectsScreen, PartsCatalog, PartRoute, CommunityPage];
+const SCREENS = [CheckScreen, SnapScreen, BuildScreen, DrawScreen, ListScreen, ProjectsScreen, PartsCatalog, PartRoute];
 
 // Once the page and its board have loaded (the catalog, and the 3D where there is 3D), while the
 // browser has nothing else to do: on a slow network, nothing fetched ahead holds the board up.
@@ -61,7 +60,7 @@ const DebugScreen = lazy(() => import('./DebugScreen.tsx').then((m) => ({ defaul
 const START_TITLE = 'CircuitHobbyHub: Describe It, Shop for It, Build It';
 
 // The pages around a build; the other screens are its stages.
-const PAGES = new Set<Screen>(['start', 'make', 'projects', 'list', 'parts', 'part', 'review', 'community']);
+const PAGES = new Set<Screen>(['start', 'make', 'projects', 'list', 'parts', 'part', 'review']);
 
 // The review page used to be opened with ?review, and links to it still are.
 if (new URLSearchParams(window.location.search).has('review')) window.history.replaceState(null, '', `${window.location.pathname}#/review`);
@@ -192,7 +191,7 @@ export function App({ saved }: { saved: Work | null }) {
   // A part's page names itself.
   useEffect(() => {
     if (screen === 'part') return;
-    const on = screen === 'parts' ? 'Parts' : screen === 'community' ? 'Community' : screen === 'list' ? job?.title : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
+    const on = screen === 'parts' ? 'Parts' : screen === 'list' ? job?.title : screen === 'projects' ? 'Ready projects' : screen === 'draw' ? 'Draw' : screen === 'check' || screen === 'build' ? circuit?.title : undefined;
     document.title = on ? `${on} · CircuitHobbyHub` : screen === 'start' ? START_TITLE : 'CircuitHobbyHub';
   }, [screen, circuit?.title, job?.title]);
 
@@ -321,7 +320,7 @@ export function App({ saved }: { saved: Work | null }) {
 
   // ?debug swaps the start screen for the test circuits (DebugScreen.tsx).
   const debug = useMemo(() => new URLSearchParams(window.location.search).has('debug'), []);
-  const place: Place | undefined = screen === 'part' ? 'parts' : screen === 'start' || screen === 'projects' || screen === 'draw' || screen === 'parts' || screen === 'community' ? screen : undefined;
+  const place: Place | undefined = screen === 'part' ? 'parts' : screen === 'start' || screen === 'projects' || screen === 'draw' || screen === 'parts' ? screen : undefined;
   const openPlace = (to: Place) => (to === 'start' ? openStart() : go({ screen: to }));
   // The way of this circuit from its beginning to the board.
   const names = drawn ? ['Draw', 'Build'] : job ? (screen === 'check' ? ['Idea', 'Shopping list', 'Edit', 'Build'] : ['Idea', 'Shopping list', 'Build']) : ['Start', 'Check', 'Build'];
@@ -337,7 +336,7 @@ export function App({ saved }: { saved: Work | null }) {
     <div className="app" data-page={PAGES.has(screen) ? '' : undefined}>
       <Rail at={place} onOpen={openPlace} />
       <header className="topbar" data-scrolled={scrolled || undefined}>
-        {!PAGES.has(screen) && <Menu at={place} sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? { circuit, community: screen === 'build' } : undefined} onOpen={openPlace} />}
+        {!PAGES.has(screen) && <Menu at={place} sharing={circuit && (screen === 'build' || (screen === 'check' && sharable)) ? circuit : undefined} onOpen={openPlace} />}
         <button className="brand" onClick={openStart} aria-label="CircuitHobbyHub, back to start">
           <Logo />
           <span className="wordmark">CircuitHobbyHub</span>
@@ -383,8 +382,6 @@ export function App({ saved }: { saved: Work | null }) {
           />
         ) : screen === 'projects' ? (
           <ProjectsScreen onProject={openProject} />
-        ) : screen === 'community' ? (
-          <CommunityPage onOpen={(code) => go({ screen: 'shared', code })} />
         ) : screen === 'parts' ? (
           <PartsCatalog tab={partTab} onTab={setPartTab} onPart={openPart} />
         ) : screen === 'review' ? (
@@ -431,7 +428,7 @@ export function App({ saved }: { saved: Work | null }) {
         ) : screen === 'draw' ? (
           <DrawScreen circuit={circuit} onChange={changeCircuit} onBuild={openBuild} />
         ) : (
-          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : job ? 'the shopping list' : 'Check'} about={job?.about} program={job?.program} shared={!!reading?.shared} onBack={() => goBack({ screen: job ? 'list' : before })} onNew={() => go({ screen: 'start' })} />
+          <BuildScreen circuit={circuit} from={drawn ? 'your drawing' : job ? 'the shopping list' : 'Check'} about={job?.about} program={job?.program} onBack={() => goBack({ screen: job ? 'list' : before })} onNew={() => go({ screen: 'start' })} />
         )}
       </Suspense>
       {PAGES.has(screen) && <ToTop />}

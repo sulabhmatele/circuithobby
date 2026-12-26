@@ -21,8 +21,12 @@ export class ModelKit {
     this.disposables = [];
   }
 
-  mat(color: number, opts: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-    const m = this.track(new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...opts }));
+  // A clear coat, for what is lacquered or moulded glossy, needs the costlier kind of material.
+  mat(color: number, opts: THREE.MeshPhysicalMaterialParameters = {}): THREE.MeshStandardMaterial {
+    const all = { color, roughness: 0.6, metalness: 0, ...opts };
+    // There are lamps to reflect, so metal can be all metal; what is only a little shiny is not.
+    if (all.metalness >= 0.3 && all.metalness < 0.75 && !opts.envMapIntensity) Object.assign(all, { metalness: 0.92, roughness: Math.min(all.roughness, 0.34) });
+    const m = this.track(opts.clearcoat ? new THREE.MeshPhysicalMaterial(all) : new THREE.MeshStandardMaterial(all));
     // Remember see-through parts (the LED lens) so dimming can restore them.
     m.userData.baseOpacity = m.opacity;
     m.userData.alwaysTransparent = m.transparent;

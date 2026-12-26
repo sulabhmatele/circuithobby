@@ -17,9 +17,8 @@ const ShareItem = lazily(() => import('./ShareButton.tsx').then((m) => m.ShareIt
 interface Props {
   // The page on screen, if it is one of these.
   at?: Place;
-  // The circuit on screen, while it is checked or built and can be shared; and whether it can be posted
-  // to the community from there.
-  sharing?: { circuit: Circuit; community: boolean };
+  // The circuit on screen, while it is checked or built and can be shared.
+  sharing?: Circuit;
   onOpen: (place: Place) => void;
 }
 
@@ -48,7 +47,7 @@ export function Menu({ at, sharing, onOpen }: Props) {
           <nav className="menu-list" aria-label="Pages">
             {sharing && (
               <Suspense fallback={null}>
-                <ShareItem circuit={sharing.circuit} community={sharing.community} />
+                <ShareItem circuit={sharing} />
               </Suspense>
             )}
             {PLACES.map((p) => (

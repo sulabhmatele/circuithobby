@@ -33,7 +33,7 @@ const BAND_HEX: Record<BandColor, number> = {
   gold: 0xc9a43a, silver: 0xc0c0c0,
 };
 const COIL_HEX = 0x3fb5a3;
-export const LED_HEX: Record<string, number> = { red: 0xec3f38, green: 0x35a853, yellow: 0xf5bf1f, blue: 0x3b74e6, white: 0xf2f2f8 };
+export const LED_HEX: Record<string, number> = { red: 0xff2e3a, green: 0x1fcf6a, yellow: 0xffc21a, blue: 0x2f7bff, white: 0xf6f8ff };
 
 // How a capacitance is printed on a part: "10µF" on an electrolytic,
 // the three-digit picofarad code ("103" = 10 x 10^3 pF) on a ceramic disc. A value without its
@@ -146,7 +146,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     g.add(bentLead(kit, a, mid.clone().sub(axis.clone().multiplyScalar(len / 2 - 0.12)), y, first));
     g.add(bentLead(kit, b, mid.clone().add(axis.clone().multiplyScalar(len / 2 - 0.12)), y, second));
     // A diac's coat is blue (ST's DB3), with no band, as either way round is the same.
-    const bodyMat = kit.mat(part.kind === 'diode' ? PLASTIC : part.kind === 'zener' ? 0xe0703a : part.kind === 'diac' ? BLUE : part.kind === 'inductor' ? COIL_HEX : 0xe9d3a4, { roughness: 0.5 });
+    const bodyMat = kit.mat(part.kind === 'diode' ? PLASTIC : part.kind === 'zener' ? 0xe0703a : part.kind === 'diac' ? BLUE : part.kind === 'inductor' ? COIL_HEX : 0xe8d2a6, { roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.18 });
     materials.push(bodyMat);
     const profile = part.kind === 'resistor' ? resistorProfile(len) : part.kind === 'inductor' ? coilProfile(len) : diodeProfile(len);
     const orient = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
@@ -192,7 +192,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     const [plate, post] = part.kind === 'phototransistor' ? ['C', 'E'] : ['K', 'A'];
     const colour = LED_HEX[part.value ?? ''] ?? LED_HEX.red;
     const rest = new THREE.Color(colour).multiplyScalar(0.15).getHex();
-    const ledMat = sensor ? kit.mat(0xe4ecef, { roughness: 0.15, transparent: true, opacity: 0.55 }) : kit.mat(colour, { roughness: 0.2, transparent: true, opacity: 0.8, emissive: rest });
+    const ledMat = sensor ? kit.mat(0xe4ecef, { roughness: 0.15, transparent: true, opacity: 0.55 }) : kit.mat(colour, { roughness: 0.12, transparent: true, opacity: 0.74, emissive: rest, clearcoat: 1, clearcoatRoughness: 0.04 });
     if (!sensor) {
       ledMat.userData.ledLens = true;
       ledMat.userData.ledRest = rest;
@@ -261,12 +261,12 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     const sleeve = kit.canvasTexture(512, 384, (ctx) => {
       ctx.fillStyle = SLEEVE;
       ctx.fillRect(0, 0, 512, 384);
-      ctx.fillStyle = '#e6e9f6';
+      ctx.fillStyle = '#e2b65a';
       ctx.fillRect(256 - 48, 0, 96, 384);
       ctx.fillStyle = SLEEVE;
       // Down to the groove.
       for (let y = 40; y < 310; y += 74) ctx.fillRect(256 - 28, y, 56, 18);
-      ctx.fillStyle = '#e8ecf2';
+      ctx.fillStyle = '#e2b65a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '700 58px system-ui, sans-serif';
@@ -290,7 +290,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
       ctx.lineTo(104, 64);
       ctx.stroke();
     });
-    const canMat = kit.mat(0xffffff, { map: sleeve, roughness: 0.45 });
+    const canMat = kit.mat(0xffffff, { map: sleeve, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.2 });
     const topMat = kit.mat(0xffffff, { map: vent, metalness: 0.1, roughness: 0.7 });
     const baseMat = kit.mat(PLASTIC, { roughness: 0.9 });
     materials.push(canMat, topMat, baseMat);
@@ -402,7 +402,7 @@ export function buildPart(kit: ModelKit, part: PartModel, materials: THREE.MeshS
     // runs a little way down each of them.
     const heat = part.kind === 'thermistor';
     const shape = heat ? BEAD : DISC;
-    const discMat = kit.mat(heat ? 0x8d95a6 : CERAMIC, { roughness: 0.6 });
+    const discMat = kit.mat(heat ? 0x8d95a6 : CERAMIC, { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25 });
     materials.push(discMat);
     const centreY = legTop + shape.radius - 0.05;
     const normal = new THREE.Vector3(-axis.z, 0, axis.x);

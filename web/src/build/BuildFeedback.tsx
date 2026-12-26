@@ -1,6 +1,4 @@
-// At the end of a build: did it work? "It works" says thanks; for a circuit opened from someone's
-// link it also asks our server to count it, which it does only if that circuit is posted on the
-// community page. Nothing else is sent from here.
+// At the end of a build: did it work? "It works" says thanks. Nothing is sent from here.
 // "It doesn't work" helps to find the fault (help/NotWorking.tsx). "The steps were wrong" makes a report the student copies, or opens as a ready-filled issue on
 // GitHub and sends it there. The report carries a link that holds the circuit, so the same build
 // can be made again and looked at, and which letters the student's board prints by its rows,
@@ -13,7 +11,6 @@ import { toShareCode } from '../../../core/src/share.ts';
 import { SOURCE_URL, TO_GITHUB } from '../Footer.tsx';
 import { NotWorking } from '../help/NotWorking.tsx';
 import { GitHubStar } from '../GitHubStar.tsx';
-import { markCircuit } from '../community/community.ts';
 import { copyText } from '../read/clipboard.ts';
 import { rowsDown } from './RailPicker.tsx';
 import { linkTo } from '../route.ts';
@@ -25,11 +22,8 @@ const LONGEST_ISSUE = 7000;
 
 // Lettering: which letters the student's board prints by its rows, which the holes they name
 // depend on.
-export function BuildFeedback({ circuit, shared = false, program, lettering }: { circuit: Circuit; shared?: boolean; program?: { language: string; code: string }; lettering?: Lettering }) {
+export function BuildFeedback({ circuit, program, lettering }: { circuit: Circuit; program?: { language: string; code: string }; lettering?: Lettering }) {
   const [answer, setAnswer] = useState<'' | 'works' | 'wrong' | 'report'>('');
-  const [code, setCode] = useState('');
-  // How many built it, once this one is counted on the community page.
-  const [built, setBuilt] = useState(0);
   const [kind, setKind] = useState<(typeof KINDS)[number]>(KINDS[0]);
   const [text, setText] = useState('');
   const [link, setLink] = useState('');
@@ -41,9 +35,7 @@ export function BuildFeedback({ circuit, shared = false, program, lettering }: {
     let gone = false;
     void toShareCode(circuit).then(
       (code) => {
-        if (gone) return;
-        setCode(code);
-        setLink(linkTo(code));
+        if (!gone) setLink(linkTo(code));
       },
       () => {},
     );
@@ -69,21 +61,11 @@ export function BuildFeedback({ circuit, shared = false, program, lettering }: {
     else setShowText(true);
   };
 
-  const works = async () => {
-    setAnswer('works');
-    if (!shared || !code) return;
-    const said = await markCircuit(code, 'built');
-    if ('built' in said) setBuilt(said.built);
-  };
+  const works = () => setAnswer('works');
 
   if (answer === 'works') {
     return (
       <div className="feedback" role="status">
-        {built > 0 && (
-          <p className="feedback-thanks">
-            Counted on the community page: {built === 1 ? 'you are the first to build it' : `${built} people have built it`}.
-          </p>
-        )}
         <p className="feedback-thanks">Good to hear. A star on GitHub helps other students find it.</p>
         <GitHubStar />
       </div>

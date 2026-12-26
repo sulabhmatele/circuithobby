@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Logo } from './Logo.tsx';
 
-export type Place = 'start' | 'projects' | 'draw' | 'parts' | 'community';
+export type Place = 'start' | 'projects' | 'draw' | 'parts';
 
 const icon = { width: 24, height: 24, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
@@ -45,16 +45,6 @@ export const PLACES: { id: Place; name: string; icon: ReactNode }[] = [
       <svg {...icon}>
         <rect x="6.5" y="4.5" width="11" height="15" rx="1.6" />
         <path d="M3.5 8h3M3.5 12h3M3.5 16h3M17.5 8h3M17.5 12h3M17.5 16h3M10.6 4.8a1.4 1.4 0 0 0 2.8 0" />
-      </svg>
-    ),
-  },
-  {
-    id: 'community',
-    name: 'Community',
-    icon: (
-      <svg {...icon}>
-        <circle cx="9" cy="8.5" r="3.2" />
-        <path d="M3 19.5c.4-3.6 2.8-5.4 6-5.4s5.6 1.8 6 5.4M15.6 5.7a3 3 0 0 1 0 5.6M17.6 14.7c2 .7 3.2 2.3 3.4 4.800" />
       </svg>
     ),
   },
